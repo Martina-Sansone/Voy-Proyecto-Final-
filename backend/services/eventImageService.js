@@ -34,7 +34,17 @@ async function saveEventImage(image, file) {
     });
     if (!uploaded.secure_url?.startsWith('https://')) throw new Error('Sin URL segura');
     return uploaded.secure_url;
-  } catch {
+  } catch (error) {
+    const status = Number(error?.http_code) || null;
+    const message = error?.message || '';
+    const reason = /unknown api key|invalid api key/i.test(message) ? 'api-key'
+      : /signature/i.test(message) ? 'signature'
+      : /cloud.?name|unknown cloud/i.test(message) ? 'cloud-name'
+      : /format|image file/i.test(message) ? 'format'
+      : status === 401 ? 'credentials'
+      : status === 403 ? 'account-policy'
+      : 'upload';
+    console.warn('Cloudinary upload rejected:', { status, reason });
     throw new Error('No se pudo guardar la portada en Cloudinary. Intentá de nuevo.');
   }
 }
