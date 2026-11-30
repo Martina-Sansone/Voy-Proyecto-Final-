@@ -1,0 +1,11 @@
+{
+  "name": "voy-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.cjs",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test"
+  },
+  "devDependencies": { "mongodb-memory-server": "^10.0.0" }
+}

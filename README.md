@@ -1,0 +1,62 @@
+# VOY — Proyecto Final
+
+Frontend React/Vite y backend Express/MongoDB en un único repositorio independiente. Consultar [ORIGEN.md](ORIGEN.md) para la procedencia del código preexistente.
+
+## En esta computadora
+
+Ubicación: `C:\Facu\Proyecto Final VOY`.
+
+Para iniciar después de cerrar los procesos o reiniciar Windows:
+
+```powershell
+cd 'C:\Facu\Proyecto Final VOY'
+npm run dev
+```
+
+Abrir http://localhost:5173. API: http://localhost:5000/api/events.
+Detener con Ctrl+C en la terminal donde se inició. No iniciar una segunda instancia si los puertos 5173, 5000 o 27017 ya están ocupados.
+
+MongoDB 8.0.16 se descarga automáticamente la primera vez (aproximadamente 756 MB de descarga). Se ejecuta como proceso local, sin Docker ni servicio de Windows. Aunque la herramienta de arranque se llama `mongodb-memory-server`, se usa WiredTiger con almacenamiento **persistente** en `.runtime/mongodb`. No borrar esa carpeta si se quieren conservar los datos. No se inicia automáticamente al encender Windows.
+
+La primera ejecución carga 8 eventos y 19 usuarios de demostración solo si la base está vacía. Cuentas de prueba:
+
+| Rol | Correo | Contraseña local |
+| --- | --- | --- |
+| Usuario | juan@test.com | password123 |
+| Productor | oskar@test.com | password123 |
+| Artista | lacrifagia@test.com | password123 |
+
+Estos datos son de demostración y no deben usarse como cuentas de producción. `backend/seed.js` es el script original y elimina usuarios y eventos si se ejecuta directamente; no ejecutarlo sobre una base con datos propios.
+
+## Preparación desde cero
+
+Verificado con Node.js 26.13.0 y npm 11.20.0 en Windows.
+
+```powershell
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
+node scripts/setup.cjs
+npm run dev
+```
+
+El script de configuración genera un secreto JWT aleatorio y conserva cualquier `.env` existente. Los secretos, dependencias, binarios y datos locales están excluidos de Git.
+
+## Servicios externos opcionales
+
+La navegación, los usuarios y los eventos utilizan la base local. Para completar estas integraciones hacen falta credenciales propias:
+
+- Google: `GOOGLE_CLIENT_ID` en `backend/.env` y `VITE_GOOGLE_CLIENT_ID` en `frontend/.env`, autorizando el origen local en la configuración OAuth.
+- Mercado Pago: `MP_ACCESS_TOKEN` en `backend/.env`. Los pagos y webhooks no están configurados ni verificados. Un webhook real necesita una URL accesible desde Internet.
+- Cloudinary: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` en `backend/.env`. Sin estas credenciales, el middleware original recibe archivos en memoria pero no los conserva; usar imágenes por URL mientras tanto.
+
+Reiniciar los servidores luego de cambiar las variables. No publicar archivos `.env` ni pegar secretos en el README. Esta configuración es para desarrollo local, no un despliegue de producción.
+
+## Comprobaciones
+
+```powershell
+npm run build
+npm test
+```
+
+La compilación del frontend y las 7 pruebas unitarias originales del backend pasaron. Se comprobó también la respuesta HTTP del frontend, la consulta de eventos y el inicio de sesión de productor contra MongoDB local. Las pruebas Cypress originales se conservan en `frontend/cypress`; no se ejecutaron en esta preparación.

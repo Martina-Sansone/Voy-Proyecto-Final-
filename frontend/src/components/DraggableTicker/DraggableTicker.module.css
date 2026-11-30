@@ -1,0 +1,64 @@
+.tickerWrapper {
+  background: linear-gradient(90deg, #0e3528 0%, #08261c 50%, #0e3528 100%);
+  border-top: 1px solid rgba(0, 255, 159, 0.3);
+  border-bottom: 1px solid rgba(0, 255, 159, 0.3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.75rem 0;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-overflow-scrolling: touch;
+  /* Ocultar barra de desplazamiento */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.tickerWrapper::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.tickerWrapper.grabbing {
+  cursor: grabbing;
+}
+
+.tickerTrack {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+}
+
+.tickerItem {
+  color: #00FF9F;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.diamond {
+  color: #00FF9F;
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+
+:global([data-theme="light"]) .tickerWrapper {
+  background: linear-gradient(90deg, #fff4e6 0%, #ffe8cc 50%, #fff4e6 100%);
+  border-color: rgba(234, 88, 12, 0.3);
+  box-shadow: 0 4px 20px rgba(234, 88, 12, 0.08);
+}
+
+:global([data-theme="light"]) .tickerItem {
+  color: #ea580c;
+}
+
+:global([data-theme="light"]) .diamond {
+  color: #ea580c;
+}

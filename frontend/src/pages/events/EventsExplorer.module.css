@@ -1,0 +1,260 @@
+.explorerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.mockBanner {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #FBBF24;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-family: var(--ds-font-family-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+/* ── CONSOLA UNIFICADA (GLASS PANEL) ── */
+.unifiedConsole {
+  position: relative;
+  z-index: 50;
+  background: rgba(18, 19, 26, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.unifiedConsole:focus-within {
+  border-color: rgba(0, 255, 159, 0.5);
+  box-shadow: 0 0 30px rgba(0, 255, 159, 0.18);
+}
+
+.searchRow {
+  width: 100%;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.chipsSection {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 260px;
+  flex-wrap: wrap;
+}
+
+.filterTag {
+  font-family: var(--ds-font-family-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #00FF9F;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.metaControlSection {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.counterBadge {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #9CA3AF;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9999px;
+  font-family: var(--ds-font-family-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.sortContainer {
+  position: relative;
+}
+
+.sortSelect {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  font-family: var(--ds-font-family-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sortSelect:hover {
+  border-color: #00FF9F;
+  color: #00FF9F;
+}
+
+.sortSelect option {
+  background: #12131a;
+  color: #FFFFFF;
+}
+
+.resetButton {
+  background: rgba(239, 68, 68, 0.18);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.resetButton:hover {
+  background: rgba(239, 68, 68, 0.35);
+  color: #FFFFFF;
+  transform: scale(1.05);
+}
+
+.resultsContainer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+/* ── RESPONSIVE MOBILE ── */
+@media (max-width: 768px) {
+  .unifiedConsole {
+    padding: 0.85rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .filterRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .chipsSection {
+    min-width: 100%;
+    gap: 0.5rem;
+  }
+
+  .metaControlSection {
+    justify-content: space-between;
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 0.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .unifiedConsole {
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+  }
+
+  .chipsSection {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .filterTag {
+    font-size: 0.62rem;
+  }
+
+  .counterBadge {
+    font-size: 0.65rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .sortSelect {
+    font-size: 0.68rem;
+    padding: 0.35rem 0.65rem;
+  }
+}
+
+
+/* ── LIGHT MODE OVERRIDES ── */
+:global([data-theme="light"]) .unifiedConsole {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+:global([data-theme="light"]) .unifiedConsole:focus-within {
+  border-color: #ea580c;
+  box-shadow: 0 0 24px rgba(234, 88, 12, 0.18);
+}
+
+:global([data-theme="light"]) .divider {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+:global([data-theme="light"]) .filterTag {
+  color: #ea580c;
+}
+
+:global([data-theme="light"]) .counterBadge {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #374151;
+}
+
+:global([data-theme="light"]) .sortSelect {
+  background: rgba(0, 0, 0, 0.05);
+  color: #111827;
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+:global([data-theme="light"]) .sortSelect:hover {
+  border-color: #ea580c;
+  color: #ea580c;
+}
+
+:global([data-theme="light"]) .sortSelect option {
+  background: #ffffff;
+  color: #111827;
+}
+
+:global([data-theme="light"]) .mockBanner {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #b45309;
+}

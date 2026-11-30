@@ -1,0 +1,2257 @@
+/* ─────────────────────────────────────────
+   LandingPage.module.css
+   Estética editorial underground — Sub Pop / Factory Records / Pitchfork
+   Paleta: negro var(--ds-color-bg-editorial) · verde ácido var(--ds-color-accent-primary) · fucsia var(--ds-color-accent-secondary)
+───────────────────────────────────────── */
+
+/* ── HEADER → ver EditorialHeader.module.css ─────────── */
+/* Los estilos del header están en el componente compartido */
+
+.page {
+  background: transparent;
+  color: var(--ds-color-text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Compensa el header fixed (~60px) */
+  padding-top: 60px;
+}
+
+/* ── CÓMO FUNCIONA ── */
+.howItWorks {
+  margin-top: 4rem;
+  padding: 0 2rem;
+}
+
+.howGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.howCard {
+  background: var(--ds-color-bg-surface);
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.3s var(--ds-easing-editorial), background 0.3s;
+}
+
+.howCard:hover {
+  transform: translateY(-5px);
+  background: transparent;
+}
+
+.howStep {
+  font-family: var(--ds-font-family-display);
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--ds-color-border-editorial-mid);
+  line-height: 1;
+}
+
+.howTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ds-color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.howDesc {
+  color: var(--ds-color-text-editorial-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@keyframes fadeInUpStagger {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animateStagger {
+  opacity: 0;
+  animation: fadeInUpStagger 0.25s ease-out forwards;
+}
+
+.delay1 { animation-delay: 0.04s; }
+.delay2 { animation-delay: 0.08s; }
+.delay3 { animation-delay: 0.12s; }
+.delay4 { animation-delay: 0.16s; }
+.delay5 { animation-delay: 0.2s; }
+
+/* ── HERO ──────────────────────────────── */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: auto;
+  padding: 4.25rem 4rem 2rem;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.heroInner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .heroInner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex: 1;
+  max-width: 600px;
+}
+
+/* ── HERO WIDGET (Right Side) ── */
+.heroWidget {
+  width: 100%;
+  max-width: 380px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Logged Out Widget Styles */
+.hwLoggedOutCard {
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  background: var(--ds-color-bg-editorial);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: relative;
+}
+
+.hwLoggedOutCard::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ds-color-accent-secondary), transparent);
+}
+
+.hwEyebrow {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary);
+}
+
+.hwTitle {
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--ds-color-text-primary);
+}
+
+.hwList {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.hwListItem {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ds-color-text-editorial-subtle);
+  line-height: 1;
+}
+
+.hwListItemIcon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-color-accent-primary);
+  flex-shrink: 0;
+}
+
+.hwBtnPrimary {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+  border: none;
+  padding: 1rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hwBtnPrimary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.hwBtnSecondary {
+  background: transparent;
+  color: var(--ds-color-text-editorial-muted);
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.hwBtnSecondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ds-color-text-primary);
+}
+
+/* Logged In Widget Styles */
+.hwLoggedInContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.hwTopRow {
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  background: var(--ds-color-bg-editorial-surface, #08090d);
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  border-radius: 8px;
+}
+
+.hwTopRow::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ds-color-accent-primary), var(--ds-color-accent-secondary));
+}
+
+.hwTopLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hwUserLevel {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+
+.hwGreeting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hwGreetingSub {
+  font-size: 0.6rem;
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hwGreetingName {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ds-color-text-primary);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hwDiamond {
+  color: var(--ds-color-accent-primary);
+  font-size: 0.7rem;
+}
+
+.hwProfileLink {
+  font-size: 0.65rem;
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hwProfileLink:hover {
+  color: var(--ds-color-accent-primary);
+}
+
+.hwStatsRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  background: var(--ds-color-bg-editorial-surface, #08090d);
+  border-radius: 8px;
+}
+
+.hwStatBox {
+  padding: 1.25rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.hwStatBox:not(:last-child) {
+  border-right: 1px solid var(--ds-color-border-editorial-mid);
+}
+
+.hwStatValue {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.hwStatValue.active {
+  color: var(--ds-color-accent-primary);
+}
+
+.hwStatValue.fuchsia {
+  color: var(--ds-color-accent-secondary);
+}
+
+.hwStatValue.cyan {
+  color: var(--ds-color-accent-primary);
+}
+
+.hwStatLabel {
+  font-size: 0.55rem;
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hwEmptyState {
+  border: 1px dashed var(--ds-color-border-editorial-mid);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.hwEmptyStateIcon {
+  color: var(--ds-color-text-editorial-muted);
+}
+
+.hwEmptyStateText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hwEmptyStateTitle {
+  font-size: 0.8rem;
+  color: var(--ds-color-text-editorial-subtle);
+}
+
+.hwEmptyStateLink {
+  font-size: 0.65rem;
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hwEmptyStateLink:hover {
+  color: var(--ds-color-text-primary);
+}
+
+/* Nuevas secciones del Mini Dashboard */
+.hwSection {
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--ds-color-bg-editorial-surface, #08090d);
+  border-radius: 8px;
+}
+
+.hwSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed var(--ds-color-border-editorial-mid);
+  padding-bottom: 0.75rem;
+}
+
+.hwSectionTitle {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-primary);
+  margin: 0;
+}
+
+.hwSectionLink {
+  font-size: 0.65rem;
+  color: var(--ds-color-text-editorial-muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: color 0.2s ease;
+}
+
+.hwSectionLink:hover {
+  color: var(--ds-color-accent-secondary);
+}
+
+/* ── LIGHT MODE OVERRIDES ── */
+:global([data-theme="light"]) .hwTopRow,
+:global([data-theme="light"]) .hwStatsRow,
+:global([data-theme="light"]) .hwSection {
+  background: var(--ds-color-bg-canvas, #F5F2EB);
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+:global([data-theme="light"]) .hwGreetingSub,
+:global([data-theme="light"]) .hwStatLabel,
+:global([data-theme="light"]) .hwProfileLink,
+:global([data-theme="light"]) .hwSectionLink {
+  color: #64748b;
+}
+
+:global([data-theme="light"]) .hwGreetingName,
+:global([data-theme="light"]) .hwSectionTitle {
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .hwStatBox:not(:last-child) {
+  border-right-color: rgba(0, 0, 0, 0.1);
+}
+
+:global([data-theme="light"]) .hwSectionHeader {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+
+
+.hwChipsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hwChip {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.2s ease;
+}
+
+.hwChip:hover {
+  border-color: var(--ds-color-accent-primary);
+  color: var(--ds-color-accent-primary);
+  background: transparent;
+}
+
+.hwCommunity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hwAvatarGroup {
+  display: flex;
+  align-items: center;
+}
+
+.hwAvatarMini {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ds-color-border-editorial-mid);
+  border: 2px solid var(--ds-color-bg-editorial);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  margin-left: -8px;
+}
+
+.hwAvatarMini:first-child {
+  margin-left: 0;
+  background: var(--ds-color-accent-secondary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.hwAvatarMini:nth-child(2) {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.hwCommunityText {
+  font-size: 0.75rem;
+  color: var(--ds-color-text-editorial-subtle);
+}
+
+.hwCommunityText strong {
+  color: var(--ds-color-text-primary);
+}
+
+/* ── BARRA SUPERIOR CONECTADA (Desktop / Mobile) ── */
+.heroTopBar {
+  position: absolute;
+  top: 1.85rem;
+  left: 4rem;
+  right: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.heroEyebrowLeft,
+.heroEyebrowRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary); /* Usa el nuevo cyan global */
+  white-space: nowrap;
+}
+
+/* Línea extensora central para que se conecten ambos extremos */
+.heroTopBarLine {
+  flex: 1;
+  height: 1px;
+  background: var(--ds-color-border-editorial-mid);
+}
+
+/* Versión responsive para pantallas pequeñas donde las columnas colapsan */
+.flyerEyebrowMobile {
+  display: none;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary);
+  text-align: center;
+  width: 100%;
+}
+
+.heroTitle {
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.heroTitleAccent {
+  color: var(--ds-color-accent-secondary); /* Usa el nuevo cyan global */
+}
+
+.heroSubtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  margin: 0;
+}
+
+.heroDescription {
+  font-size: 1rem;
+  color: var(--ds-color-text-editorial-subtle);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 420px;
+}
+
+.heroCtas {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+/* GRAIN OVERLAY — textura de película análoga (sutil) */
+.heroGrain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+}
+
+/* META STRIP del flyer — datos del evento bajo el botón VER DETALLES */
+.flyerMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hwSectionLink {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: color 0.2s ease;
+}
+
+.hwSectionLink:hover {
+  color: var(--ds-color-accent-secondary);
+}
+
+
+
+.hwChipsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hwChip {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.2s ease;
+}
+
+.hwChip:hover {
+  border-color: var(--ds-color-accent-primary);
+  color: var(--ds-color-accent-primary);
+  background: transparent;
+}
+
+.hwCommunity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hwAvatarGroup {
+  display: flex;
+  align-items: center;
+}
+
+.hwAvatarMini {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ds-color-border-editorial-mid);
+  border: 2px solid var(--ds-color-bg-editorial);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  margin-left: -8px;
+}
+
+.hwAvatarMini:first-child {
+  margin-left: 0;
+  background: var(--ds-color-accent-secondary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.hwAvatarMini:nth-child(2) {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.hwCommunityText {
+  font-size: 0.75rem;
+  color: var(--ds-color-text-editorial-subtle);
+}
+
+.hwCommunityText strong {
+  color: var(--ds-color-text-primary);
+}
+
+/* ── BARRA SUPERIOR CONECTADA (Desktop / Mobile) ── */
+.heroTopBar {
+  position: absolute;
+  top: 1.85rem;
+  left: 4rem;
+  right: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.heroEyebrowLeft,
+.heroEyebrowRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary); /* Usa el nuevo cyan global */
+  white-space: nowrap;
+}
+
+/* Línea extensora central para que se conecten ambos extremos */
+.heroTopBarLine {
+  flex: 1;
+  height: 1px;
+  background: var(--ds-color-border-editorial-mid);
+}
+
+/* Versión responsive para pantallas pequeñas donde las columnas colapsan */
+.flyerEyebrowMobile {
+  display: none;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary);
+  text-align: center;
+  width: 100%;
+}
+
+.heroTitle {
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.heroTitleAccent {
+  color: var(--ds-color-accent-secondary); /* Usa el nuevo cyan global */
+}
+
+.heroSubtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  margin: 0;
+}
+
+.heroDescription {
+  font-size: 1rem;
+  color: var(--ds-color-text-editorial-subtle);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 420px;
+}
+
+.heroCtas {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+/* GRAIN OVERLAY — textura de película análoga (sutil) */
+.heroGrain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+}
+
+/* META STRIP del flyer — datos del evento bajo el botón VER DETALLES */
+.flyerMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.flyerMetaDot {
+  font-size: 0.42rem;
+  color: var(--ds-color-border-editorial-mid);
+}
+
+@keyframes liveBlink {
+  0%, 49%  { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+.flyerMetaBlink {
+  color: var(--ds-color-accent-primary);
+  animation: liveBlink 1.4s ease-in-out infinite;
+}
+
+
+/* ── BOTONES CTA ───────────────────────── */
+.ctaPrimary {
+  display: inline-block;
+  background: rgba(0, 255, 159, 0.12);
+  color: var(--ds-color-accent-primary, #00FF9F);
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.85rem 2.2rem;
+  text-decoration: none;
+  border: 1px solid rgba(0, 255, 159, 0.5);
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0, 255, 159, 0.12);
+  transition: all 0.25s ease;
+}
+
+.ctaPrimary:hover {
+  background: var(--ds-color-accent-primary, #00FF9F);
+  color: #0a0b10;
+  border-color: var(--ds-color-accent-primary, #00FF9F);
+  box-shadow: 0 6px 25px rgba(0, 255, 159, 0.4);
+  transform: translateY(-2px);
+}
+
+.ctaSecondary {
+  display: inline-block;
+  background: transparent;
+  color: var(--ds-color-text-primary);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.5rem;
+  text-decoration: none;
+  border: 2px solid var(--ds-color-text-primary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.ctaSecondary:hover {
+  background: var(--ds-color-text-primary);
+  color: var(--ds-color-bg-editorial);
+}
+
+/* ── BARRA "SHOW DESTACADO" (pre-hero) ─── */
+/* Usa el mismo padding horizontal que el hero para alinearse */
+.heroSectionLabel {
+  padding: 0 4rem;
+  margin-bottom: 0;   /* el hero ya tiene padding-top propio */
+}
+
+/* Botón CTA que ocupa todo el ancho disponible — paleta editorial mono */
+.ctaFull {
+  width: 100%;
+  text-align: center;
+  /* Override del ctaPrimary: reemplaza lime por monocromo editorial */
+  background: transparent !important;
+  color: var(--ds-color-text-editorial-subtle) !important;
+  border-color: var(--ds-color-border-editorial-mid) !important;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  padding: 0.65rem 1.5rem;
+  transition: background 0.2s, color 0.2s, border-color 0.2s !important;
+}
+
+.ctaFull:hover {
+  background: var(--ds-color-text-primary) !important;
+  color: var(--ds-color-bg-editorial) !important;
+  border-color: var(--ds-color-text-primary) !important;
+}
+
+/* ── FLYER CARD — estructura 3 capas ─────────────────────
+   flyerOuter (column, sin filter) → flyerShadowWrap (filter) → flyerCard (tilt)
+   Separar el filter del tilt evita que el drop-shadow clip los spans de corner
+───────────────────────────────────────────────────────── */
+.flyerOuter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.flyerInnerCentered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.flyerShadowWrap {
+  filter: drop-shadow(0 20px 55px rgba(0,0,0,0.65));
+  transition: filter 0.3s;
+}
+
+.flyerShadowWrap:hover {
+  filter: drop-shadow(0 28px 70px rgba(0,0,0,0.8));
+}
+
+.flyerCard {
+  position: relative;
+  /* padding crea un área transparente alrededor de la imagen:
+     los corners en top:0/left:0 quedan fuera del contenido visual */
+  padding: 14px;
+  width: fit-content;
+  transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: crosshair;
+  overflow: visible;
+}
+
+/* ── Corners como spans reales (no ::before/::after) ── */
+.flyerCornerTL,
+.flyerCornerBR {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--ds-color-accent-primary);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+
+.flyerCard:hover .flyerCornerTL,
+.flyerCard:hover .flyerCornerBR { opacity: 1; }
+
+/* top:0/left:0 → esquina del card (con padding → fuera de la imagen) */
+.flyerCornerTL {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+
+.flyerCornerBR {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+}
+
+/* ── Botón editorial "Ver detalles" ── */
+.flyerEventLink {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-subtle);
+  text-decoration: none;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 0.55rem 1.4rem;
+  background: transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.flyerEventLink:hover {
+  background: var(--ds-color-text-primary);
+  color: var(--ds-color-bg-editorial);
+  border-color: var(--ds-color-text-primary);
+}
+
+.flyerImg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+  user-select: none;
+}
+
+/* ── FEATURED CAROUSEL ───────────────────────────────────── */
+.featuredSection {
+  padding: 0 0 3rem;
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.featuredSection::before {
+  display: none;
+}
+
+/* Todo el contenido de la sección por encima del glow */
+.featuredSection > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header centrado con líneas — mismo estilo que QUÉ ES VOY, extendido a los bordes */
+.featuredHeader {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 0 1.5rem;
+}
+
+.featuredDivider {
+  flex: 1;
+  height: 1px;
+  background: var(--ds-color-border-editorial-mid);
+}
+
+.featuredHeaderCenter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.featuredDiamond {
+  color: var(--ds-color-accent-secondary);
+  font-size: 0.75rem;
+}
+
+.featuredLabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary);
+}
+
+
+/* Stage: contiene flechas + track */
+.carouselStage {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 2.5rem 0 1.5rem;
+  position: relative;
+}
+
+/* Track: los 3 flyers en fila */
+.carouselTrack {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.5rem;
+  flex: 1;
+  overflow: visible;
+}
+
+/* Link wrapper — limpia estilos de <a> alrededor del flyerShadowWrap */
+.flyerShadowWrapLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ── GLARE — luz especular que sigue al cursor ── */
+.flyerGlare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  mix-blend-mode: screen;
+  transition: opacity 0.25s ease;
+  /* background se setea inline via JS en mousemove */
+}
+
+/* Nombre del evento DENTRO del card — se mueve con el tilt 3D */
+.flyerCardLabel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 2rem 0.75rem 0.75rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 60%, transparent 100%);
+  pointer-events: none;
+}
+
+.flyerCardLabelTitle {
+  font-size: 0.88rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ds-color-static-white);
+  line-height: 1.1;
+}
+
+.flyerCardLabelSub {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ds-color-static-light-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Wrapper de cada flyer en el carrusel */
+.carouselFlyerWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* Flyer CENTRAL — más grande, igual al mockup */
+.carouselFlyerCenter {
+  flex: 0 0 420px;
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.carouselFlyerCenter .flyerImg {
+  max-width: 420px;
+}
+
+/* Flyer LATERAL — asoma bien sin ser protagonista */
+.carouselFlyerSide {
+  flex: 0 0 260px;
+  opacity: 0.45;
+  transform: scale(0.88);
+  z-index: 1;
+  cursor: pointer;
+}
+
+.carouselFlyerSide .flyerImg {
+  max-width: 260px;
+}
+
+/* Flechas de navegación */
+.carouselArrow {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  background: transparent;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  color: var(--ds-color-text-primary);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.carouselArrow:hover {
+  background: var(--ds-color-accent-primary);
+  border-color: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.carouselArrowLeft  { margin-left: 2rem; }
+.carouselArrowRight { margin-right: 2rem; }
+
+/* Meta del flyer central */
+.carouselFlyerMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.carouselFlyerTitle {
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-color-text-primary);
+  line-height: 1.1;
+}
+
+.carouselFlyerSubtitle {
+  font-size: 0.75rem;
+  color: var(--ds-color-text-editorial-muted);
+  letter-spacing: 0.05em;
+}
+
+.carouselFlyerDetails {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  margin-top: 0.2rem;
+}
+
+.carouselFlyerGenre {
+  color: var(--ds-color-accent-secondary);
+}
+
+.carouselFlyerVenue {
+  font-size: 0.7rem;
+  color: var(--ds-color-text-editorial-subtle);
+}
+
+.carouselFlyerPrice {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ds-color-accent-primary);
+}
+
+/* Badge de estado del evento */
+.carouselStatusBadge {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0;
+}
+
+.badge_success {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-editorial);
+}
+
+.badge_warning {
+  background: var(--ds-color-state-warning);
+  color: var(--ds-color-bg-editorial);
+}
+
+.badge_danger {
+  background: var(--ds-color-state-danger);
+  color: white;
+}
+
+/* Dots indicadores */
+.carouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+}
+
+.carouselDot {
+  width: 28px;
+  height: 3px;
+  background: var(--ds-color-border-editorial-mid);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, width 0.2s;
+  padding: 0;
+}
+
+.carouselDotActive {
+  background: var(--ds-color-accent-primary);
+  width: 48px;
+}
+
+/* ─────────────────────────────────────────
+   FEATURED EVENT CARD (fec*)
+   Card mediana — idéntica al mockup
+────────────────────────────────────────── */
+.featuredEventCard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin: 0 2rem 2.5rem;
+  border: 1px solid var(--ds-color-border-editorial);
+  background: var(--ds-color-bg-editorial-surface);
+  position: relative;
+  overflow: hidden;
+  animation: fecFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Skeleton de carga */
+.featuredEventCardSkeleton {
+  grid-column: 1 / -1;
+  height: 320px;
+  margin: 0 2rem 2.5rem;
+  border: 1px solid var(--ds-color-border-editorial);
+  background: linear-gradient(90deg,
+    var(--ds-color-bg-surface-muted) 25%,
+    var(--ds-color-border-editorial-mid) 50%,
+    var(--ds-color-bg-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ── Columna izquierda ── */
+.fecLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem 2rem 1.75rem 2.5rem;
+  border-right: 1px solid var(--ds-color-border-editorial);
+}
+
+/* Chips de género — color magenta/fucsia igual al mockup */
+.fecGenres {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fecGenreChip {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--ds-color-accent-secondary);
+  color: var(--ds-color-accent-secondary);
+  background: transparent;
+}
+
+/* Título — brutal, grande, igual al mockup */
+.fecTitle {
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  margin: 0;
+  color: var(--ds-color-text-primary);
+}
+
+/* Info list con íconos SVG — idéntico al EventCard del design system */
+.fecInfoList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+.fecInfoItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ds-color-text-editorial-subtle);
+  opacity: 0.9;
+}
+
+.fecInfoItem svg {
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+/* Descripción breve */
+.fecDescription {
+  font-size: 0.82rem;
+  color: var(--ds-color-text-editorial-subtle);
+  line-height: 1.55;
+  margin: 0;
+  opacity: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Columna derecha ── */
+.fecRight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.75rem 2rem;
+}
+
+/* LINE-UP */
+.fecLineup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.fecLineupLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+}
+
+.fecLineupList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Cada ítem: número + barra vertical | + nombre */
+.fecLineupItem {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+}
+
+.fecLineupNum {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ds-color-text-editorial-muted);
+  width: 2rem;
+  flex-shrink: 0;
+  text-align: right;
+  padding-right: 0.5rem;
+}
+
+/* Barra vertical | — separador visual igual al mockup */
+.fecLineupBar {
+  width: 1px;
+  height: 1.1em;
+  background: var(--ds-color-border-strong);
+  flex-shrink: 0;
+  margin-right: 0.65rem;
+}
+
+.fecLineupName {
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-color-text-primary);
+  flex: 1;
+}
+
+
+/* Badge HEADLINER — magenta, igual al mockup */
+.fecHeadlinerBadge {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  background: var(--ds-color-accent-secondary);
+  color: #000000;
+  border-radius: 4px;
+  margin-left: 0.25rem;
+}
+
+/* Bloque de género como info adicional */
+.fecExtraInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-top: 0.5rem;
+}
+
+.fecExtraLabel {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+}
+
+.fecExtraValue {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ds-color-accent-secondary);
+  letter-spacing: 0.04em;
+}
+
+/* Fila de acciones: VER DETALLE (ancho) + Share + Fav */
+.fecActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  padding-top: 0.5rem;
+}
+
+/* Botón VER DETALLE — largo, monocromático editorial */
+.fecBtnDetail {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--ds-color-text-editorial-subtle);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.fecBtnDetail:hover {
+  background: var(--ds-color-text-primary);
+  color: var(--ds-color-bg-editorial);
+  border-color: var(--ds-color-text-primary);
+}
+
+/* Botones icono cuadrados — Share y Favoritos */
+.fecBtnIcon {
+  flex: 0 0 42px;
+  width: 42px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  color: var(--ds-color-text-editorial-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.fecBtnIcon:hover {
+  background: var(--ds-color-border-editorial-mid);
+  color: var(--ds-color-text-primary);
+  border-color: var(--ds-color-text-primary);
+}
+
+/* Favoritos activo — cyan */
+.fecBtnIconActive {
+  color: var(--ds-color-accent-secondary) !important;
+  border-color: var(--ds-color-accent-secondary) !important;
+  background: rgba(0, 200, 255, 0.06) !important;
+}
+
+
+/* ── MARQUEE TICKER ────────────────────── */
+
+.marqueeWrapper {
+  background: linear-gradient(90deg, #0e3528 0%, #08261c 50%, #0e3528 100%);
+  border-top: 1px solid rgba(0, 255, 159, 0.3);
+  border-bottom: 1px solid rgba(0, 255, 159, 0.3);
+  overflow: hidden;
+  padding: 0.75rem 0;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.marqueeTrack {
+  display: inline-flex;
+  animation: marquee 28s linear infinite;
+}
+
+.marqueeItem {
+  color: #00FF9F;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0 2rem;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── SECCIÓN COMÚN ─────────────────────── */
+.features,
+.eventsPreview,
+.genresSection {
+  padding: 3.5rem 4rem;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  gap: 1rem;
+}
+
+.sectionLabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-secondary);
+  white-space: nowrap;
+}
+
+.sectionDivider {
+  flex: 1;
+  height: 1px;
+  background: var(--ds-color-border-editorial-mid);
+  /* Sin margin-bottom: vive dentro del flex row, al lado del label */
+}
+
+
+.seeAllLink {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-editorial-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.seeAllLink:hover {
+  color: var(--ds-color-accent-primary);
+}
+
+/* ── TICKER DE EVENTOS (CARTELERA DE EVENTOS) ─── */
+.eventsTicker {
+  overflow: hidden;
+  padding: 16px 0;
+  margin-top: -8px;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
+  margin-bottom: 2.5rem;
+  width: 100%;
+}
+
+.eventsTrack {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  animation: eventsScroll 32s linear infinite;
+  align-items: stretch;
+}
+
+.eventsTicker:hover .eventsTrack {
+  animation-play-state: paused;
+}
+
+.eventsTickerItem {
+  flex: 0 0 340px;
+  width: 340px;
+  max-width: 340px;
+}
+
+.eventsTickerItem:hover {
+  /* Eliminado transform: translateY para prevenir recorte superior */
+}
+
+@keyframes eventsScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.eventsCtaWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* ── FOOTER BANNER BAR ────────────────────── */
+.footer {
+  margin-top: 3rem;
+  width: 100%;
+}
+
+.footerBar {
+  background: linear-gradient(90deg, #0e3528 0%, #08261c 50%, #0e3528 100%);
+  border-top: 1px solid rgba(0, 255, 159, 0.3);
+  color: #00FF9F;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.85rem 2rem;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ── MODO CLARO — PALETA NARANJA / SUNSET AMBER ── */
+:global([data-theme="light"]) .marqueeWrapper {
+  background: linear-gradient(90deg, #4d1c0b 0%, #2e1006 50%, #4d1c0b 100%);
+  border-top: 1px solid rgba(255, 87, 34, 0.35);
+  border-bottom: 1px solid rgba(255, 87, 34, 0.35);
+  box-shadow: 0 4px 20px rgba(255, 87, 34, 0.1);
+}
+
+:global([data-theme="light"]) .marqueeItem {
+  color: #FF5722;
+}
+
+:global([data-theme="light"]) .footerBar {
+  background: linear-gradient(90deg, #4d1c0b 0%, #2e1006 50%, #4d1c0b 100%);
+  border-top: 1px solid rgba(255, 87, 34, 0.35);
+  color: #FF5722;
+  box-shadow: 0 -4px 20px rgba(255, 87, 34, 0.1);
+}
+
+:global([data-theme="light"]) .ctaPrimary {
+  background: rgba(255, 87, 34, 0.1);
+  color: #FF5722;
+  border-color: rgba(255, 87, 34, 0.5);
+  box-shadow: 0 4px 20px rgba(255, 87, 34, 0.15);
+}
+
+:global([data-theme="light"]) .ctaPrimary:hover {
+  background: #FF5722;
+  color: #ffffff;
+  border-color: #FF5722;
+  box-shadow: 0 6px 25px rgba(255, 87, 34, 0.4);
+}
+
+/* ── CONTRASTE DE CARDS EN LIGHT MODE ── */
+:global([data-theme="light"]) .featuredEventCard {
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  background: var(--ds-color-bg-canvas);
+}
+
+:global([data-theme="light"]) .fecLeft {
+  border-right-color: rgba(0, 0, 0, 0.1);
+}
+
+:global([data-theme="light"]) .fecHeadlinerBadge {
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* ── RESPONSIVE ────────────────────────── */
+@media (max-width: 1024px) {
+
+  .heroTopBarLine,
+  .heroEyebrowRight {
+    display: none;
+  }
+
+  .flyerEyebrowMobile {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .flyerOuter {
+    align-items: center;
+  }
+
+  .flyerImg {
+    max-width: 280px;
+  }
+
+  .featuresGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .eventsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .features,
+  .eventsPreview,
+  .genresSection {
+    padding: 3rem 2rem;
+  }
+
+  .heroSectionLabel {
+    padding: 0 2rem;
+  }
+
+  .footerMain {
+    padding: 2rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 4.5rem 1.5rem 2.5rem;
+    gap: 2.5rem;
+  }
+
+  .heroTitle {
+    font-size: clamp(3rem, 15vw, 5rem);
+  }
+
+  .featuresGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .eventsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .features,
+  .eventsPreview,
+  .genresSection {
+    padding: 2.5rem 1.25rem;
+  }
+
+  .heroSectionLabel {
+    padding: 0 1.25rem;
+  }
+
+  .eventsTickerItem {
+    flex: 0 0 280px;
+  }
+
+  .footerBar {
+    font-size: 0.62rem;
+    padding: 0.65rem 1rem;
+    line-height: 1.8;
+  }
+
+  .footerNav {
+    gap: 1rem;
+  }
+
+  /* ── CAROUSEL RESPONSIVE ── */
+  .carouselStage {
+    padding: 1.5rem 0 1rem;
+  }
+
+  .carouselFlyerSide {
+    display: none !important;
+  }
+
+  .carouselFlyerCenter {
+    flex: 0 0 100% !important;
+    max-width: 280px !important;
+    margin: 0 auto;
+  }
+
+  .carouselFlyerCenter .flyerImg {
+    max-width: 280px !important;
+  }
+
+  .carouselArrow {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1.25rem !important;
+    flex: 0 0 40px !important;
+  }
+
+  .carouselArrowLeft { margin-left: 0.5rem !important; }
+  .carouselArrowRight { margin-right: 0.5rem !important; }
+
+  /* ── FEATURED EVENT CARD RESPONSIVE ── */
+  .featuredEventCard {
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 1rem 2rem !important;
+    border-radius: 8px;
+  }
+
+  .fecLeft {
+    border-right: none !important;
+    border-bottom: 1px solid var(--ds-color-border-editorial) !important;
+    padding: 1.25rem 1rem !important;
+  }
+
+  .fecRight {
+    padding: 1.25rem 1rem !important;
+  }
+
+  .fecTitle {
+    font-size: 1.35rem !important;
+    word-break: break-word;
+  }
+
+  .fecLineupNum {
+    width: 1.5rem;
+    padding-right: 0.3rem;
+  }
+}
+
+/* ── MOBILE S ─ ≤480px ──────────────────── */
+@media (max-width: 480px) {
+  .page {
+    padding-top: 56px;
+  }
+
+  .hero {
+    padding: 2.5rem 1.1rem 2rem;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .heroTitle {
+    font-size: clamp(2.6rem, 18vw, 4rem);
+    line-height: 0.92;
+  }
+
+  .heroSubtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+  }
+
+  .heroDescription {
+    font-size: 0.9rem;
+  }
+
+  .flyerImg {
+    max-width: 240px;
+  }
+
+  .flyerEventLink {
+    font-size: 0.6rem;
+    padding: 0.5rem 1.1rem;
+  }
+
+  .flyerMeta {
+    display: none; /* demasiado texto en pantallas muy chicas */
+  }
+
+  .ctaPrimary,
+  .ctaSecondary {
+    font-size: 0.72rem;
+    padding: 0.7rem 1.2rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  .heroCtas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .features,
+  .eventsPreview,
+  .genresSection {
+    padding: 2rem 1rem;
+  }
+
+  .sectionLabel {
+    font-size: 0.65rem;
+  }
+
+  .featureCard {
+  background: var(--ds-color-bg-editorial-surface);
+    padding: 1.5rem 1.1rem;
+  }
+
+  .eventsTickerItem {
+    flex: 0 0 260px;
+  }
+
+  .marqueeItem {
+    font-size: 0.65rem;
+    padding: 0 1.2rem;
+  }
+
+  .genreChip {
+    font-size: 0.65rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .footerBar {
+    font-size: 0.55rem;
+    padding: 0.6rem 0.75rem;
+    line-height: 2;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* ── MOBILE XS ─ ≤360px ─────────────────── */
+@media (max-width: 360px) {
+  .heroTitle {
+    font-size: clamp(2.2rem, 20vw, 3.2rem);
+  }
+
+  .flyerImg {
+    max-width: 200px;
+  }
+
+  .features,
+  .eventsPreview,
+  .genresSection {
+    padding: 1.75rem 0.85rem;
+  }
+
+  .eventsTickerItem {
+    flex: 0 0 230px;
+  }
+}
+
+
+@keyframes fecFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ──────────────────────────────────────────────────────
+   FLYER DETAIL MODAL — character-select style
+────────────────────────────────────────────────────── */
+
+/* Backdrop: fondo oscuro con blur — fade in */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  animation: backdropIn 0.3s ease both;
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Panel: slide desde la derecha con rotación de perspectiva — character select */
+.modalPanel {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0;
+  max-width: 820px;
+  width: 100%;
+  max-height: 90vh;
+  background: rgba(10, 10, 18, 0.98);
+  border: 1px solid rgba(255,255,255,0.12);
+  overflow: hidden;
+  animation: characterSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left center;
+}
+
+/* Acento izquierdo — línea magenta */
+.modalPanel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--ds-color-accent-secondary);
+  z-index: 2;
+}
+
+/* ── Animación character-select: overshoot + settle ── */
+@keyframes characterSlideIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translateX(80px) rotateY(12deg) scale(0.93);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(1200px) translateX(-6px) rotateY(-1.5deg) scale(1.008);
+    filter: blur(0);
+  }
+  80% {
+    transform: perspective(1200px) translateX(3px) rotateY(0.5deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translateX(0) rotateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Botón cerrar — esquina superior derecha */
+.modalClose {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.18);
+  color: var(--ds-color-text-editorial-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.modalClose:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--ds-color-text-primary);
+}
+
+/* Columna del flyer */
+.modalFlyer {
+  position: relative;
+  width: 240px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.modalFlyerImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modalFlyerOverlay {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+/* Columna de información */
+.modalInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem 2rem 1.75rem 1.75rem;
+  overflow-y: auto;
+}
+
+/* Título del evento en el modal */
+.modalTitle {
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  margin: 0;
+  color: var(--ds-color-text-primary);
+}
+
+/* Descripción breve */
+.modalDescription {
+  font-size: 0.82rem;
+  color: var(--ds-color-text-editorial-subtle);
+  line-height: 1.55;
+  margin: 0;
+  opacity: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Acciones en el modal — reutiliza .fecActions pero con margen top auto */
+.modalActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ds-color-border-editorial);
+  margin-top: auto;
+}
+
+

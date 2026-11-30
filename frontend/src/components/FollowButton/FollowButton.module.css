@@ -1,0 +1,88 @@
+/* ─────────────────────────────────────────────────────
+   FollowButton.module.css
+───────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.4rem;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Estado: NO seguís al usuario */
+.notFollowing {
+  background: #a3e635;
+  color: var(--ds-color-bg-canvas);
+  border: 1.5px solid #a3e635;
+}
+
+.notFollowing:hover:not(:disabled) {
+  background: #b3f745;
+  border-color: #b3f745;
+}
+
+/* Estado: SÍ seguís al usuario */
+.following {
+  background: transparent;
+  color: #a3e635;
+  border: 1.5px solid #a3e635;
+}
+
+.following:hover:not(:disabled) {
+  background: rgba(163, 230, 53, 0.08);
+}
+
+/* Botón flotante compacto en la foto de perfil */
+.compactBtn {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ds-color-bg-canvas, #0a0b10);
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, border-color 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.compactBtn:hover:not(:disabled) {
+  transform: scale(1.15);
+}
+
+.compactNotFollowing {
+  background: #00FF9F;
+  color: #000;
+}
+
+.compactNotFollowing:hover:not(:disabled) {
+  background: #33FFB2;
+}
+
+.compactFollowing {
+  background: #12141d;
+  color: #00FF9F;
+  border-color: #00FF9F;
+}
+
+.compactFollowing:hover:not(:disabled) {
+  background: #1a1e2b;
+}

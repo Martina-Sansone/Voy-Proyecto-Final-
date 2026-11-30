@@ -1,0 +1,109 @@
+.emptyState {
+  border: 1px dashed var(--ds-color-border-editorial-mid, rgba(255, 255, 255, 0.15));
+  background: var(--ds-color-bg-editorial-surface, rgba(18, 19, 26, 0.7));
+  border-radius: var(--ds-radius-md, 12px);
+  padding: 3rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.emptyState.compact {
+  padding: 1.5rem 1rem;
+  flex-direction: row;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 1rem;
+  border-radius: var(--ds-radius-sm, 8px);
+}
+
+.emptyIcon {
+  color: var(--ds-color-text-editorial-muted, #9ca3af);
+  display: flex;
+  font-size: 2rem;
+}
+
+.emptyContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ds-color-text-primary, #ffffff);
+}
+
+.emptyState.compact .emptyTitle {
+  font-size: 0.9rem;
+}
+
+.emptyDesc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-color-text-editorial-subtle, #9ca3af);
+  max-width: 380px;
+}
+
+.emptyState.compact .emptyDesc {
+  display: none;
+}
+
+.emptyAction {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-accent-primary, #00FF9F);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.emptyAction:hover {
+  color: #ffffff;
+}
+
+.emptyActionButton {
+  background: rgba(0, 255, 159, 0.12);
+  color: #00FF9F;
+  border: 1px solid rgba(0, 255, 159, 0.4);
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 0.5rem;
+}
+
+.emptyActionButton:hover {
+  background: #00FF9F;
+  color: #0A0B10;
+  box-shadow: 0 0 16px rgba(0, 255, 159, 0.4);
+}
+
+:global([data-theme="light"]) .emptyState {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+:global([data-theme="light"]) .emptyTitle {
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .emptyDesc {
+  color: #64748b;
+}
+
+:global([data-theme="light"]) .emptyIcon {
+  color: #64748b;
+}

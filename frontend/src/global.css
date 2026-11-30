@@ -1,0 +1,348 @@
+:root {
+
+  --ds-color-neutral-0: #000000;
+  --ds-color-neutral-50: #0a0b10;
+  --ds-color-neutral-100: #10121a;
+  --ds-color-neutral-200: #181b24;
+  --ds-color-neutral-300: #242836;
+  --ds-color-neutral-500: #7a8094;
+  --ds-color-neutral-700: #c2c7d5;
+  --ds-color-neutral-900: #f4f6fb;
+
+  /* Brand editorial — paleta underground */
+  --ds-color-brand-canvas: #080808;   /* fondo más oscuro que neutral-0, editorial */
+  --ds-color-brand-lime: #00ff9f;     /* Verde menta eléctrico */
+  --ds-color-brand-fuchsia: #ff7bee; /* Rosa/Fucsia editorial */
+  --ds-color-brand-fuchsia-dark: #cc5abb; /* Rosa/Fucsia oscuro */
+
+  /* Grises editoriales intermedios */
+  --ds-color-editorial-border: #1a1a1a;  /* borde sutil sobre canvas editorial */
+  --ds-color-editorial-border-mid: #2a2a2a; /* borde medio (inputs, chips) */
+  --ds-color-editorial-muted: #666666;   /* texto muted editorial */
+  --ds-color-editorial-subtle: #888888;  /* texto subtle editorial */
+  --ds-color-editorial-surface: #0f0f0f; /* surface hover sobre canvas editorial */
+
+  --ds-color-lime-300: #33ffb2;
+  --ds-color-lime-400: #00ff9f;
+  --ds-color-lime-500: #00cc7f;
+  
+  --ds-color-magenta-400: #ff9cf2;
+  --ds-color-magenta-500: #ff7bee;
+
+  /* Colores de Acento Globales */
+  --ds-color-accent-primary: var(--ds-color-brand-lime); /* Verde menta eléctrico */
+  --ds-color-accent-secondary: var(--ds-color-brand-fuchsia); /* Fucsia editorial */
+
+  /* Resplandores y Glows */
+  --ds-glow-primary: 0 0 15px rgba(0, 255, 159, 0.3);
+  --ds-glow-secondary: 0 0 15px rgba(255, 123, 238, 0.3);
+
+  --ds-color-red-400: #ff3f48;
+  --ds-color-yellow-300: #ffd84e;
+
+  /* Cyan */
+  --ds-color-cyan-400: #22d3ee;
+  --ds-color-cyan-300: #67e8f9;
+
+  /* Colores estaticos */
+  --ds-color-static-white: #ffffff;
+  --ds-color-static-light-gray: #d4d4d4;
+  --ds-color-static-mid-gray: #a3a3a3;
+
+
+  --ds-font-family-base: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --ds-font-family-display: "Outfit", "Segoe UI", Roboto, Arial, sans-serif;
+  --ds-font-family-mono: "Space Mono", monospace;
+
+  /* Escala de tamaños — body */
+  --ds-font-size-100: 0.75rem;   /* caption / overline */
+  --ds-font-size-200: 0.875rem;  /* small */
+  --ds-font-size-300: 1rem;      /* base */
+  --ds-font-size-400: 1.25rem;   /* lead */
+  --ds-font-size-500: 1.5rem;    /* h4 */
+  --ds-font-size-600: 2rem;      /* h3 */
+  --ds-font-size-700: 2.5rem;    /* h2 */
+
+  /* Escala display — hero / editorial headlines */
+  --ds-font-size-display-sm: clamp(2.5rem, 5vw, 4rem);
+  --ds-font-size-display-md: clamp(3.5rem, 7vw, 6rem);
+  --ds-font-size-display-lg: clamp(4rem, 9vw, 9rem);
+
+  /* Pesos */
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-medium: 500;
+  --ds-font-weight-semibold: 600;
+  --ds-font-weight-bold: 700;
+  --ds-font-weight-extrabold: 800;
+  --ds-font-weight-black: 900;   /* titulares editoriales */
+
+  /* Interlineado */
+  --ds-line-height-none: 0.9;    /* display muy compacto */
+  --ds-line-height-tight: 1.1;
+  --ds-line-height-snug: 1.25;
+  --ds-line-height-normal: 1.5;
+  --ds-line-height-relaxed: 1.7;
+
+  /* Espaciado de letras (letter-spacing) */
+  --ds-tracking-tighter: -0.02em;  /* headlines grandes */
+  --ds-tracking-tight: -0.01em;
+  --ds-tracking-normal: 0em;
+  --ds-tracking-wide: 0.05em;
+  --ds-tracking-wider: 0.1em;
+  --ds-tracking-widest: 0.15em;   /* overlines editoriales */
+  --ds-tracking-ultra: 0.3em;     /* subtítulos en caps */
+
+
+  --ds-space-0: 0;
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.25rem;
+  --ds-space-6: 1.5rem;
+  --ds-space-8: 2rem;
+  --ds-space-10: 2.5rem;
+  --ds-space-12: 3rem;
+  --ds-space-14: 3.5rem;
+  --ds-space-16: 4rem;
+  --ds-space-20: 5rem;
+  --ds-space-24: 6rem;
+
+
+  --ds-shadow-none: none;
+
+  /* Elevación */
+  --ds-shadow-sm:   0 4px 12px rgba(0, 0, 0, 0.25);
+  --ds-shadow-card: 0 10px 24px rgba(0, 0, 0, 0.35);
+  --ds-shadow-lg:   0 20px 48px rgba(0, 0, 0, 0.55);
+  --ds-shadow-xl:   0 28px 70px rgba(0, 0, 0, 0.70);
+
+  /* Glow — efectos de acento */
+  --ds-shadow-glow-lime:    0 0 24px rgba(198, 255, 0, 0.25);
+  --ds-shadow-glow-fuchsia: 0 0 24px rgba(213, 0, 249, 0.25);
+
+  /* Drop shadow para el flyer (usa filter: drop-shadow) */
+  --ds-shadow-flyer:       0 20px 55px rgba(0, 0, 0, 0.65);
+  --ds-shadow-flyer-hover: 0 28px 70px rgba(0, 0, 0, 0.80);
+
+  /* Focus ring */
+  --ds-shadow-focus-ring:         0 0 0 2px rgba(166, 239, 31, 0.50);
+  --ds-shadow-focus-ring-fuchsia: 0 0 0 2px rgba(213, 0, 249, 0.50);
+
+
+  --ds-radius-none: 0;
+  --ds-radius-sm: 0.25rem;
+  --ds-radius-md: 0.5rem;
+  --ds-radius-lg: 0.75rem;
+  --ds-radius-pill: 999px;
+
+
+  --ds-color-bg-canvas: var(--ds-color-neutral-0);
+  --ds-color-bg-surface: #0a0a0a;
+  --ds-color-bg-surface-muted: #121212;
+
+  --ds-color-text-primary: var(--ds-color-neutral-900);
+  --ds-color-text-secondary: var(--ds-color-neutral-700);
+  --ds-color-text-muted: var(--ds-color-neutral-500);
+
+  --ds-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --ds-color-border-strong: rgba(255, 255, 255, 0.18);
+  --ds-color-border-accent: var(--ds-color-lime-400);
+
+  --ds-color-action-primary-bg: var(--ds-color-lime-400);
+  --ds-color-action-primary-text: var(--ds-color-neutral-0);
+  --ds-color-action-primary-bg-hover: var(--ds-color-lime-300);
+  --ds-color-action-primary-bg-active: var(--ds-color-lime-500);
+
+  --ds-color-action-secondary-bg: var(--ds-color-neutral-200);
+  --ds-color-action-secondary-text: var(--ds-color-neutral-900);
+
+  --ds-color-state-success: var(--ds-color-lime-400);
+  --ds-color-state-danger: var(--ds-color-red-400);
+  --ds-color-state-warning: #f5a623;
+  --ds-color-state-highlight: var(--ds-color-magenta-400);
+
+  /* Aliases semánticos editoriales base */
+  --ds-color-editorial-muted: #94a3b8;
+  --ds-color-editorial-subtle: #cbd5e1;
+  --ds-color-editorial-border: rgba(255, 255, 255, 0.08);
+  --ds-color-editorial-border-mid: rgba(255, 255, 255, 0.15);
+  --ds-color-editorial-surface: #0a0a0a;
+
+  --ds-color-bg-editorial: var(--ds-color-brand-canvas);
+  --ds-color-accent-primary: var(--ds-color-brand-lime);
+  --ds-color-accent-secondary: var(--ds-color-brand-fuchsia);
+  --ds-color-text-editorial-muted: var(--ds-color-editorial-muted);
+  --ds-color-text-editorial-subtle: var(--ds-color-editorial-subtle);
+  --ds-color-border-editorial: var(--ds-color-editorial-border);
+  --ds-color-border-editorial-mid: var(--ds-color-editorial-border-mid);
+  --ds-color-bg-editorial-surface: #0a0a0a;
+
+  /* Background Glows and Texture for Dark Mode */
+  --ds-bg-glow-1: radial-gradient(circle at 15% 0%, rgba(255, 123, 238, 0.08) 0%, transparent 50%);
+  --ds-bg-glow-2: radial-gradient(circle at 85% 100%, rgba(0, 255, 159, 0.06) 0%, transparent 50%);
+  --ds-bg-overlay: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.9));
+  --ds-bg-texture: url('/assets/images/dark-bg.png');
+
+
+  /* Duraciones */
+  --ds-motion-instant:  80ms;
+  --ds-motion-fast:    120ms;
+  --ds-motion-base:    180ms;
+  --ds-motion-slow:    280ms;
+  --ds-motion-slower:  500ms;
+  --ds-motion-crawl:   800ms;
+
+  /* Easings */
+  --ds-easing-standard:  ease;
+  --ds-easing-in:        ease-in;
+  --ds-easing-out:       ease-out;
+  --ds-easing-in-out:    ease-in-out;
+  /* Spring suave — botones, hovers */
+  --ds-easing-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Spring editorial — tilt 3D, transiciones de página */
+  --ds-easing-editorial: cubic-bezier(0.23, 1, 0.32, 1);
+
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  --ds-color-bg-canvas: #fdfbf7; /* Warm off-white / beige */
+  --ds-color-bg-surface: #ffffff;
+  --ds-color-bg-surface-muted: #f4f1eb; /* Muted beige */
+
+  --ds-color-text-primary: #050811; /* Darker slate 800 for stronger text */
+  --ds-color-text-secondary: #0f172a;
+  --ds-color-text-muted: #1e293b;
+
+  --ds-color-border-subtle: rgba(0, 0, 0, 0.12); /* Stronger subtle border */
+  --ds-color-border-strong: rgba(0, 0, 0, 0.25);
+  
+  /* Vivid accents for light mode to contrast with warm beige */
+  --ds-color-accent-primary: #ff5722; /* Vivid Deep Orange */
+  --ds-color-accent-secondary: #7c3aed; /* Vivid Strong Purple */
+
+  /* Magenta / Fucsia / Elementos secundarios para Modo Claro (Púrpura Fuerte de Alto Contraste) */
+  --ds-color-magenta-400: #7c3aed;
+  --ds-color-magenta-500: #6d28d9;
+  --ds-color-brand-fuchsia: #7c3aed;
+  --ds-color-brand-fuchsia-dark: #6d28d9;
+  
+  --ds-color-border-accent: var(--ds-color-accent-primary);
+
+  --ds-color-action-primary-bg: var(--ds-color-lime-500);
+  --ds-color-action-primary-text: #ffffff;
+  --ds-color-action-primary-bg-hover: var(--ds-color-lime-400);
+  --ds-color-action-primary-bg-active: var(--ds-color-lime-600);
+
+  --ds-color-action-secondary-bg: #e2e8f0;
+  --ds-color-action-secondary-text: #0a0b10;
+
+  --ds-color-state-success: var(--ds-color-lime-500);
+  --ds-color-state-danger: var(--ds-color-red-400);
+  --ds-color-state-warning: #d97706; /* Amber 600 for light mode warning */
+  --ds-color-state-highlight: var(--ds-color-magenta-500);
+
+  --ds-color-bg-editorial: #f7f4ec; /* Warmer editorial background */
+  --ds-color-editorial-muted: #334155;
+  --ds-color-editorial-subtle: #0f172a;
+  --ds-color-text-editorial-muted: #334155;
+  --ds-color-text-editorial-subtle: #0f172a;
+  --ds-color-border-editorial: #e2e8f0;
+  --ds-color-border-editorial-mid: #cbd5e1;
+  --ds-color-bg-editorial-surface: #ffffff;
+
+  /* Background Glows and Texture for Light Mode */
+  --ds-bg-glow-1: radial-gradient(circle at 85% 10%, rgba(255, 87, 34, 0.05) 0%, transparent 60%);
+  --ds-bg-glow-2: radial-gradient(circle at 15% 90%, rgba(79, 70, 229, 0.04) 0%, transparent 60%);
+  --ds-bg-overlay: linear-gradient(rgba(253, 251, 247, 0.5), rgba(253, 251, 247, 0.95));
+  --ds-bg-texture: url('/assets/images/light-bg.png');
+}
+
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ds-color-bg-canvas);
+  background-image: var(--ds-bg-glow-1), var(--ds-bg-glow-2), var(--ds-bg-overlay), var(--ds-bg-texture);
+  background-size: 140% 140%, 140% 140%, 100% 100%, 110% 110%;
+  background-attachment: fixed, fixed, fixed, fixed;
+  background-position: center, center, center, center;
+  background-blend-mode: screen, screen, normal, normal;
+  animation: dsBgAmbientDrift 45s ease-in-out infinite alternate;
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-base);
+  line-height: var(--ds-line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── ANIMACIONES DE SCROLL (useScrollAnimation hook) ──────
+   Cualquier elemento con [data-animate] arranca invisible
+   y se revela cuando el hook le añade la clase animate-visible.
+──────────────────────────────────────────────────────────── */
+[data-animate] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity   0.25s ease-out var(--entry-delay, 0s),
+    transform 0.25s ease-out var(--entry-delay, 0s);
+}
+
+[data-animate].animate-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── PAGE LOADER (App.jsx Suspense fallback) ──────────── */
+.page-loader {
+  min-height: 100vh;
+  background-color: var(--ds-color-bg-canvas);
+  background-image: var(--ds-bg-glow-1), var(--ds-bg-glow-2), var(--ds-bg-overlay), var(--ds-bg-texture);
+  background-size: 140% 140%, 140% 140%, 100% 100%, 110% 110%;
+  background-attachment: fixed, fixed, fixed, fixed;
+  background-position: center, center, center, center;
+  background-blend-mode: screen, screen, normal, normal;
+  animation: dsBgAmbientDrift 45s ease-in-out infinite alternate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-loader__text {
+  color: var(--ds-color-border-editorial-mid);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  font-family: var(--ds-font-family-mono);
+}
+
+
+
+
+/* -- ANIMACI�N DE FONDO AMBIENTAL ------------------------ */
+@keyframes dsBgAmbientDrift {
+  0% {
+    background-position: 0% 0%, 100% 100%, center, 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%, 0% 0%, center, 100% 100%;
+  }
+}
+
+
+[data-theme=light] [class*=Description], [data-theme=light] [class*=description] { color: #0f172a !important; font-weight: 500 !important; opacity: 1 !important; }

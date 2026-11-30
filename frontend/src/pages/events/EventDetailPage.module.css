@@ -1,0 +1,907 @@
+/* ─── ROOT ─────────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--ds-color-bg-canvas);
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-base);
+}
+
+/* ─── HERO ──────────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.heroBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.5);
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.5) 50%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+}
+
+/* Bottom-left big title */
+.heroTitleBlock {
+  position: absolute;
+  bottom: 24px;
+  left: 40px;
+  z-index: 5;
+  max-width: 80%;
+}
+.heroTitle {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 3.5rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--ds-color-static-white);
+  letter-spacing: -0.5px;
+  word-break: break-word;
+}
+
+.heroFavBtn {
+  background: transparent;
+  border: none;
+  color: var(--ds-color-static-white);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+  background: rgba(0,0,0,0.3);
+}
+
+.heroFavBtn:hover {
+  background: rgba(255,255,255,0.1);
+  transform: scale(1.2);
+}
+
+.heroFavBtnActive {
+  animation: heartPulse 0.35s ease-in-out;
+  color: var(--ds-color-magenta-400) !important;
+}
+
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* Top-right meta */
+.heroMeta {
+  position: absolute;
+  top: 20px;
+  right: 72px;
+  max-width: 340px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+.heroArtistNames {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ds-color-static-white);
+  line-height: 1.3;
+}
+.heroBy {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ds-color-static-light-gray);
+}
+.heroGenres {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.heroChip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 2px;
+  text-transform: uppercase;
+  color: var(--ds-color-static-white);
+}
+.heroPrice {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-color-static-light-gray);
+}
+.heroVenue {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ds-color-static-mid-gray);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+/* ─── MAIN GRID ─────────────────────────────────────────────────────────── */
+.container {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+@media (max-width: 900px) {
+  .container { grid-template-columns: 1fr; gap: 32px; }
+  .hero { height: 260px; }
+  .heroMeta { display: none; }
+  .heroTitleBlock { max-width: 80%; }
+}
+
+/* ─── SHARED SECTION ────────────────────────────────────────────────────── */
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-top: 32px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sectionTitle {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ds-color-text-primary);
+}
+.iconNeon    { color: var(--ds-color-accent-primary); display: flex; align-items: center; }
+.iconMagenta { color: var(--ds-color-magenta-400); display: flex; align-items: center; }
+
+/* ─── TOP INFO BAR ──────────────────────────────────────────────────────── */
+.topInfoBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  background-color: transparent;
+  padding: 20px 28px;
+  border-radius: 4px;
+  border: 1px solid var(--ds-color-border-subtle);
+}
+.infoItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.infoText { display: flex; flex-direction: column; }
+.infoLabel {
+  font-size: 0.62rem;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.infoValue {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ds-color-text-primary);
+}
+
+/* ─── MOVIDA DESCRIPTION ────────────────────────────────────────────────── */
+.movidaDescription {
+  font-weight: 500;
+  color: var(--ds-color-text-editorial-subtle);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 75%;
+  margin: 0;
+}
+
+/* ─── TIMELINE ──────────────────────────────────────────────────────────── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  padding-left: 8px;
+}
+
+.tlRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.tlTime {
+  width: 52px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding-top: 3px;
+}
+.tlTimeGreen   { color: var(--ds-color-accent-primary); }
+.tlTimeMagenta { color: var(--ds-color-magenta-400); }
+.tlTimeGrey    { color: var(--ds-color-border-editorial-mid); }
+.tlTimeWhite   { color: var(--ds-color-text-secondary); }
+
+.tlDivider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 20px;
+  flex-shrink: 0;
+}
+.tlDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 5px;
+  z-index: 2;
+}
+.dotGreen   {
+  background-color: var(--ds-color-accent-primary);
+  box-shadow: var(--ds-glow-primary);
+}
+.dotMagenta {
+  background-color: var(--ds-color-magenta-400);
+  box-shadow: var(--ds-glow-secondary);
+}
+.dotGrey    { background-color: var(--ds-color-border-editorial-mid); }
+
+.tlLine {
+  width: 1px;
+  flex: 1;
+  min-height: 28px;
+  background-color: var(--ds-color-border-editorial-mid);
+  margin-top: 4px;
+}
+
+.tlContent {
+  padding-bottom: 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tlTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tlTitle { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+.tlTitleWhite   { color: var(--ds-color-text-primary); }
+.tlTitleMagenta { color: var(--ds-color-magenta-400); }
+.tlTitleGrey    { color: var(--ds-color-text-editorial-muted); }
+
+.tlSubtitle { font-size: 0.82rem; color: var(--ds-color-text-editorial-muted); }
+
+.tlBadge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badgeGreen   { background-color: var(--ds-color-accent-primary); color: #000000; }
+.badgeMagenta { background-color: var(--ds-color-magenta-400); color: #000000; font-weight: 800; }
+
+.lineupLine {
+  width: 1px;
+  height: 100%;
+  min-height: 40px;
+  background-color: var(--ds-color-border-editorial-mid);
+}
+
+.lineupContent {
+  padding-bottom: 20px;
+  flex: 1;
+}
+
+.lineupList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.artistRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.artistNum {
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.85rem;
+  color: var(--ds-color-text-editorial-muted);
+  font-weight: 800;
+}
+
+.artistName {
+  font-weight: 900;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-color-text-primary);
+}
+
+.artistHeadliner {
+  color: var(--ds-color-magenta-400);
+}
+.badgeCyan    { background-color: var(--ds-color-cyan-400); color: var(--ds-color-neutral-0); }
+
+/* ─── ARTISTAS SECTION ──────────────────────────────────────────────────── */
+.artistsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.inDev {
+  font-size: 0.7rem;
+  color: var(--ds-color-accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.artistsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+@media (max-width: 600px) { .artistsGrid { grid-template-columns: 1fr; } }
+
+.artistCard {
+  background-color: transparent;
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+.artistCard:hover { border-color: var(--ds-color-border-editorial-mid); }
+
+.artistCardBg {
+  height: 190px;
+  background-color: var(--ds-color-bg-surface-muted);
+  position: relative;
+  overflow: hidden;
+}
+.artistCardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.65);
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+.artistCard:hover .artistCardImg { transform: scale(1.05); filter: brightness(0.8); }
+
+.artistCardGradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 55%);
+  pointer-events: none;
+}
+.artistCardBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  color: #000000;
+  z-index: 5;
+  letter-spacing: 0.05em;
+}
+.bg_green   { background-color: var(--ds-color-accent-primary); color: #000000; }
+.bg_magenta { background-color: var(--ds-color-magenta-400); color: #000000 !important; }
+.bg_cyan    { background-color: var(--ds-color-cyan-400); color: #000000; }
+.bg_grey    { background-color: var(--ds-color-text-editorial-subtle); color: #ffffff; }
+
+.artistCardContent { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+.artistCardInfo { margin-bottom: 16px; flex: 1; }
+
+.artistHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.artistAvatarCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--ds-color-magenta-400);
+  flex-shrink: 0;
+  background-color: #12141f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.artistAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artistAvatarInitials {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.artistTitleMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.artistCardName {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--ds-color-text-primary);
+  line-height: 1.2;
+}
+
+.artistHandle {
+  font-size: 0.78rem;
+  color: var(--ds-color-magenta-400);
+  font-weight: 700;
+}
+
+.artistCardDesc { margin: 0; font-size: 0.85rem; color: var(--ds-color-text-editorial-subtle); line-height: 1.45; }
+
+.artistCardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artistIgBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ds-color-text-editorial-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.artistIgBadge:hover { background: var(--ds-color-bg-surface-muted); color: var(--ds-color-text-primary); border-color: var(--ds-color-text-editorial-muted); }
+
+.artistProfileBtn {
+  background: transparent;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  color: var(--ds-color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.artistProfileBtn:hover { border-color: var(--ds-color-text-editorial-subtle); color: var(--ds-color-text-primary); background: var(--ds-color-bg-surface-muted); }
+
+/* ─── INFO DEL EVENTO ───────────────────────────────────────────────────── */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.infoCell {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  background: transparent;
+  border: 1px solid var(--ds-color-border-subtle);
+  transition: background 0.15s;
+}
+.infoCell:hover { background: var(--ds-color-bg-surface-muted); }
+
+.infoCellIcon {
+  color: var(--ds-color-accent-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.infoCellText { display: flex; flex-direction: column; gap: 4px; }
+.infoCellLabel {
+  font-size: 0.62rem;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.infoCellValue { font-size: 0.95rem; font-weight: 600; color: var(--ds-color-text-secondary); line-height: 1.4; }
+.infoCellHighlight { color: var(--ds-color-accent-primary); }
+
+@media (max-width: 600px) { .infoGrid { grid-template-columns: 1fr; } }
+
+/* ─── UBICACIÓN ─────────────────────────────────────────────────────────── */
+.ubicacionTitle {
+  margin: 0 0 8px 0;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--ds-color-text-primary);
+}
+.ubicacionAddress { margin: 0; font-size: 0.95rem; color: var(--ds-color-text-editorial-subtle); }
+
+/* ─── RIGHT COLUMN: TICKET CARD ─────────────────────────────────────────── */
+.rightColumn {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  padding-top: 32px;
+}
+
+.ticketCard {
+  background-color: var(--ds-color-bg-canvas);
+  padding: 28px;
+  border-radius: 4px;
+  border: 1px solid var(--ds-color-border-subtle);
+  border-top: 3px solid transparent;
+  background-image: linear-gradient(var(--ds-color-bg-canvas), var(--ds-color-bg-canvas)),
+    linear-gradient(90deg, var(--ds-color-accent-primary), var(--ds-color-magenta-400), var(--ds-color-cyan-400));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.ticketHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px dashed var(--ds-color-border-editorial-mid);
+}
+.ticketType {
+  font-size: 0.72rem;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.ticketPriceValue {
+  color: var(--ds-color-magenta-400);
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.ticketFee { color: var(--ds-color-text-editorial-muted); font-size: 0.78rem; font-family: var(--ds-font-family-base); }
+
+.ticketDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.ticketRow { display: flex; justify-content: space-between; align-items: center; }
+.ticketLabel {
+  font-size: 0.7rem;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-text-editorial-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.ticketValue { font-size: 0.92rem; font-weight: 600; color: var(--ds-color-text-secondary); }
+.textNeon { color: var(--ds-color-magenta-400) !important; }
+
+.ticketValueBadge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  text-transform: uppercase;
+}
+.badgeValAvailable {
+  color: var(--ds-color-accent-primary);
+  border-color: rgba(163,230,53,0.35);
+  background: rgba(163,230,53,0.07);
+}
+.badgeValSoldout {
+  color: var(--ds-color-red-400);
+  border-color: rgba(239,68,68,0.35);
+  background: rgba(239,68,68,0.07);
+}
+
+.actionButtons { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+.buyButton {
+  width: 100%;
+  background-color: var(--ds-color-magenta-400);
+  color: #000000;
+  border: none;
+  padding: 15px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.2s, transform 0.15s ease;
+  letter-spacing: 0.5px;
+}
+.buyButton:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.buyButton:disabled { background-color: var(--ds-color-border-editorial-mid); color: var(--ds-color-text-editorial-muted); cursor: not-allowed; }
+
+.outlineButton {
+  width: 100%;
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.outlineButton:hover { background: var(--ds-color-bg-surface-muted); border-color: var(--ds-color-text-editorial-muted); color: var(--ds-color-text-primary); }
+
+/* ─── STICKY BOTTOM QUICK-BUY BAR (SCRUM-191) ────────────────────────── */
+.stickyBuyBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--ds-color-bg-canvas);
+  border-top: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 12px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(12px);
+  background: rgba(10, 11, 16, 0.92);
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.stickyBuyTitle {
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--ds-color-text-primary);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.stickyBuyRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stickyBuyPrice {
+  color: var(--ds-color-magenta-400);
+  font-weight: 900;
+  font-size: 1.3rem;
+}
+
+/* Toast alert notification styling */
+.toastNotice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-neutral-0);
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 12px 24px;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  animation: toastFadeIn 0.3s ease;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@keyframes toastFadeIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ── LIGHT MODE TICKET CARD & OVERRIDES ── */
+:global([data-theme="light"]) .ticketCard {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-image: none;
+  background-image: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+:global([data-theme="light"]) .ticketHeader {
+  border-bottom-color: #cbd5e1;
+}
+
+:global([data-theme="light"]) .ticketType {
+  color: #050811;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+:global([data-theme="light"]) .ticketPriceValue {
+  color: #ea580c;
+  font-weight: 900;
+}
+
+:global([data-theme="light"]) .ticketFee {
+  color: #334155;
+  font-weight: 700;
+}
+
+:global([data-theme="light"]) .ticketLabel {
+  color: #050811;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+:global([data-theme="light"]) .badgeValAvailable {
+  background: #ea580c;
+  color: #000000;
+  font-weight: 900;
+  border: 1px solid #ea580c;
+}
+
+:global([data-theme="light"]) .buyButton {
+  background-color: #ea580c;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+:global([data-theme="light"]) .buyButton:hover:not(:disabled) {
+  background-color: #c2410c;
+}
+
+:global([data-theme="light"]) .outlineButton {
+  background: #ffffff;
+  color: #050811;
+  border: 1.5px solid #050811;
+  font-weight: 800;
+}
+
+:global([data-theme="light"]) .outlineButton:hover {
+  background: #f1f5f9;
+  border-color: #050811;
+  color: #050811;
+}
+
+:global([data-theme="light"]) .stickyBuyBar {
+  background: #ffffff;
+  border-top-color: #000000;
+}
+
+:global([data-theme="light"]) .stickyBuyTitle {
+  color: #050811;
+}
+
+:global([data-theme="light"]) .stickyBuyPrice {
+  color: #ea580c;
+}
+
+:global([data-theme="light"]) .iconMagenta {
+  color: #7c3aed;
+}
+
+/* ─── MOBILE RESPONSIVE OPTIMIZATIONS ────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hero {
+    height: 260px;
+  }
+  .heroTitleBlock {
+    left: 16px;
+    bottom: 16px;
+    max-width: calc(100% - 32px);
+  }
+  .container {
+    padding: 0 16px 60px;
+    gap: 24px;
+  }
+  .topInfoBar {
+    padding: 14px 16px;
+    gap: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .movidaDescription {
+    max-width: 100%;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    height: 220px;
+  }
+  .heroTitle {
+    font-size: clamp(1.3rem, 7vw, 2.2rem);
+  }
+  .container {
+    padding: 0 12px 50px;
+  }
+  .infoValue {
+    font-size: 0.9rem;
+  }
+  .topInfoBar {
+    padding: 12px;
+  }
+}

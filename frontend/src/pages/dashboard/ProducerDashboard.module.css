@@ -1,0 +1,413 @@
+/* ProducerDashboard.module.css */
+
+.root {
+  background-color: var(--ds-color-bg-canvas);
+  background-image: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.04) 0%, rgba(12, 12, 12, 1) 70%);
+  color: var(--ds-color-text-primary);
+  min-height: 100vh;
+  padding-top: 100px;
+  padding-bottom: 40px;
+  font-family: var(--ds-font-family-sans, sans-serif);
+  box-sizing: border-box;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--ds-color-border-editorial-mid);
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ds-color-cyan-400);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.createBtn {
+  background: var(--ds-color-cyan-400);
+  color: var(--ds-color-bg-canvas);
+  text-decoration: none;
+  padding: 10px 22px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: none;
+  cursor: pointer;
+}
+
+.createBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.6);
+}
+
+/* Metrics */
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.metricCard {
+  background: rgba(18, 20, 28, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 18px 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.metricCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.5), transparent);
+}
+
+.metricCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.metricCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metricIconWrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metricLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ds-color-text-muted);
+  letter-spacing: 0.1em;
+}
+
+.metricValue {
+  font-size: 28px;
+  font-weight: 900;
+  margin-top: 6px;
+}
+
+/* Event List */
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  letter-spacing: 0.05em;
+}
+
+.emptyStateCard {
+  text-align: center;
+  padding: 40px 24px;
+  border: 1px dashed rgba(0, 229, 255, 0.35);
+  background: rgba(18, 20, 28, 0.6);
+  backdrop-filter: blur(16px);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.3s ease;
+}
+
+.emptyStateCard:hover {
+  border-color: rgba(0, 229, 255, 0.6);
+}
+
+.emptyStateIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(0, 255, 159, 0.1);
+  border: 1px solid rgba(0, 255, 159, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(0, 255, 159, 0.2);
+}
+
+.emptyStateText {
+  color: #888;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.eventsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .eventsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}
+
+.eventCard {
+  background: var(--ds-color-bg-surface-muted);
+  border: 1px solid var(--ds-color-border-editorial);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative;
+}
+
+.eventCard:hover {
+  border-color: var(--ds-color-border-editorial-mid);
+}
+
+.cardBanner {
+  height: 160px;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--ds-color-bg-surface);
+}
+
+.cardBannerOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(12, 12, 18, 0.95) 0%, rgba(12, 12, 18, 0.5) 50%, transparent 100%);
+  z-index: 1;
+}
+
+.eventTitleBanner {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 2;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.statusBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  z-index: 3;
+}
+
+.statusActive {
+  background: var(--ds-color-accent-primary);
+  color: var(--ds-color-bg-canvas);
+}
+
+.statusPaused {
+  background: var(--ds-color-yellow-300);
+  color: var(--ds-color-bg-canvas);
+}
+
+.statusCancelled {
+  background: var(--ds-color-state-danger);
+  color: var(--ds-color-text-primary);
+}
+
+.cardContent {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.eventTitle {
+  display: none;
+}
+
+.eventDetails {
+  font-size: 12.5px;
+  color: var(--ds-color-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detailItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.detailItem svg {
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.progressContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ds-color-text-muted);
+}
+
+.progressBarBg {
+  width: 100%;
+  height: 6px;
+  background: var(--ds-color-border-editorial);
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: var(--ds-color-cyan-400);
+}
+
+.cardActions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--ds-color-border-editorial);
+  background: var(--ds-color-bg-surface);
+}
+
+.actionBtn {
+  flex: 1;
+  background: transparent;
+  color: var(--ds-color-text-primary);
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.actionBtn svg {
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.actionBtn:hover {
+  border-color: var(--ds-color-text-muted);
+  background: rgba(255,255,255,0.02);
+}
+
+.actionBtnDanger {
+  color: var(--ds-color-state-danger);
+}
+
+.actionBtnDanger:hover {
+  border-color: var(--ds-color-state-danger);
+  background: rgba(255,68,68,0.05);
+}
+
+/* Toast Alerts */
+.toastContainer {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  padding: 16px 24px;
+  background: var(--ds-color-bg-surface-muted);
+  color: var(--ds-color-text-primary);
+  border: 1px solid var(--ds-color-accent-primary);
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toastError {
+  border-color: var(--ds-color-state-danger);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

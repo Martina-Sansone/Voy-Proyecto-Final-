@@ -1,0 +1,30 @@
+.card {
+  background: transparent;
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-md);
+  overflow: hidden;
+  box-shadow: var(--ds-shadow-sm); /* Subtle shadow so it stands out */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.card:hover,
+.highlighted {
+  border-color: var(--ds-color-border-accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--ds-color-border-accent);
+  transform: translateY(-2px);
+}
+
+/* ── LIGHT MODE — seamless con el fondo beige ── */
+:global([data-theme="light"]) .card {
+  background: var(--ds-color-bg-canvas);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+}
+
+:global([data-theme="light"]) .card:hover,
+:global([data-theme="light"]) .highlighted {
+  border-color: #ea580c;
+  box-shadow: none;
+  transform: translateY(-2px);
+}

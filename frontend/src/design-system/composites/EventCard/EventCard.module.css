@@ -1,0 +1,164 @@
+.card {
+  background: var(--ds-color-bg-editorial-surface);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--ds-color-cyan-400);
+  box-shadow: 0 0 0 1px var(--ds-color-cyan-400), 0 8px 24px rgba(34, 211, 238, 0.12);
+}
+
+.media {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.card:hover .media img {
+  transform: scale(1.05);
+}
+
+.topBar {
+  position: absolute;
+  left: var(--ds-space-2);
+  right: var(--ds-space-2);
+  top: var(--ds-space-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+
+.price {
+  font-size: 0.75rem;
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-action-primary-bg);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  padding: 3px 7px;
+  border-radius: var(--ds-radius-sm);
+  white-space: nowrap;
+}
+
+.content {
+  padding: var(--ds-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  flex: 1;
+}
+
+.chips {
+  display: inline-flex;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: var(--ds-space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-2);
+}
+
+.infoItem {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text-secondary);
+}
+
+.infoItem svg {
+  opacity: 0.7;
+}
+
+.artistsCount {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-secondary);
+}
+
+/* Skeleton Styles */
+.skeletonCard {
+  pointer-events: none;
+}
+
+.skeletonMedia {
+  background-color: var(--ds-color-bg-surface-muted);
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+.skeletonText {
+  background-color: var(--ds-color-bg-surface-muted);
+  border-radius: var(--ds-radius-sm);
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+.skeletonChips {
+  height: 24px;
+  width: 120px;
+  margin-bottom: var(--ds-space-2);
+}
+
+.skeletonTitle {
+  height: 32px;
+  width: 80%;
+  margin-bottom: var(--ds-space-2);
+}
+
+.skeletonLine {
+  height: 16px;
+  width: 60%;
+  margin-bottom: var(--ds-space-1);
+}
+
+.skeletonButton {
+  height: 32px;
+  width: 80px;
+  margin-left: auto;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* ── LIGHT MODE OVERRIDES ─────────────────────────────────── */
+:global([data-theme="light"]) .card {
+  background: var(--ds-color-bg-canvas);
+}
+
+:global([data-theme="light"]) .card:hover {
+  border-color: #ea580c;
+  box-shadow: none;
+}
+
+:global([data-theme="light"]) .price {
+  color: #ffffff;
+  background: rgba(234, 88, 12, 0.88);
+}

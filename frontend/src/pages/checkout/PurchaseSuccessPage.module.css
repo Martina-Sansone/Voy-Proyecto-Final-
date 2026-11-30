@@ -1,0 +1,566 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   PurchaseSuccessPage.module.css
+   Estilo completo matching Figma screens
+ ───────────────────────────────────────────────────────────────────────────── */
+
+.pageRoot {
+  background: var(--ds-color-bg-editorial);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.5rem;
+  font-family: var(--ds-font-family-sans);
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--ds-color-bg-surface-muted);
+  color: var(--ds-color-text-primary);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  z-index: 50;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Animaciones Generales */
+.animateFadeInUp {
+  opacity: 0;
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Banner superior */
+.bannerContainer {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--ds-color-accent-primary);
+  background: rgba(163, 230, 53, 0.05); /* Mantengo el alpha para la caja */
+  padding: 1.25rem 1.5rem;
+  width: 100%;
+  max-width: 1100px;
+  margin-bottom: 2rem;
+  border-radius: 12px;
+}
+
+.bannerIcon {
+  color: var(--ds-color-accent-primary);
+  font-size: 1.3rem;
+  margin-right: 1.25rem;
+  display: flex;
+}
+
+.bannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.bannerTitle {
+  color: var(--ds-color-accent-primary);
+  font-family: var(--ds-font-family-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+}
+
+.bannerSub {
+  color: var(--ds-color-accent-primary);
+  opacity: 0.8;
+  font-size: 0.85rem;
+}
+
+.bannerCheck {
+  color: var(--ds-color-accent-primary);
+  font-size: 1.3rem;
+}
+
+/* Encabezado */
+.successHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.checkCircle {
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--ds-color-accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.checkCircle span {
+  color: var(--ds-color-accent-primary);
+  font-size: 1.6rem;
+}
+
+.orderLabel {
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ds-color-accent-secondary);
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+}
+
+.successTitle {
+  font-family: var(--ds-font-family-display);
+  font-size: 2.3rem;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ds-color-text-primary);
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+}
+
+.successSubtitle {
+  color: var(--ds-color-text-editorial-subtle);
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+/* Layout 2 Columnas */
+.twoColumnGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1100px;
+  margin-bottom: 2rem;
+  align-items: stretch;
+}
+
+/* Contenedores de Sección */
+.sectionContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  color: var(--ds-color-text-editorial-muted);
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+
+.sectionIcon {
+  font-size: 1.1rem;
+}
+
+/* ── TICKET DIGITAL ─── */
+.ticket {
+  display: flex;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #0e1017 0%, #0a0b10 100%);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 255, 159, 0.05);
+}
+
+.ticket::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00FF9F 0%, #00b3ff 50%, #ff7bee 100%);
+}
+
+.ticketMain {
+  flex: 1;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px dashed rgba(255, 255, 255, 0.12);
+}
+
+.ticketGenres {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+  margin-top: 0.15rem;
+}
+
+.genreChip {
+  background: rgba(255, 123, 238, 0.08);
+  border: 1px solid rgba(255, 123, 238, 0.25);
+  color: #ff7bee;
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ticketLabel {
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.65rem;
+  color: #6b7280;
+  margin-bottom: 0.2rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.eventName {
+  font-family: var(--ds-font-family-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0 0 1rem 0;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.ticketGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 0.85rem;
+  column-gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ticketCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticketColFull {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+}
+
+.ticketValue {
+  color: #f3f4f6;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ticketValueAccent {
+  color: #00FF9F;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0, 255, 159, 0.2);
+}
+
+.ticketRef {
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.68rem;
+  color: #6b7280;
+  margin-top: auto;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-top: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.ticketStub {
+  width: 175px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem;
+  background: rgba(10, 11, 16, 0.6);
+  gap: 0.85rem;
+}
+
+.qrContainer {
+  background: #ffffff;
+  padding: 0.5rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qrInstruction {
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #9ca3af;
+  text-align: center;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+}
+
+/* ── COMPROBANTE DE COMPRA (RECIBO) ─── */
+.receipt {
+  background: linear-gradient(145deg, #0e1017 0%, #0a0b10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.receiptHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.receiptCompany {
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1rem;
+  margin-bottom: 0.15rem;
+  font-family: var(--ds-font-family-display);
+  letter-spacing: 0.02em;
+}
+
+.receiptSub {
+  font-family: var(--ds-font-family-mono);
+  color: #6b7280;
+  font-size: 0.68rem;
+}
+
+.receiptOrder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.65rem;
+  color: #6b7280;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.receiptOrderId {
+  color: #00FF9F;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: rgba(0, 255, 159, 0.08);
+  border: 1px solid rgba(0, 255, 159, 0.2);
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+}
+
+.receiptBody {
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.receiptRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.15rem 0.3rem;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.receiptRow:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.rl {
+  font-family: var(--ds-font-family-mono);
+  color: #6b7280;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rr {
+  color: #e5e7eb;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.receiptTotals {
+  padding: 1rem 1.25rem;
+  margin: 0.75rem 1.25rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.receiptRowTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rrTotal {
+  color: #00FF9F;
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-shadow: 0 0 15px rgba(0, 255, 159, 0.3);
+}
+
+.receiptFooter {
+  padding: 0.9rem 1.25rem;
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--ds-color-text-editorial-muted);
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.7rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* INSTRUCCIONES */
+.instructionsCard {
+  width: 100%;
+  max-width: 1100px;
+  background: var(--ds-color-bg-editorial);
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.instructionsTitle {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--ds-color-text-primary);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.instructionStep {
+  display: flex;
+  gap: 1rem;
+}
+
+.stepNum {
+  font-family: var(--ds-font-family-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--ds-color-text-editorial-muted);
+  margin-top: -0.1rem;
+}
+
+.stepTitle {
+  color: var(--ds-color-text-primary);
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.stepDesc {
+  color: var(--ds-color-text-editorial-subtle);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* Botonera de acciones */
+.actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.homeBtn {
+  width: auto;
+  min-width: 240px;
+  padding: 0.95rem 2.8rem;
+  background: var(--ds-color-accent-primary);
+  border: none;
+  color: var(--ds-color-neutral-0);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 20px rgba(0, 255, 159, 0.2);
+  text-align: center;
+}
+
+.homeBtn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(0, 255, 159, 0.35);
+}
+
+/* Mobile responsive */
+@media (max-width: 1024px) {
+  .twoColumnGrid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ticket {
+    flex-direction: column;
+  }
+  
+  .ticketMain {
+    border-right: none;
+    border-bottom: 2px dashed var(--ds-color-border-editorial-mid);
+  }
+  
+  .ticketStub {
+    width: 100%;
+  }
+  
+  .actions {
+    grid-template-columns: 1fr;
+  }
+  
+  .successTitle {
+    font-size: 2.5rem;
+  }
+}
+
