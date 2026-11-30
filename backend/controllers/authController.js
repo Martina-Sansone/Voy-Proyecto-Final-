@@ -1,3 +1,4 @@
+const { randomBytes } = require('node:crypto');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const { OAuth2Client } = require('google-auth-library');
@@ -105,7 +106,7 @@ const googleLogin = async (req, res) => {
   }
   const { credential } = req.body;
 
-  if (!credential) {
+  if (typeof credential !== 'string' || !credential) {
     return res.status(400).json({ mensaje: 'No se recibió credencial de Google' });
   }
 
@@ -116,21 +117,29 @@ const googleLogin = async (req, res) => {
     });
     
     const payload = ticket.getPayload();
-    const { email, name, picture } = payload;
+    if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+      return res.status(401).json({ mensaje: 'Google debe verificar tu correo para iniciar sesión.' });
+    }
 
-    let user = await User.findOne({ email });
+    const email = payload.email.trim().toLowerCase();
+    const googleSub = payload.sub;
+    let user = await User.findOne({ googleSub });
 
-    let isNewUser = false;
     if (!user) {
-      isNewUser = true;
-      const randomPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10) + "Go0gL3!";
+      // Las cuentas de correo existentes no están verificadas por VOY.
+      if (await findUserByEmail(email)) {
+        return res.status(409).json({ mensaje: 'Ya existe una cuenta de VOY con ese correo. Iniciá sesión con correo y contraseña.' });
+      }
+      const nombre = payload.name?.trim() || email.split('@')[0];
       user = await User.create({
-        nombre: name,
-        email: email,
-        password: randomPassword,
-        avatar: picture || null,
-        avatarUrl: picture || null,
-        fotoPerfil: picture || null,
+        nombre,
+        email,
+        googleSub,
+        username: await generateUniqueUsername(nombre),
+        password: randomBytes(32).toString('hex'),
+        avatar: payload.picture || null,
+        avatarUrl: payload.picture || null,
+        fotoPerfil: payload.picture || null,
         role: 'client',
         onboardingCompleted: false
       });
@@ -149,13 +158,15 @@ const googleLogin = async (req, res) => {
       avatarUrl: user.avatarUrl || user.fotoPerfil || user.avatar || null,
       isPendingApproval: user.isPendingApproval,
       onboardingCompleted: !!user.onboardingCompleted,
-      isNewUser: isNewUser || !user.onboardingCompleted,
       token: generateToken(user._id, user.role || 'client')
     });
 
   } catch (error) {
-    console.error("Error validando token de Google:", error);
-    res.status(401).json({ mensaje: 'Token de Google inválido' });
+    if (error.code === 11000) {
+      return res.status(409).json({ mensaje: 'La cuenta acaba de cambiar. Intentá iniciar sesión de nuevo.' });
+    }
+    console.error('No se pudo iniciar sesión con Google:', error.name);
+    res.status(401).json({ mensaje: 'No se pudo validar el inicio de sesión con Google.' });
   }
 };
 

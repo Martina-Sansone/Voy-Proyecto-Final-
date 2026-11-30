@@ -28,3 +28,8 @@ La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la
 4. Abrí el sitio desde otro dispositivo. Probá el registro con datos ficticios, la cartelera y la apertura del checkout de prueba. El webhook público está desactivado hasta incorporar validación de firma y actualización atómica de stock. La orden de prueba quedará pendiente.
 
 [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Montar el checkout de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-preferences/integration-test/test-purchases)
+
+## Integraciones opcionales
+
+- **Cloudinary.** En **Console Settings → API Keys**, copiá el Cloud Name, API Key y API Secret. En Render guardalos como `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. Después de redeplegar, subí una portada desde el formulario de productor y verificá que el evento guarde una URL HTTPS de Cloudinary. Las portadas anteriores siguen funcionando. [Credenciales de Cloudinary](https://cloudinary.com/documentation/finding_your_credentials_tutorial)
+- **Google.** En Google Auth Platform, creá un cliente OAuth de tipo **Web application**. Agregá `https://voy-proyecto-final.vercel.app` como origen JavaScript autorizado. Cargá el mismo Client ID en Render como `GOOGLE_CLIENT_ID` y en Vercel como `VITE_GOOGLE_CLIENT_ID`. Redeplegá los dos servicios. Probá con una cuenta Google habilitada para la aplicación y que todavía no esté registrada en VOY. [Configuración de Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)

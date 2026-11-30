@@ -1,5 +1,6 @@
 const { Types: { ObjectId } } = require('mongoose');
 const Event = require('../models/Event');
+const { saveEventImage } = require('../services/eventImageService');
 const { fetchEventsWithFilter, findEventById } = require('../services/eventService');
 
 const getEvents = async (req, res) => {
@@ -108,13 +109,14 @@ const createEvent = async (req, res) => {
     const artistas = typeof body.artistas === 'string' ? JSON.parse(body.artistas) : (body.artistas || []);
     const generos = typeof body.generos === 'string' ? JSON.parse(body.generos) : (body.generos || []);
 
+    const imagen = await saveEventImage(body.imagen || '', req.file);
     const nuevoEvento = await Event.create({
       ...body,
       creador: req.user._id,
       location: { type: 'Point', coordinates },
       artistas,
       generos,
-      imagen: req.file ? req.file.path : (body.imagen || '')
+      imagen
     });
 
     res.status(201).json(nuevoEvento);
@@ -136,6 +138,10 @@ const updateEvent = async (req, res) => {
     const body = { ...req.body };
     if (body.coordinates) {
       body.location = { type: 'Point', coordinates: body.coordinates };
+    }
+
+    if (body.imagen !== undefined && body.imagen !== event.imagen) {
+      body.imagen = await saveEventImage(body.imagen);
     }
 
     event = await Event.findByIdAndUpdate(req.params.id, body, { new: true, runValidators: true });

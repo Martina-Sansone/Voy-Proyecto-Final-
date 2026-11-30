@@ -135,7 +135,7 @@ export default function RegisterPage() {
       const payload = {
         role: roleToRegister,
         username: user?.username || uniqueUsername,
-        onboardingCompleted: roleToRegister === "client" ? false : true,
+        onboardingCompleted: true,
       };
       if (roleToRegister === "producer") {
         payload.avatarColor = "#00E5FF";

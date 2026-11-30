@@ -64,7 +64,7 @@ export default function LoginPage() {
         console.error("Error al obtener perfil tras Google Auth:", profileErr);
       }
 
-      if (data.isNewUser || !data.onboardingCompleted) {
+      if (!data.onboardingCompleted) {
         navigate("/register", { replace: true });
       } else {
         navigate(redirectTo, { replace: true });
