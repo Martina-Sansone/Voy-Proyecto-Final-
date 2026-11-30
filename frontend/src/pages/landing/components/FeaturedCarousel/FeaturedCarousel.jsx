@@ -123,26 +123,28 @@ export default function FeaturedCarousel() {
   const [cardAnimKey, setCardAnimKey]     = useState(0);
 
   const total = shows.length;
+  const canSlide = total > 1;
+  // La lista de la API puede ser más corta que los flyers iniciales.
+  const centerIdx = activeIndex % total;
 
   const prev = () => {
     setSlideDir('left');
     setCardAnimKey(k => k + 1);
-    setActiveIndex((i) => (i - 1 + total) % total);
+    setActiveIndex((centerIdx - 1 + total) % total);
   };
   const next = () => {
     setSlideDir('right');
     setCardAnimKey(k => k + 1);
-    setActiveIndex((i) => (i + 1) % total);
+    setActiveIndex((centerIdx + 1) % total);
   };
   const goTo = (i) => {
-    setSlideDir(i > activeIndex ? 'right' : 'left');
+    setSlideDir(i > centerIdx ? 'right' : 'left');
     setCardAnimKey(k => k + 1);
     setActiveIndex(i);
   };
 
-  const leftIdx   = (activeIndex - 1 + total) % total;
-  const centerIdx = activeIndex;
-  const rightIdx  = (activeIndex + 1) % total;
+  const leftIdx  = (centerIdx - 1 + total) % total;
+  const rightIdx = (centerIdx + 1) % total;
 
   const activeShow = shows[centerIdx];
   // Para la card de evento usamos los datos reales del backend si existen
@@ -247,23 +249,25 @@ export default function FeaturedCarousel() {
       {/* Stage del carrusel con soporte táctil y arrastre interactivo en tiempo real */}
       <div
         className={styles.carouselStage}
-        onTouchStart={handleTouchStart}
+        onTouchStart={canSlide ? handleTouchStart : undefined}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onMouseDown={handleMouseDown}
+        onMouseDown={canSlide ? handleMouseDown : undefined}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
         onDragStart={(e) => e.preventDefault()}
-        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+        style={canSlide ? { cursor: isDragging ? 'grabbing' : 'grab' } : undefined}
       >
-        <button
-          className={`${styles.carouselArrow} ${styles.carouselArrowLeft}`}
-          onClick={prev}
-          aria-label="Evento anterior"
-        >
-          ‹
-        </button>
+        {canSlide && (
+          <button
+            className={`${styles.carouselArrow} ${styles.carouselArrowLeft}`}
+            onClick={prev}
+            aria-label="Evento anterior"
+          >
+            ‹
+          </button>
+        )}
 
         <div
           className={styles.carouselTrack}
@@ -273,6 +277,7 @@ export default function FeaturedCarousel() {
           }}
         >
           <div
+            hidden={!canSlide}
             style={{
               transform: `scale(${leftScale})`,
               opacity: leftOpacity,
@@ -305,6 +310,7 @@ export default function FeaturedCarousel() {
           </div>
 
           <div
+            hidden={!canSlide}
             style={{
               transform: `scale(${rightScale})`,
               opacity: rightOpacity,
@@ -321,28 +327,32 @@ export default function FeaturedCarousel() {
           </div>
         </div>
 
-        <button
-          className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
-          onClick={next}
-          aria-label="Siguiente evento"
-        >
-          ›
-        </button>
+        {canSlide && (
+          <button
+            className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
+            onClick={next}
+            aria-label="Siguiente evento"
+          >
+            ›
+          </button>
+        )}
       </div>
 
       {/* Dots indicadores */}
-      <div className={styles.carouselDots} role="tablist" aria-label="Slides del carrusel">
-        {shows.map((_, i) => (
-          <button
-            key={i}
-            role="tab"
-            aria-selected={i === activeIndex}
-            className={`${styles.carouselDot} ${i === activeIndex ? styles.carouselDotActive : ''}`}
-            onClick={() => goTo(i)}
-            aria-label={`Ir al evento ${i + 1}`}
-          />
-        ))}
-      </div>
+      {canSlide && (
+        <div className={styles.carouselDots} role="tablist" aria-label="Slides del carrusel">
+          {shows.map((_, i) => (
+            <button
+              key={i}
+              role="tab"
+              aria-selected={i === centerIdx}
+              className={`${styles.carouselDot} ${i === centerIdx ? styles.carouselDotActive : ''}`}
+              onClick={() => goTo(i)}
+              aria-label={`Ir al evento ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Card del evento destacado — key cambia al navegar → fade-in animado */}
       <FeaturedEventCard
