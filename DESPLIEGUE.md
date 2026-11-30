@@ -14,7 +14,7 @@ La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la
 ## 2. Backend en Render
 
 1. Conectá GitHub en Render y elegí **New → Blueprint**. Seleccioná `Martina-Sansone/Voy-Proyecto-Final-` y la rama `main`. El archivo `render.yaml` define un servicio gratuito con la carpeta `backend`.
-2. En `MONGO_URI`, pegá la cadena de Atlas. Render genera una clave JWT propia para el servicio. El arranque agrega un evento ficticio en la base `voy_demo`, conserva los datos existentes y no restablece el stock.
+2. En `MONGO_URI`, pegá la cadena de Atlas. Render genera una clave JWT propia para el servicio. El arranque agrega los eventos ficticios que falten en la base `voy_demo`, conserva los datos existentes y no restablece el stock.
 3. Cuando termine, copiá la URL pública y abrí `/api/health`. Esperá una respuesta HTTP 200 con `{"status":"ok"}`.
 4. Si vas a mostrar Mercado Pago, agregá `MP_ACCESS_TOKEN` en **Environment** con tu Access Token vigente del entorno **Prueba**. Es opcional para navegar y registrarse. Mantené el token y la cadena de conexión en el panel del backend.
 
