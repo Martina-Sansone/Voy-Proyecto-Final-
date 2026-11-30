@@ -100,6 +100,9 @@ const loginUser = async (req, res) => {
 // @desc    Login/Registro con Google
 // @route   POST /api/auth/google
 const googleLogin = async (req, res) => {
+  if (!process.env.GOOGLE_CLIENT_ID?.trim()) {
+    return res.status(503).json({ mensaje: 'El inicio de sesión con Google no está disponible.' });
+  }
   const { credential } = req.body;
 
   if (!credential) {

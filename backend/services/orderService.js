@@ -6,8 +6,8 @@ const fetchUserOrders = async (userId) => {
     .sort({ createdAt: -1 });
 };
 
-const findOrderById = async (id) => {
-  return await Order.findById(id)
+const findOrderById = async (id, userId) => {
+  return await Order.findOne({ _id: id, userId })
     .populate('eventId', 'nombre fecha hora lugar imagen artistas precio generos stock')
     .populate('userId', 'nombre email');
 };

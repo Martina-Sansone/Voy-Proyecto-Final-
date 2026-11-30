@@ -2,26 +2,18 @@ const express    = require('express');
 const dotenv     = require('dotenv');
 const cors       = require('cors');
 const mongoose   = require('mongoose');
+const seedDemo = require('./scripts/seedDemo');
 const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
 
 dotenv.config();
 
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
-    console.log(`\x1b[36m✓ MongoDB conectado: ${conn.connection.host}\x1b[0m`);
-  } catch (error) {
-    console.error(`\x1b[31m✗ Error DB: ${error.message}\x1b[0m`);
-    process.exit(1);
-  }
-};
-connectDB();
+const isProduction = process.env.NODE_ENV === 'production';
 
 const app = express();
 
 // CORS — en producción acepta solo los orígenes listados en ALLOWED_ORIGINS (separados por coma)
 const allowedOrigins = process.env.ALLOWED_ORIGINS
-  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim()).filter(Boolean)
   : [];
 
 app.use(cors({
@@ -29,15 +21,20 @@ app.use(cors({
     // Permitir requests sin origin (Postman, curl, server-to-server)
     if (!origin) return callback(null, true);
     // En desarrollo (sin ALLOWED_ORIGINS definido) permitir todo
-    if (allowedOrigins.length === 0) return callback(null, true);
+    if (!isProduction && allowedOrigins.length === 0) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
-    callback(new Error(`CORS: origin no permitido → ${origin}`));
+    callback(null, false);
   },
   credentials: true,
 }));
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.get('/api/health', (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? 'ok' : 'unavailable' });
+});
 
 // --- DEFINICIÓN DE RUTAS ---
 app.use('/api/auth',     require('./routes/authRoutes'));
@@ -50,9 +47,20 @@ app.use('/api/users',    require('./routes/userRoutes'));
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
-  console.log(`\x1b[32m✓ Servidor corriendo en puerto ${PORT}\x1b[0m`);
+async function start() {
+  if (isProduction && (process.env.JWT_SECRET?.length ?? 0) < 32) {
+    throw new Error('Configurar JWT_SECRET con al menos 32 caracteres.');
+  }
+  await mongoose.connect(process.env.MONGO_URI);
+  if (process.env.SEED_DEMO === 'true') await seedDemo();
+
+  const port = process.env.PORT || 5000;
+  const host = process.env.HOST || (isProduction ? '0.0.0.0' : '127.0.0.1');
+  app.listen(port, host, () => console.log(`Servidor listo en el puerto ${port}.`));
+}
+
+start().catch(error => {
+  console.error('No se pudo iniciar VOY:', error.name);
+  process.exit(1);
 });
-// Trigger reload
 

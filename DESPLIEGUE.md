@@ -1,0 +1,30 @@
+# Publicar la demo de VOY
+
+La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la interfaz. El checkout de Mercado Pago solo admite enlaces de prueba. La demo está pensada para mostrar el sitio y la apertura del checkout, sin completar compras.
+
+## 1. MongoDB Atlas
+
+1. Creá un clúster para la entrega, separado de tu base local.
+2. En **Database Access**, creá un usuario con permiso de lectura y escritura sobre `voy_demo`.
+3. En **Connect → Drivers**, copiá la cadena, reemplazá la contraseña y poné `voy_demo` como nombre de la base en la URL. Guardala para el panel de Render.
+4. En **Network Access**, autorizá los rangos de salida del servicio de Render. Podés encontrarlos en el panel de ese servicio, en **Connect → Outbound**. Si el primer despliegue queda esperando la conexión a MongoDB, agregá esos rangos y volvé a desplegar.
+
+[Conexión a Atlas](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [Rangos de salida de Render](https://render.com/docs/outbound-ip-addresses)
+
+## 2. Backend en Render
+
+1. Conectá GitHub en Render y elegí **New → Blueprint**. Seleccioná `Martina-Sansone/Voy-Proyecto-Final-` y la rama `main`. El archivo `render.yaml` define un servicio gratuito con la carpeta `backend`.
+2. En `MONGO_URI`, pegá la cadena de Atlas. Render genera una clave JWT propia para el servicio. El arranque agrega un evento ficticio en la base `voy_demo`, conserva los datos existentes y no restablece el stock.
+3. Cuando termine, copiá la URL pública y abrí `/api/health`. Esperá una respuesta HTTP 200 con `{"status":"ok"}`.
+4. Si vas a mostrar Mercado Pago, agregá `MP_ACCESS_TOKEN` en **Environment** con tu Access Token vigente del entorno **Prueba**. Es opcional para navegar y registrarse. Mantené el token y la cadena de conexión en el panel del backend.
+
+[Blueprints de Render](https://render.com/docs/infrastructure-as-code) · [Servicios gratuitos](https://render.com/docs/free)
+
+## 3. Frontend en Vercel
+
+1. Elegí **Add New → Project** e importá el mismo repositorio y rama. Seleccioná **Vite** y configurá **Root Directory** como `frontend`. El comando de compilación es `npm run build` y la salida es `dist`.
+2. Cargá `VITE_API_URL` con la URL de Render más `/api`, por ejemplo `https://voy-demo-api.onrender.com/api`. Usá el dominio que te asignó Render.
+3. Desplegá. En Render, agregá `ALLOWED_ORIGINS` y `FRONTEND_URL` con el origen HTTPS que te asignó Vercel, sin barra final. Volvé a desplegar el backend.
+4. Abrí el sitio desde otro dispositivo. Probá el registro con datos ficticios, la cartelera y la apertura del checkout de prueba. El webhook público está desactivado hasta incorporar validación de firma y actualización atómica de stock. La orden de prueba quedará pendiente.
+
+[Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Montar el checkout de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-preferences/integration-test/test-purchases)

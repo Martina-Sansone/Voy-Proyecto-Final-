@@ -201,22 +201,25 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className={styles.dividerRow}>
-              <div className={styles.dividerLine} />
-              <span className={styles.dividerText}>O continuá con Google</span>
-              <div className={styles.dividerLine} />
-            </div>
-
-            <div className={styles.googleBox}>
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={() => setApiError("Falló la autenticación con Google")}
-                theme="filled_black"
-                text="signin_with"
-                shape="rectangular"
-                width="440"
-              />
-            </div>
+            {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+              <>
+                <div className={styles.dividerRow}>
+                  <div className={styles.dividerLine} />
+                  <span className={styles.dividerText}>O continuá con Google</span>
+                  <div className={styles.dividerLine} />
+                </div>
+                <div className={styles.googleBox}>
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={() => setApiError("Falló la autenticación con Google")}
+                    theme="filled_black"
+                    text="signin_with"
+                    shape="rectangular"
+                    width="440"
+                  />
+                </div>
+              </>
+            )}
 
             <p className={styles.altLink}>
               ¿No tenés cuenta?{" "}

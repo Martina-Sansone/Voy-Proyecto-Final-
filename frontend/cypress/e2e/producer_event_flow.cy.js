@@ -1,5 +1,5 @@
 describe('Módulo de productoras - Registro y publicación de eventos', { testIsolation: false }, () => {
-  const rand = Math.floor(Math.random() * 899) + 100;
+  const rand = Date.now();
   const producerName = `Productora Tucumán ${rand}`;
   const producerEmail = `productora${rand}@test.com`;
   const eventTitle = `Festival Tucumán Rock ${rand}`;
@@ -7,8 +7,6 @@ describe('Módulo de productoras - Registro y publicación de eventos', { testIs
   before(() => {
     cy.clearLocalStorage();
     cy.clearCookies();
-    // Limpieza automática de datos de prueba previos en la base de datos
-    cy.request('DELETE', 'http://localhost:5000/api/events/cleanup/test-data');
   });
 
   it('01. Debe abrir la página de registro y seleccionar rol productora', () => {

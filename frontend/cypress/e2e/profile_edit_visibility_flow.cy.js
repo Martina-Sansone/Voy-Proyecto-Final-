@@ -1,5 +1,5 @@
 describe('Módulo de perfil de usuario - Edición y visibilidad pública', { testIsolation: false }, () => {
-  const rand = Math.floor(Math.random() * 899) + 100;
+  const rand = Date.now();
   const initialEmail = `fan${rand}@test.com`;
   const initialName = `Usuario Demo ${rand}`;
 
@@ -15,8 +15,6 @@ describe('Módulo de perfil de usuario - Edición y visibilidad pública', { tes
   before(() => {
     cy.clearLocalStorage();
     cy.clearCookies();
-    // Limpieza automática de datos de prueba previos en la base de datos
-    cy.request('DELETE', 'http://localhost:5000/api/events/cleanup/test-data');
   });
 
   it('01. Debe registrar una nueva cuenta de usuario fan', () => {

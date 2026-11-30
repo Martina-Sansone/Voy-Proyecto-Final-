@@ -10,11 +10,20 @@ const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
 
-const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
+const accessToken = process.env.MP_ACCESS_TOKEN?.trim();
+const client = accessToken ? new MercadoPagoConfig({ accessToken }) : null;
 
 const createPreference = async (req, res) => {
+  if (!client) {
+    return res.status(503).json({ mensaje: 'Falta configurar el Access Token de prueba de Mercado Pago en el servidor.' });
+  }
+
   try {
-    const { eventId, cantidad, datosComprador } = req.body;
+    const { eventId, datosComprador } = req.body;
+    const cantidad = Number(req.body.cantidad);
+    if (!mongoose.isValidObjectId(eventId) || !Number.isSafeInteger(cantidad) || cantidad < 1) {
+      return res.status(400).json({ mensaje: 'Evento o cantidad inválidos.' });
+    }
 
     const evento = await Event.findById(eventId);
     if (!evento) return res.status(404).json({ mensaje: 'Evento no encontrado' });
@@ -22,9 +31,10 @@ const createPreference = async (req, res) => {
 
     const orderId = new mongoose.Types.ObjectId();
 
-    const baseUrl = (process.env.FRONTEND_URL && process.env.FRONTEND_URL.trim() !== '')
-      ? process.env.FRONTEND_URL.replace(/\/$/, '')
-      : 'http://localhost:5173';
+    const returnOrigin = process.env.FRONTEND_URL?.trim().replace(/\/$/, '');
+    const returnUrl = returnOrigin?.startsWith('https://')
+      ? `${returnOrigin}/compra/confirmacion?external_reference=${orderId}`
+      : null;
 
     const preference = new Preference(client);
     const result = await preference.create({
@@ -39,17 +49,17 @@ const createPreference = async (req, res) => {
           }
         ],
         external_reference: orderId.toString(),
-        back_urls: {
-          success: `${baseUrl}/compra/confirmacion`,
-          failure: `${baseUrl}/`,
-          pending: `${baseUrl}/`
-        },
-        ...(baseUrl.includes('localhost') ? {} : { auto_return: 'approved' })
+        ...(returnUrl && {
+          back_urls: { success: returnUrl, failure: returnUrl, pending: returnUrl },
+          auto_return: 'approved'
+        })
       }
     });
 
-    const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.floor(1000 + Math.random() * 9000);
+    const checkoutUrl = result.sandbox_init_point ? new URL(result.sandbox_init_point) : null;
+    if (checkoutUrl?.protocol !== 'https:' || !/^sandbox\.mercadopago\.com(?:\.ar)?$/.test(checkoutUrl.hostname)) {
+      return res.status(502).json({ mensaje: 'Mercado Pago no devolvió un enlace válido de prueba.' });
+    }
     const totalCalculado = evento.precio * cantidad;
 
     await Order.create({
@@ -60,7 +70,7 @@ const createPreference = async (req, res) => {
       datosComprador,
       subtotal: totalCalculado,
       total: totalCalculado,
-      numeroOrden: `VOY-${random}`,
+      numeroOrden: `VOY-${orderId.toString().toUpperCase()}`,
       estadoPago: 'PENDIENTE',
       metodoPago: 'mercadopago',
       mpPreferenceId: result.id
@@ -68,19 +78,22 @@ const createPreference = async (req, res) => {
 
     res.status(200).json({
       preferenceId: result.id,
-      initPoint: result.init_point
+      initPoint: checkoutUrl.href
     });
 
   } catch (error) {
-    console.error('Error en createPreference:', error);
-    res.status(500).json({
-      mensaje: 'Error al generar preferencia de pago',
-      detalle: error.message || error.cause || JSON.stringify(error)
+    console.error('Error al crear preferencia de Mercado Pago:', error.status, error.code);
+    const credencialRechazada = error.status === 401 || error.status === 403;
+    res.status(502).json({
+      mensaje: credencialRechazada
+        ? 'Mercado Pago rechazó el Access Token. Revisá las credenciales de prueba de Checkout Pro.'
+        : 'No se pudo generar la preferencia de pago de prueba.'
     });
   }
 };
 
 const receiveWebhook = async (req, res) => {
+  if (!client) return res.sendStatus(503);
   res.status(200).send('OK');
 
   try {
@@ -97,6 +110,7 @@ const receiveWebhook = async (req, res) => {
 
       const payment = new Payment(client);
       const paymentInfo = await payment.get({ id: paymentId });
+      if (paymentInfo.live_mode !== false) return;
 
       const { status, external_reference } = paymentInfo;
 

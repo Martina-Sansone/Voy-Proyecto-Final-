@@ -92,6 +92,7 @@ export default function CheckoutPaymentPage() {
           window.location.href = mpResponse.initPoint;
           return;
         }
+        throw new Error('No se recibió un enlace de prueba de Mercado Pago.');
       }
 
       const response = await createOrder(payload);
@@ -184,10 +185,10 @@ export default function CheckoutPaymentPage() {
               gap: '0.5rem',
             }}>
               <span style={{ color: '#00FF9F', fontSize: '0.82rem', fontWeight: 800, letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle2 size={16} /> ONLINE / ACREDITACIÓN INMEDIATA
+                <CheckCircle2 size={16} /> MERCADO PAGO DE PRUEBA
               </span>
               <p style={{ color: '#a0a5b5', fontSize: '0.84rem', margin: 0, lineHeight: '1.5' }}>
-                Serás redirigido de forma segura a Mercado Pago para abonar con tarjeta de crédito, débito o dinero disponible en tu cuenta.
+                Usá una cuenta de comprador y una tarjeta de prueba de Mercado Pago para simular la compra universitaria.
               </p>
             </div>
           )}

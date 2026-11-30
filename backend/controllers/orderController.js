@@ -1,3 +1,4 @@
+const { isObjectIdOrHexString } = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
 const { fetchUserOrders, findOrderById } = require('../services/orderService');
@@ -13,7 +14,10 @@ const getMyOrders = async (req, res) => {
 
 const getOrderById = async (req, res) => {
   try {
-    const order = await findOrderById(req.params.id);
+    if (!isObjectIdOrHexString(req.params.id)) {
+      return res.status(404).json({ mensaje: 'Orden no encontrada' });
+    }
+    const order = await findOrderById(req.params.id, req.user._id);
     if (!order) {
       return res.status(404).json({ mensaje: 'Orden no encontrada' });
     }

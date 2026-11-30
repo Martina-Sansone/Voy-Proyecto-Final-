@@ -502,6 +502,10 @@ const eventosDePruebaSinUsuarios = [
 
 const seedDB = async () => {
   try {
+    const localDatabase = /^mongodb:\/\/(?:localhost|127\.0\.0\.1):\d+\/voyproject_local$/;
+    if (process.env.NODE_ENV === 'production' || !localDatabase.test(process.env.MONGO_URI || '')) {
+      throw new Error('El seed original solo puede ejecutarse en la base local voyproject_local.');
+    }
     await mongoose.connect(process.env.MONGO_URI);
     await Event.deleteMany({});
     await User.deleteMany({});
