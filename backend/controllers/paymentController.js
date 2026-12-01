@@ -9,6 +9,7 @@ const { MercadoPagoConfig, Preference, Payment } = require('mercadopago');
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
+const { isUpcomingEvent } = require('../services/eventService');
 
 const accessToken = process.env.MP_ACCESS_TOKEN?.trim();
 const client = accessToken ? new MercadoPagoConfig({ accessToken }) : null;
@@ -27,6 +28,7 @@ const createPreference = async (req, res) => {
 
     const evento = await Event.findById(eventId);
     if (!evento) return res.status(404).json({ mensaje: 'Evento no encontrado' });
+    if (!isUpcomingEvent(evento)) return res.status(409).json({ mensaje: 'La venta de entradas de este evento está cerrada.' });
     if (evento.stock < cantidad) return res.status(400).json({ mensaje: 'Stock insuficiente' });
 
     const orderId = new mongoose.Types.ObjectId();

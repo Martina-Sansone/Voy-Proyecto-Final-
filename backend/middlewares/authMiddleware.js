@@ -7,6 +7,20 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+const optionalAuth = async (req, _res, next) => {
+  const authorization = req.headers.authorization;
+  if (authorization?.startsWith('Bearer ')) {
+    let decoded;
+    try {
+      decoded = jwt.verify(authorization.slice(7), process.env.JWT_SECRET);
+    } catch {
+      return next();
+    }
+    if (decoded.id) req.user = await User.findById(decoded.id).select('-password');
+  }
+  next();
+};
+
 const protect = async (req, res, next) => {
   let token;
 
@@ -60,4 +74,4 @@ const authorizeRoles = (...roles) => {
   };
 };
 
-module.exports = { protect, authorizeRoles };
+module.exports = { protect, optionalAuth, authorizeRoles };

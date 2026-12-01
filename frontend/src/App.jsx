@@ -25,11 +25,10 @@ const RegisterPage         = lazy(() => import("./pages/auth/RegisterPage"));
 const LoginPage            = lazy(() => import("./pages/auth/LoginPage"));
 const OnboardingPage       = lazy(() => import("./pages/auth/OnboardingPage"));
 const ProfilePage          = lazy(() => import("./pages/profile/ProfilePage"));
+const ExploreArtistsPage   = lazy(() => import("./pages/artists/ExploreArtistsPage"));
 const ProfileEditPage      = lazy(() => import("./pages/profile/ProfileEditPage"));
 const UserSocialListPage   = lazy(() => import("./pages/profile/UserSocialListPage"));
 const ProducerDashboard    = lazy(() => import("./pages/dashboard/ProducerDashboard"));
-const ArtistDashboard      = lazy(() => import("./pages/dashboard/ArtistDashboard"));
-const ArtistCalendarPage   = lazy(() => import("./pages/dashboard/ArtistCalendarPage"));
 const EventFormPage        = lazy(() => import("./pages/dashboard/EventFormPage"));
 
 // Guard de rutas protegidas
@@ -43,7 +42,8 @@ function ProtectedRoute({ children, allowedRoles }) {
 // Guard para login (redirige si ya está autenticado)
 function ProtectedLoginRoute() {
   const { isAuthenticated } = useAuth();
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  const from = useLocation().state?.from;
+  if (isAuthenticated) return <Navigate to={from?.pathname ? from.pathname + (from.search || "") : "/"} replace />;
   return <LoginPage />;
 }
 
@@ -123,6 +123,11 @@ export default function App() {
                   <EventDetailPage />
                 </ErrorBoundary>
               } />
+              <Route path="/artists" element={
+                <ErrorBoundary label="Explorar artistas" inline>
+                  <ExploreArtistsPage />
+                </ErrorBoundary>
+              } />
 
               {/* ── Checkout ───────────────────────────────────────── */}
               <Route path="/events/:id/checkout" element={
@@ -183,6 +188,11 @@ export default function App() {
                   <ProfilePage />
                 </ErrorBoundary>
               } />
+              <Route path="/profile/id/:id" element={
+                <ErrorBoundary label="Perfil de Artista" inline>
+                  <ProfilePage />
+                </ErrorBoundary>
+              } />
 
               {/* ── Dashboards ─────────────────────────────────────── */}
               <Route path="/dashboard/producer" element={
@@ -194,16 +204,12 @@ export default function App() {
               } />
               <Route path="/dashboard/artist" element={
                 <ProtectedRoute allowedRoles={["artist"]}>
-                  <ErrorBoundary label="Dashboard Artista" inline>
-                    <ArtistDashboard />
-                  </ErrorBoundary>
+                  <Navigate to="/profile/me?tab=publicaciones" replace />
                 </ProtectedRoute>
               } />
               <Route path="/dashboard/artist/calendar" element={
                 <ProtectedRoute allowedRoles={["artist"]}>
-                  <ErrorBoundary label="Calendario Artista" inline>
-                    <ArtistCalendarPage />
-                  </ErrorBoundary>
+                  <Navigate to="/profile/me?tab=pr%C3%B3ximos%20shows" replace />
                 </ProtectedRoute>
               } />
               <Route path="/events/create" element={

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import styles from "../../EventDetailPage.module.css";
 
 export default function Timeline({ doorsOpenTime = "22:00", venueCloseTime = "01:15", artists = [] }) {
@@ -38,9 +39,15 @@ export default function Timeline({ doorsOpenTime = "22:00", venueCloseTime = "01
                     <span className={styles.artistNum}>
                       {num}
                     </span>
-                    <span className={`${styles.artistName} ${isHeadliner ? styles.artistHeadliner : ""}`}>
-                      {artist.nombre}
-                    </span>
+                    {artist.usuario?.profilePath ? (
+                      <Link to={artist.usuario.profilePath} className={`${styles.artistName} ${isHeadliner ? styles.artistHeadliner : ""}`}>
+                        {artist.nombre}
+                      </Link>
+                    ) : (
+                      <span className={`${styles.artistName} ${isHeadliner ? styles.artistHeadliner : ""}`}>
+                        {artist.nombre}
+                      </span>
+                    )}
                     {isHeadliner && (
                       <span className={`${styles.tlBadge} ${styles.badgeMagenta}`}>DEBUT</span>
                     )}

@@ -89,6 +89,7 @@ export default function EventFormPage() {
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [mapAddress, setMapAddress] = useState("");
   const geocodeTimeout = useRef(null);
+  const originalCapacity = useRef(null);
 
   // Date and Time inputs ref
   const dateInputRef = useRef(null);
@@ -122,19 +123,8 @@ export default function EventFormPage() {
       setFetching(true);
       const data = await fetchEventById(id);
       
-      // Format date to YYYY-MM-DD for date input
-      let formattedDate = "";
-      if (data.date) {
-        // En caso de que venga normalizado por el frontend "28 JUN 2026",
-        // intentamos mapearlo de vuelta, o si tenemos la fecha original:
-        // Buscamos si la fecha del backend original es ISO string
-        // Como fetchEventById devuelve el mapEvent ya normalizado, podemos 
-        // hacer un pequeño workaround o parsear la fecha de vuelta a YYYY-MM-DD
-        const parsedDate = new Date(data.date);
-        if (!isNaN(parsedDate.getTime())) {
-          formattedDate = parsedDate.toISOString().split("T")[0];
-        }
-      }
+      const formattedDate = data.rawDate?.toISOString().slice(0, 10) || "";
+      originalCapacity.current = data.capacity;
 
       setForm({
         nombre: data.title || "",
@@ -202,21 +192,10 @@ export default function EventFormPage() {
   };
 
   // Artists handling
-  const handleArtistNameChange = (index, value) => {
-    const matched = registeredArtists.find(a => 
-      (a.nombre || '').toLowerCase() === value.toLowerCase().trim() || 
-      (a.username || '').toLowerCase() === value.toLowerCase().trim()
-    );
-
-    setArtists(prev => prev.map((art, idx) => {
-      if (idx !== index) return art;
-      return { 
-        ...art, 
-        nombre: value,
-        usuario: matched ? matched._id : art.usuario,
-        username: matched ? matched.username : art.username
-      };
-    }));
+  const handleArtistNameChange = (index, value, selectedArtist) => {
+    setArtists(prev => prev.map((artist, idx) => idx === index
+      ? { ...artist, nombre: value, usuario: selectedArtist ? { id: selectedArtist._id, username: selectedArtist.username } : null }
+      : artist));
   };
 
   const handleArtistHeadlinerChange = (index, isChecked) => {
@@ -305,30 +284,14 @@ export default function EventFormPage() {
 
     setLoading(true);
     try {
-      // Filter out empty artist rows and map to registered users
       const cleanArtists = artists
-        .filter(art => art.nombre.trim() !== "")
-        .map(art => {
-          const matched = registeredArtists.find(a => 
-            (a.nombre || '').toLowerCase() === art.nombre.trim().toLowerCase() ||
-            (a.username || '').toLowerCase() === art.nombre.trim().toLowerCase()
-          );
-
-          let userId = null;
-          if (art.usuario) {
-            userId = typeof art.usuario === 'object' ? (art.usuario._id || art.usuario.id) : art.usuario;
-          } else if (matched) {
-            userId = matched._id;
-          }
-
-          return {
-            nombre: art.nombre.trim(),
-            headliner: Boolean(art.headliner || art.debut),
-            debut: Boolean(art.debut || art.headliner),
-            usuario: userId || undefined,
-            username: art.username || (matched ? matched.username : null)
-          };
-        });
+        .filter(artist => artist.nombre.trim())
+        .map(artist => ({
+          nombre: artist.nombre.trim(),
+          headliner: Boolean(artist.headliner || artist.debut),
+          debut: Boolean(artist.debut || artist.headliner),
+          usuario: artist.usuario?.id || undefined,
+        }));
 
       const numPrecio = form.precio === "" ? 0 : Number(form.precio);
       const numCapacidad = form.capacidadTotal === "" ? 100 : Number(form.capacidadTotal);
@@ -344,7 +307,7 @@ export default function EventFormPage() {
         descripcion: form.descripcion,
         artistas: cleanArtists,
         capacidadTotal: numCapacidad,
-        stock: numCapacidad,
+        ...(!isEditMode || numCapacidad !== originalCapacity.current ? { stock: numCapacidad } : {}),
       };
 
       if (isEditMode) {
@@ -586,36 +549,42 @@ export default function EventFormPage() {
                 <div className={styles.artistsList}>
                   {artists.map((artist, idx) => (
                     <div key={idx} className={styles.artistRow}>
-                      <div className={styles.field} style={{ flex: 1, gap: 0, position: "relative" }}>
+                      <div className={styles.field} style={{ flex: 1, gap: 0, position: "relative" }}
+                        onBlur={event => {
+                          if (!event.currentTarget.contains(event.relatedTarget)) setActiveArtistIndexFocused(null);
+                        }}>
                         <input 
                           type="text" 
                           placeholder="Nombre del artista / banda"
                           value={artist.nombre}
                           onChange={(e) => handleArtistNameChange(idx, e.target.value)}
                           onFocus={() => setActiveArtistIndexFocused(idx)}
-                          onBlur={() => setTimeout(() => setActiveArtistIndexFocused(null), 200)}
                           className={styles.input}
                           autoComplete="off"
                         />
                         {activeArtistIndexFocused === idx && artist.nombre.trim().length >= 1 && (
                           <div className={styles.customAutocompleteDropdown}>
                             {registeredArtists
-                              .filter(a => a.nombre.toLowerCase().includes(artist.nombre.trim().toLowerCase()) || (a.username && a.username.toLowerCase().includes(artist.nombre.trim().toLowerCase())))
+                              .filter(a => [a.nombreArtistico, a.nombre, a.username].some(value => value?.toLowerCase().includes(artist.nombre.trim().toLowerCase())))
+                              .slice(0, 8)
                               .map((a) => (
-                                <div 
+                                <button
+                                  type="button"
                                   key={a._id || a.username}
                                   className={styles.autocompleteOption}
-                                  onMouseDown={() => {
-                                    handleArtistNameChange(idx, a.nombre);
+                                  onMouseDown={event => event.preventDefault()}
+                                  onClick={() => {
+                                    handleArtistNameChange(idx, a.nombreArtistico || a.nombre, a);
                                     setActiveArtistIndexFocused(null);
                                   }}
                                 >
                                   <PeopleIcon size={14} color="var(--ds-color-cyan-400)" />
-                                  <span><strong>{a.nombre}</strong> {a.username ? `@${a.username}` : ''} {a.lema ? `- ${a.lema}` : ''}</span>
-                                </div>
+                                  <span><strong>{a.nombreArtistico || a.nombre}</strong> {a.username ? `@${a.username}` : ''} {a.lema ? `- ${a.lema}` : ''}</span>
+                                </button>
                               ))}
                           </div>
                         )}
+                        {artist.usuario?.id && <small>Perfil vinculado{artist.usuario.username ? ` · @${artist.usuario.username}` : ''}</small>}
                       </div>
                       
                       <label className={styles.headlinerCheck}>

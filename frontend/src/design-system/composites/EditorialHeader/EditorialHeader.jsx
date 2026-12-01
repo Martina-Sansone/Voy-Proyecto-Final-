@@ -11,6 +11,7 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
   const navigate = useNavigate();
   const location = useLocation();
   const isProducer = role === 'producer' || user?.role === 'producer';
+  const isArtist = role === 'artist';
   const isProducerDashboard = location.pathname.includes('/producer');
   const isEventForm = location.pathname.includes('/events/create') || location.pathname.includes('/events/edit');
   const isArtistPage = location.pathname.includes('/artist') || location.pathname.includes('/profile');
@@ -69,17 +70,19 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+  const myProfilePath = isArtist ? "/profile/me?tab=publicaciones" : `/profile/${user?.username || user?._id || 'me'}`;
 
   const navLinks = [
     { to: "/", label: "INICIO", end: true },
     { to: "/events", label: "EXPLORAR EVENTOS" },
+    { to: "/artists", label: "EXPLORAR ARTISTAS" },
   ];
 
   if (isAuthenticated) {
     if (role === "producer") {
       navLinks.push({ to: "/dashboard/producer", label: "PANEL PRODUCTOR" });
-    } else if (role === "artist") {
-      navLinks.push({ to: "/dashboard/artist", label: "PANEL ARTISTA" });
+    } else if (isArtist) {
+      navLinks.push({ to: myProfilePath, label: "MI PERFIL" });
     }
   }
 
@@ -153,7 +156,7 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
 
                 {dropdownOpen && (
                   <div className={styles.dropdownMenu}>
-                    <Link to={`/profile/${user?.username || user?._id || 'me'}`} onClick={() => setDropdownOpen(false)}>
+                    <Link to={myProfilePath} onClick={() => setDropdownOpen(false)}>
                       Mi Perfil
                     </Link>
                     <Link to="/profile/edit" onClick={() => setDropdownOpen(false)}>
@@ -209,15 +212,15 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
 
           {isAuthenticated && (
             <>
-              <NavLink
-                to={`/profile/${user?.username || user?._id || 'me'}`}
+              {!isArtist && <NavLink
+                to={myProfilePath}
                 className={({ isActive }) =>
                   `${styles.drawerLink} ${isActive ? styles.drawerLinkActive : ""}`
                 }
                 onClick={closeMenu}
               >
                 MI PERFIL
-              </NavLink>
+              </NavLink>}
               <NavLink
                 to="/profile/edit"
                 className={({ isActive }) =>

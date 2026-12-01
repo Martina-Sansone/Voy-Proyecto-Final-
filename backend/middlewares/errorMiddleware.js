@@ -7,11 +7,11 @@ const notFound = (req, res, next) => {
 
 // Captura cualquier error del servidor
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const statusCode = err.status || (res.statusCode === 200 ? 500 : res.statusCode);
   res.status(statusCode);
   res.json({
     mensaje: err.message,
-    codigo: statusCode === 404 ? 'NOT_FOUND' : 'INTERNAL_SERVER_ERROR',
+    codigo: statusCode === 404 ? 'NOT_FOUND' : statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'INVALID_REQUEST',
     stack: process.env.NODE_ENV === 'production' ? null : err.stack,
   });
 };

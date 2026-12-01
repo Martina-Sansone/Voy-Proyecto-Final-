@@ -1,7 +1,7 @@
 const { Types: { ObjectId } } = require('mongoose');
 const Event = require('../models/Event');
 const { saveEventImage } = require('../services/eventImageService');
-const { fetchEventsWithFilter, findEventById } = require('../services/eventService');
+const { fetchEventsWithFilter, findEventById, validateArtistLinks, isUpcomingEvent } = require('../services/eventService');
 
 const getEvents = async (req, res) => {
   try {
@@ -24,7 +24,7 @@ const getEventById = async (req, res) => {
       return res.status(404).json({ mensaje: 'Evento no encontrado' });
     }
 
-    res.status(200).json(evento);
+    res.status(200).json({ ...evento.toJSON(), ventasCerradas: !isUpcomingEvent(evento) });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al obtener el detalle del evento' });
   }
@@ -108,6 +108,7 @@ const createEvent = async (req, res) => {
     const coordinates = typeof body.coordinates === 'string' ? JSON.parse(body.coordinates) : (body.coordinates || [0, 0]);
     const artistas = typeof body.artistas === 'string' ? JSON.parse(body.artistas) : (body.artistas || []);
     const generos = typeof body.generos === 'string' ? JSON.parse(body.generos) : (body.generos || []);
+    await validateArtistLinks(artistas);
 
     const imagen = await saveEventImage(body.imagen || '', req.file);
     const nuevoEvento = await Event.create({
@@ -136,6 +137,7 @@ const updateEvent = async (req, res) => {
     }
 
     const body = { ...req.body };
+    if (body.artistas !== undefined) await validateArtistLinks(body.artistas);
     if (body.coordinates) {
       body.location = { type: 'Point', coordinates: body.coordinates };
     }
@@ -144,7 +146,7 @@ const updateEvent = async (req, res) => {
       body.imagen = await saveEventImage(body.imagen);
     }
 
-    event = await Event.findByIdAndUpdate(req.params.id, body, { new: true, runValidators: true });
+    event = await Event.findByIdAndUpdate(req.params.id, body, { returnDocument: 'after', runValidators: true });
     res.json(event);
   } catch (error) {
     console.error("Error en updateEvent:", error);

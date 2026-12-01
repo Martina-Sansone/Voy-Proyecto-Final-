@@ -18,7 +18,8 @@ export default function LoginPage() {
   const { login } = useAuth();
 
   // Si venimos redirigidos desde una ruta protegida, volvemos ahí después del login
-  const redirectTo = location.state?.from?.pathname ?? '/';
+  const from = location.state?.from;
+  const redirectTo = from?.pathname ? from.pathname + (from.search || '') : '/';
 
   const [form,       setForm]       = useState({ email: "", password: "" });
   const [errors,     setErrors]     = useState({});

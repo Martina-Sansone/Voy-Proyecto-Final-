@@ -2,10 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { fetchEvents } from '../../services/eventService';
-import { getProfileByUsername, getMyProfile, GRADIENTS } from '../../services/userService';
+import { getProfileById, getProfileByUsername, getMyProfile, GRADIENTS } from '../../services/userService';
 import { EventCard } from '../../design-system';
 import { TicketIcon, HeartIcon, StarIcon, EditIcon, MapPinIcon, ZapIcon, MusicIcon, PeopleIcon, ExternalLinkIcon } from '../../components/icons';
 import FollowButton from '../../components/FollowButton/FollowButton';
+import ArtistEvents from './ArtistEvents';
+import PostList from '../artists/PostList';
 import LogoVoy from '../../components/LogoVoy/LogoVoy';
 import ImageLightboxModal from '../../components/ImageLightboxModal/ImageLightboxModal';
 import styles from './ProfilePage.module.css';
@@ -38,6 +40,28 @@ const LinkSVG = () => (
   </svg>
 );
 
+const PROFILE_LINKS = [
+  { key: 'instagram', label: 'Instagram', Icon: InstagramSVG },
+  { key: 'spotify', label: 'Spotify', Icon: SpotifySVG },
+  { key: 'youtube', label: 'YouTube', Icon: YoutubeSVG },
+  { key: 'web', label: 'Web', Icon: LinkSVG }
+];
+
+function getProfileLink(network, value) {
+  const link = value?.trim();
+  if (!link) return null;
+  if (network === 'instagram' && /^@?[a-z0-9._]+$/i.test(link)) {
+    return `https://instagram.com/${link.replace(/^@/, '')}`;
+  }
+  if (!/^https?:\/\/[^/\s]/i.test(link) || /\s/.test(link)) return null;
+  try {
+    const url = new URL(link);
+    return url.username || url.password ? null : url.href;
+  } catch {
+    return null;
+  }
+}
+
 const CalendarIcon = ({ size = 16, className = "" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -47,36 +71,10 @@ const CalendarIcon = ({ size = 16, className = "" }) => (
   </svg>
 );
 
-const getSpotifyEmbedUrl = (raw) => {
-  if (!raw) return null;
-  const str = String(raw).trim();
-  
-  if (/^[a-zA-Z0-9]{22}$/.test(str)) {
-    return `https://open.spotify.com/embed/track/${str}?utm_source=generator&theme=0`;
-  }
-  
-  const matchTrack = str.match(/(?:track\/|spotify:track:)([a-zA-Z0-9]{22})/);
-  if (matchTrack && matchTrack[1]) {
-    return `https://open.spotify.com/embed/track/${matchTrack[1]}?utm_source=generator&theme=0`;
-  }
-  
-  const matchAlbum = str.match(/(?:album\/|spotify:album:)([a-zA-Z0-9]{22})/);
-  if (matchAlbum && matchAlbum[1]) {
-    return `https://open.spotify.com/embed/album/${matchAlbum[1]}?utm_source=generator&theme=0`;
-  }
-  
-  const matchPlaylist = str.match(/(?:playlist\/|spotify:playlist:)([a-zA-Z0-9]{22})/);
-  if (matchPlaylist && matchPlaylist[1]) {
-    return `https://open.spotify.com/embed/playlist/${matchPlaylist[1]}?utm_source=generator&theme=0`;
-  }
-
-  const matchArtist = str.match(/(?:artist\/|spotify:artist:)([a-zA-Z0-9]{22})/);
-  if (matchArtist && matchArtist[1]) {
-    return `https://open.spotify.com/embed/artist/${matchArtist[1]}?utm_source=generator&theme=0`;
-  }
-  
-  return null;
-};
+function getSpotifyArtistLink(raw) {
+  const match = raw?.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?artist\/([a-zA-Z0-9]{22})\/?(?:[?#].*)?$/);
+  return match ? { id: match[1], href: `https://open.spotify.com/artist/${match[1]}` } : null;
+}
 
 // Componente de carga con porcentaje animado para el perfil
 function ProfileLoader() {
@@ -123,7 +121,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const { username } = useParams();
+  const { username, id } = useParams();
   const [profile, setProfile] = useState(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [profileError, setProfileError] = useState(null);
@@ -134,61 +132,63 @@ export default function ProfilePage() {
   const [allEvents, setAllEvents] = useState([]);
   const [favoriteEvents, setFavoriteEvents] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [followState, setFollowState] = useState(null);
+  const [createRequest, setCreateRequest] = useState(false);
+
+  const isMyProfile = Boolean(isAuthenticated && user && (
+    (username && ['me', user.username, user._id, user.id].includes(username)) ||
+    (id && id === (user._id || user.id))
+  ));
 
   useEffect(() => {
     if (tabParam) {
       const upperTab = tabParam.toUpperCase();
-      if (['MÚSICA', 'MUSICA', 'PRÓXIMOS SHOWS', 'MI INFO', 'EVENTOS GUARDADOS', 'HISTORIAL', 'CARTELERA', 'INFO'].includes(upperTab)) {
+      if (['MÚSICA', 'MUSICA', 'PRÓXIMOS SHOWS', 'PUBLICACIONES', 'MI INFO', 'EVENTOS GUARDADOS', 'HISTORIAL', 'CARTELERA', 'INFO'].includes(upperTab)) {
         setActiveTab(upperTab === 'MUSICA' ? 'MÚSICA' : upperTab);
       }
     } else if (profile) {
       const isArtist = profile.role === 'artist' || profile.rol === 'artist' || profile.rol === 'artista';
       if (isArtist) {
-        setActiveTab('MÚSICA');
+        setActiveTab(isMyProfile ? 'PUBLICACIONES' : getSpotifyArtistLink(profile.redesSociales?.spotify) ? 'MÚSICA' : 'MI INFO');
       }
     }
-  }, [tabParam, profile]);
-
-  const isMyProfile = isAuthenticated && user && (
-    username === 'me' || 
-    username === user.username || 
-    username === user._id || 
-    username === user.id
-  );
+  }, [tabParam, profile, isMyProfile]);
 
   useEffect(() => {
+    let active = true;
     const loadAll = async () => {
       setIsLoadingProfile(true);
       setProfileError(null);
       try {
-        // Cargamos perfil y eventos en paralelo para reducir tiempo de espera
+        const getPublic = () => id ? getProfileById(id) : getProfileByUsername(username);
         const profilePromise = isMyProfile
           ? getMyProfile().catch(() =>
-              username && username !== 'me'
-                ? getProfileByUsername(username)
+              id || (username && username !== 'me')
+                ? getPublic()
                 : Promise.reject(new Error('No se pudo cargar el perfil'))
             )
-          : getProfileByUsername(username);
+          : getPublic();
 
-        const [data, events] = await Promise.all([
-          profilePromise,
-          fetchEvents().catch(() => []),
-        ]);
+        const data = await profilePromise;
+        const events = data.role === 'artist' ? [] : await fetchEvents().catch(() => []);
 
+        if (!active) return;
+        setFollowState(null);
         setProfile(data);
         setAllEvents(events);
       } catch (err) {
         console.error('Error cargando perfil:', err);
-        setProfileError('No se pudo cargar el perfil o no existe.');
+        if (active) setProfileError('No se pudo cargar el perfil o no existe.');
       } finally {
-        setIsLoadingProfile(false);
+        if (active) setIsLoadingProfile(false);
       }
     };
 
-    if (username) {
+    if (username || id) {
       loadAll();
     }
-  }, [username, isMyProfile]);
+    return () => { active = false; };
+  }, [username, id, isMyProfile]);
 
   useEffect(() => {
     if (profile?.favoritos && allEvents.length > 0) {
@@ -222,6 +222,14 @@ export default function ProfilePage() {
   const displayUsername = profile.username ? `@${profile.username}` : `@${safeName.toLowerCase().replace(/\s/g, '')}`;
   const isProducer = profile.role === 'producer' || profile.rol === 'producer' || profile.isVerifiedProducer;
   const isArtist = profile.role === 'artist' || profile.rol === 'artist' || profile.rol === 'artista';
+  const spotifyArtist = isArtist ? getSpotifyArtistLink(profile.redesSociales?.spotify) : null;
+  const socialLinks = PROFILE_LINKS
+    .map(link => ({ ...link, href: getProfileLink(link.key, profile.redesSociales?.[link.key]) }))
+    .filter(link => link.href);
+  const bio = profile.bio?.trim();
+  const genres = profile.generosMusicales?.length ? profile.generosMusicales : profile.generos;
+  const vibes = profile.vibeEnShows?.length ? profile.vibeEnShows : profile.vibes;
+  const hasProfileInfo = bio || genres?.length || vibes?.length || profile.artistasFavoritos || profile.recitalMemorable;
 
   const hasCustomBorder = profile.avatarColor && profile.avatarColor !== 'transparent' && profile.avatarColor !== 'none';
   const avatarStyle = hasCustomBorder 
@@ -231,7 +239,7 @@ export default function ProfilePage() {
     ? `url("${profile.bannerImagen}") center/cover no-repeat`
     : (GRADIENTS[profile.bannerGradiente] || profile.bannerGradiente || profile.bannerColor || GRADIENTS.g1);
   
-  const followersCount = profile.seguidores?.length || 0;
+  const followersCount = followState?.followersCount ?? (profile.seguidores?.length || 0);
   const followingCount = profile.siguiendo?.length || 0;
 
   const producerEvents = allEvents.filter(e => {
@@ -239,29 +247,18 @@ export default function ProfilePage() {
     return creatorId === profile._id;
   });
 
-  const artistEvents = allEvents.filter(e => {
-    const nameMatch = (name) => name && (
-      (e.lineup && Array.isArray(e.lineup) && e.lineup.some(artist => String(artist).toLowerCase().includes(name.toLowerCase()))) ||
-      (e.lineup && typeof e.lineup === 'string' && e.lineup.toLowerCase().includes(name.toLowerCase())) ||
-      (e.nombre && e.nombre.toLowerCase().includes(name.toLowerCase())) ||
-      (e.titulo && e.titulo.toLowerCase().includes(name.toLowerCase())) ||
-      (e.artistas && Array.isArray(e.artistas) && e.artistas.some(a => String(a.nombre || a).toLowerCase().includes(name.toLowerCase())))
-    );
-    const creatorId = e.creador?._id || e.creador;
-    return (creatorId === profile._id) || nameMatch(profile.nombreArtistico) || nameMatch(profile.nombre) || nameMatch(profile.username);
-  });
 
   const validTabs = isProducer 
     ? ['CARTELERA', 'INFO'] 
     : isArtist 
-    ? ['MÚSICA', 'PRÓXIMOS SHOWS', 'MI INFO'] 
+    ? [...(spotifyArtist ? ['MÚSICA'] : []), 'PUBLICACIONES', 'PRÓXIMOS SHOWS', ...(hasProfileInfo ? ['MI INFO'] : [])]
     : ['MI INFO', 'EVENTOS GUARDADOS', 'HISTORIAL'];
   const isSocialTab = activeTab === 'SEGUIDORES' || activeTab === 'SIGUIENDO';
   const currentTab = isSocialTab ? activeTab : (validTabs.includes(activeTab) ? activeTab : validTabs[0]);
 
-  const isFollowing = profile.seguidores?.some(
-    (s) => s === user?._id || s._id === user?._id
-  ) ?? false;
+  const isFollowing = followState?.isFollowing ?? Boolean(user && profile.seguidores?.some(
+    follower => (follower?._id || follower) === (user._id || user.id)
+  ));
 
   const handleLogout = () => {
     if (logout) {
@@ -348,11 +345,12 @@ export default function ProfilePage() {
                   <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#ffffff' }}>{initial}</span>
                 )}
 
-                {isAuthenticated && !isMyProfile && (
+                {isAuthenticated && !isMyProfile && !isArtist && (
                   <FollowButton
                     userId={profile._id}
                     isFollowing={isFollowing}
                     compact={true}
+                    onChange={setFollowState}
                   />
                 )}
               </div>
@@ -371,6 +369,17 @@ export default function ProfilePage() {
                     )}
                     <span>{roleDisplay}</span>
                   </div>
+                  {isArtist && !isMyProfile && (
+                    <FollowButton userId={profile._id} isFollowing={isFollowing} onChange={setFollowState} />
+                  )}
+                  {isArtist && isMyProfile && (
+                    <button type="button" className={styles.publishBtn} onClick={() => {
+                      setActiveTab('PUBLICACIONES');
+                      setCreateRequest(true);
+                    }}>
+                      Crear publicación
+                    </button>
+                  )}
                 </div>
 
                 <div className={styles.metaInlineRow}>
@@ -385,7 +394,7 @@ export default function ProfilePage() {
 
                   <span 
                     className={styles.statItemClickable} 
-                    onClick={() => navigate(`/profile/${profile.username || username}/followers`)}
+                    onClick={() => navigate(`/profile/${profile.username || profile._id}/followers`)}
                   >
                     <strong className={styles.statNumber}>{followersCount}</strong> seguidores
                   </span>
@@ -394,33 +403,20 @@ export default function ProfilePage() {
 
                   <span 
                     className={styles.statItemClickable} 
-                    onClick={() => navigate(`/profile/${profile.username || username}/following`)}
+                    onClick={() => navigate(`/profile/${profile.username || profile._id}/following`)}
                   >
                     <strong className={styles.statNumber}>{followingCount}</strong> siguiendo
                   </span>
 
-                  <div className={styles.socialIconsGroup}>
-                    {profile.redesSociales?.instagram && (
-                      <a href={profile.redesSociales.instagram.startsWith('http') ? profile.redesSociales.instagram : `https://instagram.com/${profile.redesSociales.instagram.replace('@','')}`} target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="Instagram">
-                        <InstagramSVG />
-                      </a>
-                    )}
-                    {profile.redesSociales?.spotify && (
-                      <a href={profile.redesSociales.spotify} target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="Spotify">
-                        <SpotifySVG />
-                      </a>
-                    )}
-                    {profile.redesSociales?.youtube && (
-                      <a href={profile.redesSociales.youtube} target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="Youtube">
-                        <YoutubeSVG />
-                      </a>
-                    )}
-                    {profile.redesSociales?.web && (
-                      <a href={profile.redesSociales.web} target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="Web">
-                        <LinkSVG />
-                      </a>
-                    )}
-                  </div>
+                  {socialLinks.length > 0 && (
+                    <div className={styles.socialIconsGroup}>
+                      {socialLinks.map(({ key, label, Icon, href }) => (
+                        <a key={key} href={href} target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label={label}>
+                          <Icon />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -432,7 +428,7 @@ export default function ProfilePage() {
               </p>
             )}
 
-            {(profile.role === 'artist' || profile.rol === 'artist') && profile.generosMusicales?.length > 0 && (
+            {isArtist && profile.generosMusicales?.length > 0 && (
               <div className={styles.badgesRow}>
                 {profile.generosMusicales.map((g) => (
                   <div key={g} className={styles.pogoBadge}>
@@ -469,60 +465,39 @@ export default function ProfilePage() {
           ))}
         </div>
 
-        {currentTab === 'MÚSICA' && (
+        {currentTab === 'MÚSICA' && spotifyArtist && (
           <div className={styles.sectionBlock}>
-            {(() => {
-              const rawTrack = profile.redesSociales?.spotifyTrack || profile.redesSociales?.spotify || "";
-              const embedUrl = getSpotifyEmbedUrl(rawTrack);
-
-              if (!embedUrl) {
-                return (
-                  <div className={styles.emptyState}>
-                    <span className={styles.emptyText}>
-                      Este artista aún no ha vinculado una canción, álbum o playlist de Spotify.
-                    </span>
-                  </div>
-                );
-              }
-
-              return (
-                <div className={styles.spotifyPlayerCard}>
-                  <div className={styles.spotifyPlayerHeader}>
-                    <SpotifySVG />
-                    <span className={styles.spotifyPlayerLabel}>SOUNDTRACK PREVIEW</span>
-                  </div>
-                  <iframe
-                    src={embedUrl}
-                    width="100%"
-                    height="152"
-                    frameBorder="0"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                    style={{ borderRadius: '12px', border: 'none', width: '100%', marginTop: '6px' }}
-                    title="Spotify Track Preview Player"
-                  />
-                </div>
-              );
-            })()}
+            <div className={styles.spotifyPlayerCard}>
+              <iframe
+                className={styles.spotifyEmbed}
+                src={`https://open.spotify.com/embed/artist/${spotifyArtist.id}`}
+                title={`Spotify — ${profile.nombreArtistico || profile.nombre}`}
+                width="100%"
+                height="352"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+              />
+              <a className={styles.spotifyExternalLink} href={spotifyArtist.href} target="_blank" rel="noreferrer">
+                Abrir en Spotify <ExternalLinkIcon size={16} />
+              </a>
+            </div>
           </div>
         )}
 
-        {currentTab === 'PRÓXIMOS SHOWS' && (
-          <div className={styles.sectionBlock}>
-            {artistEvents.length === 0 ? (
-              <div className={styles.emptyState}>
-                <span className={styles.emptyText}>
-                  No hay fechas confirmadas por el momento para este artista. ¡Volvé pronto para más novedades!
-                </span>
-              </div>
-            ) : (
-              <div className={styles.eventsGrid}>
-                {artistEvents.map(evt => (
-                  <EventCard key={evt.id} {...evt} />
-                ))}
-              </div>
-            )}
-          </div>
+        {isArtist && <ArtistEvents key={profile._id} artistId={profile._id} active={currentTab === 'PRÓXIMOS SHOWS'} />}
+
+        {currentTab === 'PUBLICACIONES' && (
+          <section className={`${styles.sectionBlock} ${styles.artistTabPanel}`} aria-label="Publicaciones del artista">
+            <PostList
+              key={profile._id}
+              scope="artist"
+              artistId={profile._id}
+              canPublish={isMyProfile}
+              createRequest={createRequest}
+              onCreateRequestConsumed={() => setCreateRequest(false)}
+            />
+          </section>
         )}
 
         {currentTab === 'CARTELERA' && (
@@ -584,21 +559,21 @@ export default function ProfilePage() {
 
         {currentTab === 'MI INFO' && (
           <div className={styles.sectionBlock}>
-            {profile.bio ? (
+            {bio ? (
               <p className={styles.bioText} style={{ marginBottom: '1.5rem' }}>
-                {profile.bio}
+                {bio}
               </p>
-            ) : (
+            ) : !isArtist && (
               <div className={styles.emptyState} style={{ padding: '1.5rem 0' }}>
                 <span className={styles.emptyText}>Este usuario aún no ha agregado una biografía.</span>
               </div>
             )}
 
-            {((profile.vibeEnShows && profile.vibeEnShows.length > 0) || (profile.vibes && profile.vibes.length > 0)) && (
+            {vibes?.length > 0 && (
               <div className={styles.badgesGroupBlock}>
                 <h3 className={styles.subHeadingLabel}>MI VIBRA</h3>
                 <div className={styles.badgesFlex}>
-                  {(profile.vibeEnShows || profile.vibes).map(vibe => (
+                  {vibes.map(vibe => (
                     <div key={vibe} className={styles.pogoBadge}>
                       {vibe}
                     </div>
@@ -607,11 +582,11 @@ export default function ProfilePage() {
               </div>
             )}
             
-            {((profile.generosMusicales && profile.generosMusicales.length > 0) || (profile.generos && profile.generos.length > 0)) && (
+            {genres?.length > 0 && (
                <div className={styles.badgesGroupBlock}>
-                  <h3 className={styles.subHeadingLabel}>GUSTOS MUSICALES</h3>
+                  <h3 className={styles.subHeadingLabel}>{isArtist ? 'GÉNEROS MUSICALES' : 'GUSTOS MUSICALES'}</h3>
                   <div className={styles.badgesFlex}>
-                  {(profile.generosMusicales || profile.generos).map(g => (
+                  {genres.map(g => (
                     <div key={g} className={styles.pogoBadge}>
                       {g}
                     </div>

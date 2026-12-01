@@ -79,8 +79,10 @@ const mapEvent = (evt) => {
       nombre: a.nombre,
       headliner: a.headliner || a.debut || false,
       debut: a.debut || a.headliner || false,
-      usuario: a.usuario ? {
+      usuario: typeof a.usuario === 'string' ? { id: a.usuario, profilePath: null } : a.usuario ? {
         id: a.usuario._id || a.usuario.id,
+        profilePath: (a.usuario._id || a.usuario.id) && a.usuario.role === 'artist' && a.usuario.perfilPublico !== false && !a.usuario.isSuspended
+          ? `/profile/id/${a.usuario._id || a.usuario.id}` : null,
         nombre: a.usuario.nombre,
         username: a.usuario.username,
         avatar: a.usuario.avatar || a.usuario.avatarUrl || a.usuario.fotoPerfil || '',
@@ -95,6 +97,7 @@ const mapEvent = (evt) => {
       } : null
     })),
     status:       evt.estado   || 'DISPONIBLE',
+    salesClosed:  evt.ventasCerradas === true,
     statusTone:   mapStatusTone(evt.estado || 'DISPONIBLE'),
     capacity:     evt.capacidadTotal ?? null,
     stock:        evt.stock ?? null,
@@ -120,14 +123,20 @@ const mapEvent = (evt) => {
  * @param {object} params - Query params: genero, lugar, fecha, limit
  * @returns {Array} Lista de eventos normalizados
  */
-export const fetchEvents = async (params = {}) => {
+export const fetchEvents = async (params = {}, signal) => {
   try {
-    const { data } = await api.get('/events', { params });
+    const { data } = await api.get('/events', { params, signal });
     return data.map((evt) => ({ ...mapEvent(evt), highlighted: false }));
   } catch (error) {
+    if (signal?.aborted) throw error;
     console.error("Error fetching events:", error);
     throw new Error(error.response?.data?.mensaje || "Error al obtener eventos del servidor");
   }
+};
+
+export const fetchArtistEvents = async (id, signal) => {
+  const { data } = await api.get(`/users/artists/${id}/events`, { signal });
+  return { upcoming: data.upcoming.map(mapEvent), other: data.other.map(mapEvent) };
 };
 
 /**

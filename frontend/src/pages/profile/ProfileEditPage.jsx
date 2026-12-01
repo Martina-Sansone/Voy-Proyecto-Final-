@@ -6,28 +6,15 @@ import LogoVoy from "../../components/LogoVoy/LogoVoy";
 import { MapPinIcon, EditIcon } from "../../components/icons";
 import styles from "./ProfileEditPage.module.css";
 
-function SpotifySVG() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="#1DB954" style={{ flexShrink: 0 }}>
-      <path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm5.521 17.341c-.218.359-.684.473-1.043.254-2.857-1.746-6.455-2.141-10.692-1.171-.409.094-.817-.163-.911-.572-.094-.409.163-.817.572-.911 4.636-1.06 8.608-.609 11.796 1.341.359.219.473.684.254 1.059zm1.472-3.275c-.275.448-.863.592-1.311.317-3.268-2.008-8.251-2.592-12.118-1.418-.506.153-1.041-.137-1.194-.643-.153-.506.137-1.041.643-1.194 4.417-1.34 9.904-.691 13.663 1.62.448.275.592.863.317 1.318zm.145-3.411c-3.921-2.328-10.384-2.543-14.137-1.404-.613.186-1.258-.168-1.444-.781-.186-.613.168-1.258.781-1.444 4.312-1.309 11.449-1.049 15.961 1.63.55.326.732 1.037.406 1.587-.326.55-1.037.732-1.587.406z"/>
-    </svg>
-  );
-}
-
-function extractSpotifyTrackId(input) {
-  if (!input) return "";
-  const str = input.trim();
-  if (/^[a-zA-Z0-9]{22}$/.test(str)) return str;
-  const matchUrl = str.match(/track\/([a-zA-Z0-9]{22})/);
-  if (matchUrl && matchUrl[1]) return matchUrl[1];
-  const matchUri = str.match(/spotify:track:([a-zA-Z0-9]{22})/);
-  if (matchUri && matchUri[1]) return matchUri[1];
-  return "";
-}
-
 const GENEROS_MUSICALES = [
   "PUNK", "METAL", "HARDCORE", "GRUNGE", "ROCK", "POST-ROCK",
   "POST-PUNK", "NOISE ROCK", "STONER ROCK", "HEAVY ROCK", "INDIE ROCK", "ALTERNATICO"
+];
+
+const ARTIST_SOCIAL_LINKS = [
+  { key: "spotify", label: "Perfil de artista en Spotify", placeholder: "https://open.spotify.com/artist/…" },
+  { key: "youtube", label: "YouTube", placeholder: "https://www.youtube.com/@tu_canal" },
+  { key: "web", label: "Sitio web", placeholder: "https://tu-sitio.com" },
 ];
 
 const VIBES_OPTIONS = [
@@ -44,13 +31,14 @@ export default function ProfileEditPage() {
 
   const [form, setForm] = useState({
     nombre:           "",
+    nombreArtistico:  "",
     username:         "",
     lema:             "",
     bio:              "",
     ubicacion:        "",
     avatarUrl:        "",
     artistasFavoritos:"",
-    redesSociales:    { instagram: "", twitter: "", spotify: "" },
+    redesSociales:    {},
     generosMusicales: [],
     vibes:            [],
     avatarColor:      AVATAR_COLORS?.[0]?.value || "#00FF9F",
@@ -59,12 +47,15 @@ export default function ProfileEditPage() {
   });
 
   const [loading,  setLoading]  = useState(true);
+  const [isArtist, setIsArtist] = useState(false);
   const [saving,   setSaving]   = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const [usernameStatus, setUsernameStatus] = useState(null);
   const debounceRef      = useRef(null);
   const originalUsername = useRef("");
+  const originalSocialLinks = useRef({});
+  const genreOptions = useRef(GENEROS_MUSICALES);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -92,6 +83,10 @@ export default function ProfileEditPage() {
   useEffect(() => {
     getMyProfile()
       .then(async (profile) => {
+        setIsArtist(profile.role === "artist");
+        if (profile.role === "artist" && profile.generosMusicales?.length) {
+          genreOptions.current = [...new Set([...GENEROS_MUSICALES, ...profile.generosMusicales])];
+        }
         let initialUsername = profile.username || "";
         if (!initialUsername && profile.nombre) {
           const base = profile.nombre.toLowerCase()
@@ -127,20 +122,23 @@ export default function ProfileEditPage() {
           setUsernameStatus("empty");
         }
 
+        const socialLinks = {
+          instagram: profile.redesSociales?.instagram || "",
+          spotify: profile.redesSociales?.spotify || "",
+          youtube: profile.redesSociales?.youtube || "",
+          web: profile.redesSociales?.web || "",
+        };
+        originalSocialLinks.current = socialLinks;
         setForm({
           nombre:           profile.nombre                || "",
+          nombreArtistico:  profile.nombreArtistico       || "",
           username:         initialUsername,
           lema:             profile.lema                  || "",
           bio:              profile.bio                   || "",
           ubicacion:        profile.ubicacion             || "",
           avatarUrl:        profile.avatarUrl || profile.fotoPerfil || profile.avatar || "",
           artistasFavoritos:profile.artistasFavoritos    || "",
-          redesSociales: {
-            instagram: profile.redesSociales?.instagram  || "",
-            twitter:   profile.redesSociales?.twitter    || "",
-            spotify:   profile.redesSociales?.spotify    || "",
-            spotifyTrack: profile.redesSociales?.spotifyTrack || profile.redesSociales?.spotify || "",
-          },
+          redesSociales:    socialLinks,
           generosMusicales: profile.generosMusicales     || [],
           vibes:            profile.vibeEnShows          || [],
           avatarColor:      profile.avatarColor          || (AVATAR_COLORS?.[0]?.value || "#00FF9F"),
@@ -207,8 +205,12 @@ export default function ProfileEditPage() {
     setSaving(true);
     setFeedback(null);
     try {
+      const changedSocialLinks = Object.fromEntries(
+        Object.entries(form.redesSociales).filter(([key, value]) => value !== originalSocialLinks.current[key])
+      );
       const payload = {
         nombre:           form.nombre,
+        ...(isArtist && { nombreArtistico: form.nombreArtistico }),
         username:         form.username,
         lema:             form.lema,
         bio:              form.bio,
@@ -218,7 +220,7 @@ export default function ProfileEditPage() {
         fotoPerfil:       form.avatarUrl,
         artistasFavoritos:form.artistasFavoritos,
         recitalMemorable: form.recitalMemorable,
-        redesSociales:    form.redesSociales,
+        redesSociales:    changedSocialLinks,
         generosMusicales: form.generosMusicales,
         vibeEnShows:      form.vibes,
         avatarColor:      form.avatarColor,
@@ -234,7 +236,7 @@ export default function ProfileEditPage() {
       }, 1200);
     } catch (err) {
       console.error("[ProfileEdit] Error al guardar:", err);
-      const msg = err.response?.data?.message || "No se pudo guardar el perfil.";
+      const msg = err.response?.data?.mensaje || err.response?.data?.message || "No se pudo guardar el perfil.";
       setFeedback({ type: "error", msg });
     } finally {
       setSaving(false);
@@ -387,6 +389,21 @@ export default function ProfileEditPage() {
         <div className={styles.topGrid}>
           {/* LEFT: LEMA, BIO & ARTISTAS */}
           <div className={styles.topGridLeft}>
+            {isArtist && (
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="artist-name">NOMBRE ARTÍSTICO</label>
+                <div className={styles.inputWrapper}>
+                  <input
+                    id="artist-name"
+                    className={styles.inputInner}
+                    placeholder={form.nombre}
+                    maxLength={100}
+                    value={form.nombreArtistico}
+                    onChange={(e) => handleChange("nombreArtistico", e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
             <div className={styles.fieldGroup}>
               <label className={styles.label}>LEMA / FRASE DE PRESENTACIÓN</label>
               <div className={styles.inputWrapper}>
@@ -402,10 +419,11 @@ export default function ProfileEditPage() {
             </div>
 
             <div className={`${styles.fieldGroup} ${styles.fieldGroupMarginTop}`}>
-              <label className={styles.label}>BIO (SOBRE MÍ)</label>
+              <label className={styles.label} htmlFor="profile-bio">BIO (SOBRE MÍ)</label>
               <textarea
+                id="profile-bio"
                 className={styles.textarea}
-                maxLength={300}
+                maxLength={280}
                 value={form.bio}
                 onChange={(e) => handleChange("bio", e.target.value)}
                 rows={3}
@@ -574,10 +592,11 @@ export default function ProfileEditPage() {
 
           <div className={styles.fieldsGrid}>
             <div className={styles.fieldGroup}>
-              <label className={styles.label}>INSTAGRAM</label>
+              <label className={styles.label} htmlFor="profile-instagram">INSTAGRAM</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputPrefix}>@</span>
                 <input
+                  id="profile-instagram"
                   className={styles.inputInner}
                   placeholder="tu_usuario"
                   value={form.redesSociales.instagram}
@@ -585,6 +604,21 @@ export default function ProfileEditPage() {
                 />
               </div>
             </div>
+            {isArtist && ARTIST_SOCIAL_LINKS.map(({ key, label, placeholder }) => (
+              <div className={styles.fieldGroup} key={key}>
+                <label className={styles.label} htmlFor={`profile-${key}`}>{label}</label>
+                <div className={styles.inputWrapper}>
+                  <input
+                    id={`profile-${key}`}
+                    type="url"
+                    className={styles.inputInner}
+                    placeholder={placeholder}
+                    value={form.redesSociales[key]}
+                    onChange={(e) => handleRedSocial(key, e.target.value)}
+                  />
+                </div>
+              </div>
+            ))}
 
             <div className={styles.fieldGroup}>
               <label className={styles.label}>UBICACIÓN</label>
@@ -600,65 +634,14 @@ export default function ProfileEditPage() {
             </div>
           </div>
 
-          {/* SPOTIFY REPRODUCTOR 30s (EXCLUSIVO PARA ARTISTAS) */}
-          {(user?.role === 'artist' || user?.rol === 'artist' || user?.rol === 'artista') && (
-            <div 
-              className={`${styles.fieldGroup} ${styles.fieldGroupMarginTop}`} 
-              style={{ 
-                background: 'linear-gradient(135deg, rgba(30, 215, 96, 0.14) 0%, rgba(18, 20, 30, 0.4) 100%)', 
-                border: '1.5px solid #1DB954', 
-                padding: '22px', 
-                borderRadius: '16px', 
-                marginTop: '1.5rem',
-                boxShadow: '0 8px 24px rgba(30, 215, 96, 0.15)'
-              }}
-            >
-              <label className={styles.label} style={{ color: '#1DB954', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 900, letterSpacing: '0.08em' }}>
-                <SpotifySVG /> SOUNDTRACK PREVIEW
-              </label>
-              <p style={{ fontSize: '0.85rem', color: 'var(--ds-color-text-secondary, #334155)', fontWeight: 600, margin: '6px 0 14px 0', lineHeight: 1.45 }}>
-                Pegá la URL o ID de tu canción en Spotify para que los usuarios escuchen un reproductor de 30 segundos directamente en tu perfil.
-              </p>
-              <div className={styles.inputWrapper} style={{ borderColor: 'rgba(30, 215, 96, 0.5)' }}>
-                <input
-                  className={styles.inputInner}
-                  placeholder="Ej: https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
-                  value={form.redesSociales.spotifyTrack || ""}
-                  onChange={(e) => handleRedSocial("spotifyTrack", e.target.value)}
-                />
-              </div>
-
-              {extractSpotifyTrackId(form.redesSociales.spotifyTrack) ? (
-                <div style={{ marginTop: '16px' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#1DB954', fontWeight: 900, marginBottom: '8px', letterSpacing: '0.05em' }}>
-                    ▶ VISTA PREVIA DEL REPRODUCTOR (30 SEGUNDOS):
-                  </div>
-                  <iframe
-                    src={`https://open.spotify.com/embed/track/${extractSpotifyTrackId(form.redesSociales.spotifyTrack)}?utm_source=generator&theme=0`}
-                    width="100%"
-                    height="152"
-                    frameBorder="0"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                    style={{ borderRadius: '12px', border: 'none' }}
-                    title="Spotify Track Preview"
-                  />
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.78rem', color: 'var(--ds-color-text-secondary, #475569)', fontWeight: 600, marginTop: '10px', fontStyle: 'italic' }}>
-                  Podés copiar el enlace de cualquier canción desde Spotify (Compartir {'>'} Copiar enlace de canción).
-                </div>
-              )}
-            </div>
-          )}
-
           <div className={`${styles.fieldGroup} ${styles.fieldGroupMarginTop}`}>
             <label className={styles.label}>GÉNEROS</label>
             <div className={styles.chipGrid}>
-              {GENEROS_MUSICALES.map((g) => (
+              {genreOptions.current.map((g) => (
                 <button
                   key={g}
                   type="button"
+                  aria-pressed={form.generosMusicales.includes(g)}
                   className={`${styles.chip} ${form.generosMusicales.includes(g) ? styles.chipActiveGenre : ""}`}
                   onClick={() => toggleGenero(g)}
                 >

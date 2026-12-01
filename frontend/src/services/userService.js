@@ -10,6 +10,11 @@ export const getProfileByUsername = async (username) => {
   return data;
 };
 
+export const getProfileById = async (id) => {
+  const { data } = await api.get(`/users/id/${id}`);
+  return data;
+};
+
 export const fetchRegisteredArtists = async () => {
   try {
     const { data } = await api.get('/users/artists/list');
@@ -18,6 +23,11 @@ export const fetchRegisteredArtists = async () => {
     console.error("Error fetching registered artists:", err);
     return [];
   }
+};
+
+export const fetchArtistDirectory = async (params, signal) => {
+  const { data } = await api.get('/users/artists', { params, signal });
+  return data;
 };
 
 export const followUser = async (userId) => {

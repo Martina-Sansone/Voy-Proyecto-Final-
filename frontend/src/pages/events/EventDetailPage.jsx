@@ -13,7 +13,7 @@ import {
   HeartIcon, UsersIcon, ZapIcon, RefreshIcon, UtensilsIcon, PeopleIcon
 } from "../../components/icons";
 import { addMinutes } from "../../utils/helpers";
-import { CONCERT_PHOTOS, BAND_DESCRIPTIONS } from "../../utils/mockData";
+import { CONCERT_PHOTOS } from "../../utils/mockData";
 
 import Timeline from "./components/Timeline/Timeline";
 import ArtistGrid from "./components/ArtistGrid/ArtistGrid";
@@ -219,7 +219,6 @@ export default function EventDetailPage() {
               <ArtistGrid 
                 artists={eventData.artists} 
                 concertPhotos={CONCERT_PHOTOS} 
-                bandDescriptions={BAND_DESCRIPTIONS} 
               />
             </div>
           )}

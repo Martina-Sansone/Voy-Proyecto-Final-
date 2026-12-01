@@ -111,7 +111,7 @@ export default function RegisterPage() {
         await login({ ...updated, role: selectedRole }, data.token);
 
         localStorage.setItem("onboardingDone", "true");
-        navigate(`/dashboard/${selectedRole}`);
+        navigate(selectedRole === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer");
       } else {
         // Fans can do onboarding
         navigate("/onboarding");
@@ -129,7 +129,9 @@ export default function RegisterPage() {
   const { user, isAuthenticated, login: authLogin, token: userToken } = useAuth();
 
   async function handleRoleSelectForLoggedInUser(roleToRegister) {
+    if (submitting) return;
     setSubmitting(true);
+    setApiError("");
     try {
       const uniqueUsername = await generateUniqueUsername(user?.nombre || "usuario");
       const payload = {
@@ -152,15 +154,10 @@ export default function RegisterPage() {
         navigate("/onboarding");
       } else {
         localStorage.setItem("onboardingDone", "true");
-        navigate(`/dashboard/${roleToRegister}`);
+        navigate(roleToRegister === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer");
       }
     } catch (err) {
-      console.error("Error al actualizar rol de usuario:", err);
-      if (roleToRegister === "client") {
-        navigate("/onboarding");
-      } else {
-        navigate(`/dashboard/${roleToRegister}`);
-      }
+      setApiError(err.response?.data?.mensaje || "No se pudo actualizar el rol.");
     } finally {
       setSubmitting(false);
     }
@@ -234,6 +231,7 @@ export default function RegisterPage() {
             </div>
           </div>
 
+          {apiError && <div className={styles.apiError} role="alert">{apiError}</div>}
           <div className={styles.onboardingFooter}>
             ¿Ya tenés cuenta? <Link to="/login" className={styles.onboardingLoginLink}>Iniciá sesión</Link>
           </div>

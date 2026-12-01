@@ -29,6 +29,19 @@ La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la
 
 [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Montar el checkout de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-preferences/integration-test/test-purchases)
 
+## Cargar el catálogo de la demo local
+
+Con VOY local en funcionamiento, ejecutá ambos comandos desde la raíz del repositorio. Antes de importar, cargá la cadena de Atlas de la base `voy_demo` en la variable de entorno `DEMO_MONGO_URI` de la sesión.
+
+```powershell
+node backend/scripts/demoCatalog.js export
+node backend/scripts/demoCatalog.js import
+```
+
+La exportación crea `.runtime/voy-demo-catalog.json`, que está excluido de Git. Incluye los perfiles públicos de artistas, sus enlaces de Spotify, sus publicaciones y los eventos visibles con sus vínculos de lineup. La importación crea cuentas de demostración con correos sintéticos y contraseñas aleatorias. Las credenciales locales, seguidores, reacciones, comentarios y compras se excluyen de la copia. Ambos comandos admiten una ruta de archivo explícita. La importación agrega registros faltantes por ID y conserva los registros existentes.
+
+Para mostrar este catálogo en una base nueva, configurá `SEED_DEMO=false` en Render (o en el Blueprint si lo administra Git) antes de arrancar la API. Así el catálogo publicado coincide con el importado. Las fechas conservan sus valores originales y se clasifican según el día del despliegue. Revisá los enlaces de Spotify de muestra antes de compartir la demo.
+
 ## Integraciones opcionales
 
 - **Cloudinary.** En **Console Settings → API Keys**, copiá el Cloud Name, API Key y API Secret. En Render guardalos como `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. Después de redeplegar, subí una portada desde el formulario de productor y verificá que el evento guarde una URL HTTPS de Cloudinary. Las portadas anteriores siguen funcionando. [Credenciales de Cloudinary](https://cloudinary.com/documentation/finding_your_credentials_tutorial)

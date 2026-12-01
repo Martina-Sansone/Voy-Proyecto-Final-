@@ -49,4 +49,39 @@ async function saveEventImage(image, file) {
   }
 }
 
-module.exports = { MAX_IMAGE_BYTES, saveEventImage };
+const MAX_POST_IMAGE_BYTES = 3 * 1024 * 1024;
+const MAX_POST_IMAGES = 3;
+
+async function savePostImage(file) {
+  const { buffer, mimetype } = file;
+  const validImage = {
+    'image/jpeg': () => buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+    'image/png': () => buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+    'image/webp': () => buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP'
+  };
+  if (!Object.hasOwn(validImage, mimetype) || !validImage[mimetype]() || buffer.length > MAX_POST_IMAGE_BYTES) {
+    throw Object.assign(new Error('Usá imágenes JPG, PNG o WebP de hasta 3 MB cada una.'), { status: 400 });
+  }
+
+  const source = `data:${mimetype};base64,${buffer.toString('base64')}`;
+  if (!cloudinaryEnabled && process.env.NODE_ENV !== 'production') return source;
+  if (!cloudinaryEnabled) {
+    throw Object.assign(new Error('La carga de imágenes no está disponible en este momento.'), { status: 503 });
+  }
+
+  try {
+    const { secure_url } = await cloudinary.uploader.upload(source, {
+      resource_type: 'image',
+      folder: 'voy-project/publicaciones',
+      public_id: createHash('sha256').update(buffer).digest('hex'),
+      overwrite: false,
+      allowed_formats: ['jpg', 'jpeg', 'png', 'webp']
+    });
+    if (!secure_url?.startsWith('https://')) throw new Error('Sin URL segura');
+    return secure_url;
+  } catch {
+    throw Object.assign(new Error('No se pudo subir la imagen. Intentá de nuevo.'), { status: 502 });
+  }
+}
+
+module.exports = { MAX_IMAGE_BYTES, MAX_POST_IMAGE_BYTES, MAX_POST_IMAGES, saveEventImage, savePostImage };

@@ -49,6 +49,7 @@ La navegación, los usuarios y los eventos utilizan la base local. Para completa
 - Google: `GOOGLE_CLIENT_ID` en `backend/.env` y `VITE_GOOGLE_CLIENT_ID` en `frontend/.env`, autorizando el origen local en la configuración OAuth.
 - Mercado Pago: `MP_ACCESS_TOKEN` en `backend/.env`. Los pagos y webhooks no están configurados ni verificados. Un webhook real necesita una URL accesible desde Internet.
 - Cloudinary: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` en `backend/.env`. Con las tres variables, las portadas nuevas se suben a Cloudinary y MongoDB guarda su URL. Sin ellas, el formulario guarda la portada comprimida en MongoDB.
+- Las publicaciones admiten hasta 1000 caracteres y 3 imágenes JPG, PNG o WebP de hasta 3 MB cada una. Las imágenes usan Cloudinary cuando está configurado. En desarrollo sin credenciales se guardan en MongoDB.
 
 Reiniciar los servidores luego de cambiar las variables. No publicar archivos `.env` ni pegar secretos en el README. Esta configuración es para desarrollo local, no un despliegue de producción.
 

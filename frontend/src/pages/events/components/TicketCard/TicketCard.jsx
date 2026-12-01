@@ -4,6 +4,7 @@ import styles from "../../EventDetailPage.module.css";
 
 export default function TicketCard({ eventData, isSoldOut, id, onShowToast }) {
   const navigate = useNavigate();
+  const salesClosed = eventData.salesClosed;
 
   const handleShare = () => {
     const url = `${window.location.origin}/events/${id}`;
@@ -28,8 +29,8 @@ export default function TicketCard({ eventData, isSoldOut, id, onShowToast }) {
       <div className={styles.ticketDetails}>
         <div className={styles.ticketRow}>
           <span className={styles.ticketLabel}>ESTADO</span>
-          <span className={`${styles.ticketValueBadge} ${isSoldOut ? styles.badgeValSoldout : styles.badgeValAvailable}`}>
-            {eventData.status || "DISPONIBLE"}
+          <span className={`${styles.ticketValueBadge} ${isSoldOut || salesClosed ? styles.badgeValSoldout : styles.badgeValAvailable}`}>
+            {salesClosed && !['CANCELADO', 'PAUSADO'].includes(eventData.status) ? 'VENTA CERRADA' : eventData.status || "DISPONIBLE"}
           </span>
         </div>
       </div>
@@ -37,10 +38,10 @@ export default function TicketCard({ eventData, isSoldOut, id, onShowToast }) {
       <div className={styles.actionButtons}>
         <button
           className={styles.buyButton}
-          disabled={isSoldOut}
+          disabled={isSoldOut || salesClosed}
           onClick={() => navigate(`/events/${id}/checkout`, { state: { eventData } })}
         >
-          <TicketIcon /> {isSoldOut ? "AGOTADO" : "COMPRAR ENTRADA"}
+          <TicketIcon /> {salesClosed ? "VENTA CERRADA" : isSoldOut ? "AGOTADO" : "COMPRAR ENTRADA"}
         </button>
         <button className={styles.outlineButton} onClick={handleShare}>
           <ShareIcon /> COMPARTIR EVENTO

@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
   nombre:   { type: String, required: [true, 'El nombre es obligatorio'], trim: true },
+  nombreArtistico: { type: String, trim: true, maxlength: [100, 'El nombre artístico no puede superar los 100 caracteres'] },
   email:    { type: String, required: [true, 'El email es obligatorio'], unique: true, lowercase: true, trim: true, index: true },
   password: { type: String, required: [true, 'La contraseña es obligatoria'], select: false },
   username: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
@@ -36,6 +37,8 @@ const userSchema = new mongoose.Schema({
   generosMusicales: [{ type: String }],
   vibeEnShows: [{ type: String }]
 }, { timestamps: true });
+
+userSchema.index({ siguiendo: 1 });
 
 // Encriptar password antes de guardar
 userSchema.pre('save', async function() {

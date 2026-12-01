@@ -23,6 +23,12 @@
   cursor: not-allowed;
 }
 
+.control {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
 /* Estado: NO seguís al usuario */
 .notFollowing {
   background: #a3e635;

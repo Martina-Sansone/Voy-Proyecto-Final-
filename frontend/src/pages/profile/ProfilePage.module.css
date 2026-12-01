@@ -206,6 +206,21 @@
   flex-wrap: wrap;
 }
 
+.publishBtn {
+  border: 1px solid #a3e635;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #121610;
+  background: #a3e635;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.publishBtn:hover {
+  background: #b3f745;
+}
+
 .displayName {
   font-size: 2.2rem;
   font-weight: 900;
@@ -248,27 +263,37 @@
 
 /* Reproductor de Spotify para Artistas */
 .spotifyPlayerCard {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
   margin-top: 1.25rem;
   background: linear-gradient(135deg, rgba(30, 215, 96, 0.12) 0%, rgba(18, 20, 30, 0.9) 100%);
   border: 1.5px solid rgba(30, 215, 96, 0.4);
   border-radius: 16px;
-  padding: 18px 22px;
+  padding: clamp(8px, 3vw, 22px);
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(30, 215, 96, 0.15);
 }
 
-.spotifyPlayerHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+.spotifyEmbed {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
 }
 
-.spotifyPlayerLabel {
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #1DB954;
-  letter-spacing: 0.06em;
+.spotifyExternalLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--ds-color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.eventsHistory {
+  margin-top: 28px;
 }
 
 .bioText {
@@ -527,6 +552,11 @@
 
 .sectionBlock {
   margin-bottom: 40px;
+}
+
+.artistTabPanel {
+  min-block-size: calc(100svh - 4rem);
+  overflow-anchor: none;
 }
 
 .sectionHeader {

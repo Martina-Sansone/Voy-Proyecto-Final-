@@ -53,6 +53,7 @@ const eventSchema = new mongoose.Schema({
 
 // Índice geoespacial para búsquedas
 eventSchema.index({ location: '2dsphere' });
+eventSchema.index({ 'artistas.usuario': 1, fecha: 1 });
 
 // Virtual: calcula el estado de disponibilidad
 eventSchema.virtual('estado').get(function() {

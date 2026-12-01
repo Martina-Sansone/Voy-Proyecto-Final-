@@ -1,6 +1,7 @@
 const { isObjectIdOrHexString } = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
+const { isUpcomingEvent } = require('../services/eventService');
 const { fetchUserOrders, findOrderById } = require('../services/orderService');
 
 const getMyOrders = async (req, res) => {
@@ -34,6 +35,7 @@ const createOrder = async (req, res) => {
     const id = eventId || req.body.eventoId;
     const evento = await Event.findById(id);
     if (!evento) return res.status(404).json({ mensaje: 'Evento no encontrado' });
+    if (!isUpcomingEvent(evento)) return res.status(409).json({ mensaje: 'La venta de entradas de este evento está cerrada.' });
     if (evento.stock < cantidad) return res.status(400).json({ mensaje: 'Stock insuficiente' });
 
     // Mapeo seguro de método de pago si viene del frontend
