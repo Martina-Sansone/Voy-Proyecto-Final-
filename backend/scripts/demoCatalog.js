@@ -68,7 +68,9 @@ async function importCatalog(filename) {
   }
   if (!process.env.DEMO_MONGO_URI) throw new Error('Configurá DEMO_MONGO_URI para la base de la demo.');
   await mongoose.connect(process.env.DEMO_MONGO_URI, { serverSelectionTimeoutMS: 8000 });
-  if (mongoose.connection.name !== 'voy_demo') throw new Error('La importación solo admite la base voy_demo.');
+  if (!['voy_demo', 'voy_demo_artistas'].includes(mongoose.connection.name)) {
+    throw new Error('La importación solo admite las bases voy_demo y voy_demo_artistas.');
+  }
 
   const accounts = [organizer, ...catalog.artists.map(artist => ({ ...artist, role: 'artist' }))];
   const existing = await User.find({
