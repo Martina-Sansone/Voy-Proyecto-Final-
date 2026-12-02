@@ -1,3 +1,4 @@
+import { artistAvatarSource } from '../../services/api';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -98,7 +99,7 @@ function ArtistDirectory() {
           {!error && !artists.length && <p>No hay artistas que coincidan con tu búsqueda.</p>}
           <div className={styles.directory}>
             {artists.map(artist => {
-              const avatar = artist.avatarUrl || artist.fotoPerfil || artist.avatar;
+              const avatar = artistAvatarSource(artist);
               return (
                 <article key={artist._id} className={`${styles.card} ${styles.interactiveCard}`}>
                   <Link className={styles.identity} to={`/profile/id/${artist._id}`}>
@@ -143,7 +144,7 @@ function ExploreHighlights() {
       <section className={`${styles.card} ${styles.highlightPanel}`} aria-labelledby="explore-featured-artists">
         <h2 id="explore-featured-artists">Artistas para descubrir</h2>
         {artists === null ? <p role="status">Cargando artistas…</p> : artists.map(artist => {
-          const avatar = artist.avatarUrl || artist.fotoPerfil || artist.avatar;
+          const avatar = artistAvatarSource(artist);
           return (
             <Link className={styles.highlightLink} key={artist._id} to={`/profile/id/${artist._id}`}>
               {avatar ? <img className={styles.avatar} src={avatar} alt="" width="42" height="42" loading="lazy" /> :

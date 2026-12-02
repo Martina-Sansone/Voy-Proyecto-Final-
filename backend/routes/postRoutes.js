@@ -1,3 +1,4 @@
+const { withArtistAvatar } = require('../services/artistAvatar');
 const express = require('express');
 const multer = require('multer');
 const { Types: { ObjectId } } = require('mongoose');
@@ -11,7 +12,7 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_POST_IMAGE_BYTES + 1, files: MAX_POST_IMAGES, fields: 2 }
 }).array('images', MAX_POST_IMAGES);
-const authorFields = 'nombre nombreArtistico username avatar avatarUrl fotoPerfil';
+const authorFields = 'nombre nombreArtistico username avatar avatarUrl fotoPerfil perfilPublico';
 const publicArtists = { role: 'artist', perfilPublico: { $ne: false }, isSuspended: { $ne: true } };
 const postNotFound = { mensaje: 'Publicación no encontrada.' };
 
@@ -24,7 +25,7 @@ function serialize(post, userId) {
   }
   return {
     _id: post._id,
-    author: post.author,
+    author: post.author ? withArtistAvatar(post.author.toObject?.() ?? post.author) : undefined,
     text: post.text,
     images: post.images,
     createdAt: post.createdAt,

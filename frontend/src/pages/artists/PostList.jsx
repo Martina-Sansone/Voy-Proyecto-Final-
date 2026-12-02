@@ -1,3 +1,4 @@
+import { artistAvatarSource } from '../../services/api';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -105,22 +106,25 @@ function PostEditor({ post, onSave, onCancel }) {
 function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
   const { isAuthenticated } = useAuth();
   const { author } = post;
-  const [reacting, setReacting] = useState(false);
+  const [pendingReaction, setPendingReaction] = useState(null);
+  const reacting = pendingReaction !== null;
+  const visibleReaction = reacting ? pendingReaction.emoji : post.myReaction;
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const displayName = author.nombreArtistico || author.nombre;
-  const avatar = author.avatarUrl || author.fotoPerfil || author.avatar;
+  const avatar = artistAvatarSource(author);
 
   async function react(emoji) {
     if (reacting) return;
-    setReacting(true);
+    const nextReaction = post.myReaction === emoji ? null : emoji;
+    setPendingReaction({ emoji: nextReaction });
     setError('');
     try {
-      onReaction(post._id, await changeReaction(post._id, post.myReaction === emoji ? null : emoji));
+      onReaction(post._id, await changeReaction(post._id, nextReaction));
     } catch (requestError) {
       setError(errorMessage(requestError, 'No se pudo guardar la reacción.'));
     } finally {
-      setReacting(false);
+      setPendingReaction(null);
     }
   }
 
@@ -155,9 +159,10 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
       </div>}
       <div className={styles.reactions} aria-label="Reacciones">
         {REACTIONS.map(([emoji, label]) => {
-          const count = post.reactionCounts[emoji] || 0;
+          const count = (post.reactionCounts[emoji] || 0)
+            + Number(visibleReaction === emoji) - Number(post.myReaction === emoji);
           return isAuthenticated ? (
-            <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={post.myReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
+            <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={visibleReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
               {emoji} {count}
             </button>
           ) : <span className={styles.reactionCount} key={emoji} aria-label={`${label}, ${count} reacciones`}>{emoji} {count}</span>;

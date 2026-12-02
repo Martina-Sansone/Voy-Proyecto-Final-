@@ -32,5 +32,12 @@ api.interceptors.response.use(
   }
 );
 
+export function artistAvatarSource(artist) {
+  const source = artist.avatarUrl || artist.fotoPerfil || artist.avatar;
+  return source?.startsWith('/api/users/artists/')
+    ? new URL(source, new URL(api.defaults.baseURL, window.location.origin)).href
+    : source;
+}
+
 export default api;
 
