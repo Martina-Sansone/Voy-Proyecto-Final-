@@ -1,11 +1,12 @@
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { updateMyProfile, GRADIENTS, AVATAR_COLORS } from "../../services/userService";
 import { Button, Typography, Card } from "../../design-system";
 import LogoVoy from "../../components/LogoVoy/LogoVoy";
 import { MapPinIcon } from "../../components/icons";
 import api from "../../services/api";
+import { getReturnPath } from "../../utils/helpers";
 import styles from "./OnboardingPage.module.css";
 
 const InstagramSVG = () => (
@@ -489,6 +490,7 @@ function StepEstilo({ data, onChange, onConfirm, onBack, onSkip, submitting }) {
 // ── Página principal ──────────────────────────────────────────────────
 export default function OnboardingPage() {
   const navigate = useNavigate();
+  const returnPath = getReturnPath(useLocation().state?.from);
   const { user, updateUser } = useAuth();
 
   const [step,     setStep]     = useState(0);
@@ -537,7 +539,8 @@ export default function OnboardingPage() {
     try {
       await saveProfileData(form);
       localStorage.setItem("onboardingDone", "true");
-      setShowWelcomeOverlay(true);
+      if (returnPath) navigate(returnPath, { replace: true });
+      else setShowWelcomeOverlay(true);
     } catch (err) {
       console.error("[Onboarding] Error al guardar estilo:", err.response?.data || err);
       alert(`Hubo un problema al guardar tus preferencias: ${err.response?.data?.error || err.message}`);
@@ -552,10 +555,12 @@ export default function OnboardingPage() {
     try {
       await saveProfileData(form);
       localStorage.setItem("onboardingDone", "true");
-      setShowWelcomeOverlay(true);
+      if (returnPath) navigate(returnPath, { replace: true });
+      else setShowWelcomeOverlay(true);
     } catch (err) {
       console.error("[Onboarding] Error al saltar:", err);
-      setShowWelcomeOverlay(true);
+      if (returnPath) navigate(returnPath, { replace: true });
+      else setShowWelcomeOverlay(true);
     } finally {
       setSaving(false);
     }

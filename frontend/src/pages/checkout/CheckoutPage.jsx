@@ -28,7 +28,7 @@ export default function CheckoutPage() {
     }
   }, [id, eventData, navigate]);
 
-  const isSoldOut = eventData?.status === 'AGOTADO';
+  const isSoldOut = eventData?.status === 'AGOTADO' || eventData?.salesClosed === true;
   // Usa el stock real del evento; si no está disponible cae a 10 por seguridad
   const maxStock  = Math.min(eventData?.stock ?? 10, 10);
 

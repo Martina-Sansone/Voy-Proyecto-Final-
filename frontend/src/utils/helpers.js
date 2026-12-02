@@ -41,3 +41,7 @@ export const shareEvent = (event) => {
     navigator.clipboard.writeText(url);
   }
 };
+export function getReturnPath(from) {
+  if (typeof from?.pathname !== 'string' || !/^\/(?![\\/])/.test(from.pathname)) return null;
+  return from.pathname + (from.search || '') + (from.hash || '');
+}

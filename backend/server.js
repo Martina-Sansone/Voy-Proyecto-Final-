@@ -5,7 +5,7 @@ const mongoose   = require('mongoose');
 const seedDemo = require('./scripts/seedDemo');
 const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
 
-dotenv.config();
+if (require.main === module) dotenv.config();
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -60,8 +60,12 @@ async function start() {
   app.listen(port, host, () => console.log(`Servidor listo en el puerto ${port}.`));
 }
 
-start().catch(error => {
-  console.error('No se pudo iniciar VOY:', error.name);
-  process.exit(1);
-});
+if (require.main === module) {
+  start().catch(error => {
+    console.error('No se pudo iniciar VOY:', error.name);
+    process.exit(1);
+  });
+}
+
+module.exports = app;
 

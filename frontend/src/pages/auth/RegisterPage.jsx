@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { User, Building2, Guitar, Mail, Info } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { registerUser } from "../../services/authService";
 import { checkUsername, updateMyProfile } from "../../services/userService";
 import LogoVoy from "../../components/LogoVoy/LogoVoy";
+import { getReturnPath } from "../../utils/helpers";
 import styles from "./RegisterPage.module.css";
 
 /**
@@ -14,6 +15,8 @@ import styles from "./RegisterPage.module.css";
 export default function RegisterPage() {
   const navigate    = useNavigate();
   const { login }   = useAuth();
+  const from = useLocation().state?.from;
+  const returnPath = getReturnPath(from);
 
   const [form,       setForm]       = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [selectedRole, setSelectedRole] = useState(null);
@@ -111,10 +114,10 @@ export default function RegisterPage() {
         await login({ ...updated, role: selectedRole }, data.token);
 
         localStorage.setItem("onboardingDone", "true");
-        navigate(selectedRole === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer");
+        navigate(returnPath || (selectedRole === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer"));
       } else {
         // Fans can do onboarding
-        navigate("/onboarding");
+        navigate("/onboarding", { state: { from } });
       }
     } catch (err) {
       setShowConfirmModal(false);
@@ -151,10 +154,10 @@ export default function RegisterPage() {
       await authLogin(updated, token);
 
       if (roleToRegister === "client") {
-        navigate("/onboarding");
+        navigate("/onboarding", { state: { from } });
       } else {
         localStorage.setItem("onboardingDone", "true");
-        navigate(roleToRegister === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer");
+        navigate(returnPath || (roleToRegister === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer"));
       }
     } catch (err) {
       setApiError(err.response?.data?.mensaje || "No se pudo actualizar el rol.");
@@ -191,49 +194,49 @@ export default function RegisterPage() {
           </p>
 
           <div className={styles.onboardingCards}>
-            <div 
+            <button type="button" disabled={submitting}
               className={`${styles.onboardingCard} ${selectedRole === "client" ? styles.onboardingCardActive : ""}`} 
               onClick={() => handleCardClick("client")}
             >
-              <div className={styles.onboardingCardIcon}>
-                <User size={34} />
-              </div>
-              <h3 className={styles.onboardingCardTitle}>SOY FAN</h3>
-              <p className={styles.onboardingCardDesc}>
+              <span className={styles.onboardingCardIcon}>
+                <User size={34} aria-hidden="true" />
+              </span>
+              <span className={styles.onboardingCardTitle}>SOY FAN</span>
+              <span className={styles.onboardingCardDesc}>
                 Seguí artistas, comprá entradas y conectá con la escena local.
-              </p>
-            </div>
+              </span>
+            </button>
 
-            <div 
+            <button type="button" disabled={submitting}
               className={`${styles.onboardingCard} ${selectedRole === "producer" ? styles.onboardingCardActive : ""}`} 
               onClick={() => handleCardClick("producer")}
             >
-              <div className={styles.onboardingCardIcon}>
-                <Building2 size={34} />
-              </div>
-              <h3 className={styles.onboardingCardTitle}>PRODUZCO EVENTOS</h3>
-              <p className={styles.onboardingCardDesc}>
+              <span className={styles.onboardingCardIcon}>
+                <Building2 size={34} aria-hidden="true" />
+              </span>
+              <span className={styles.onboardingCardTitle}>PRODUZCO EVENTOS</span>
+              <span className={styles.onboardingCardDesc}>
                 Publicá eventos, gestioná venues y vendé entradas.
-              </p>
-            </div>
+              </span>
+            </button>
 
-            <div 
+            <button type="button" disabled={submitting}
               className={`${styles.onboardingCard} ${selectedRole === "artist" ? styles.onboardingCardActive : ""}`} 
               onClick={() => handleCardClick("artist")}
             >
-              <div className={styles.onboardingCardIcon}>
-                <Guitar size={34} />
-              </div>
-              <h3 className={styles.onboardingCardTitle}>SOY ARTISTA</h3>
-              <p className={styles.onboardingCardDesc}>
+              <span className={styles.onboardingCardIcon}>
+                <Guitar size={34} aria-hidden="true" />
+              </span>
+              <span className={styles.onboardingCardTitle}>SOY ARTISTA</span>
+              <span className={styles.onboardingCardDesc}>
                 Mostrá tu música, conectá con venues y armá tu comunidad.
-              </p>
-            </div>
+              </span>
+            </button>
           </div>
 
           {apiError && <div className={styles.apiError} role="alert">{apiError}</div>}
           <div className={styles.onboardingFooter}>
-            ¿Ya tenés cuenta? <Link to="/login" className={styles.onboardingLoginLink}>Iniciá sesión</Link>
+            ¿Ya tenés cuenta? <Link to="/login" state={{ from }} className={styles.onboardingLoginLink}>Iniciá sesión</Link>
           </div>
         </main>
       </div>

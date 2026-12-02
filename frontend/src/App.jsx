@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+import { getReturnPath } from "./utils/helpers";
 
 // Componente ScrollToTop inline para asegurar scroll al tope al cambiar de ruta
 function ScrollToTop() {
@@ -34,7 +35,8 @@ const EventFormPage        = lazy(() => import("./pages/dashboard/EventFormPage"
 // Guard de rutas protegidas
 function ProtectedRoute({ children, allowedRoles }) {
   const { isAuthenticated, role } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const { pathname, search, hash } = useLocation();
+  if (!isAuthenticated) return <Navigate to="/login" state={{ from: { pathname, search, hash } }} replace />;
   if (allowedRoles && !allowedRoles.includes(role)) return <Navigate to="/" replace />;
   return children;
 }
@@ -43,8 +45,20 @@ function ProtectedRoute({ children, allowedRoles }) {
 function ProtectedLoginRoute() {
   const { isAuthenticated } = useAuth();
   const from = useLocation().state?.from;
-  if (isAuthenticated) return <Navigate to={from?.pathname ? from.pathname + (from.search || "") : "/"} replace />;
+  if (isAuthenticated) return <Navigate to={getReturnPath(from) || "/"} replace />;
   return <LoginPage />;
+}
+
+function NotFoundPage() {
+  return (
+    <main style={{ maxWidth: '40rem', margin: '4rem auto', padding: '0 1rem' }}>
+      <h1>Página no encontrada</h1>
+      <p>Revisá la dirección o volvé a la cartelera.</p>
+      <nav aria-label="Volver a VOY">
+        <Link to="/">Ir al inicio</Link> · <Link to="/events">Ver eventos</Link>
+      </nav>
+    </main>
+  );
 }
 
 // Guard para onboarding
@@ -226,6 +240,7 @@ export default function App() {
                   </ErrorBoundary>
                 </ProtectedRoute>
               } />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

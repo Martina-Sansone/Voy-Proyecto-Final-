@@ -1,90 +1,85 @@
-const { isObjectIdOrHexString } = require('mongoose');
+const { connection, Types, isObjectIdOrHexString } = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
 const { isUpcomingEvent } = require('../services/eventService');
 const { fetchUserOrders, findOrderById } = require('../services/orderService');
+const { validateCheckout, calculateOrderAmounts } = require('../services/checkoutService');
+
+const directMethods = new Map([
+  ['efectivo', 'efectivo'], ['Pago en Puerta', 'efectivo'],
+  ['transferencia', 'transferencia'], ['Pago por QR', 'transferencia']
+]);
 
 const getMyOrders = async (req, res) => {
   try {
-    const orders = await fetchUserOrders(req.user._id);
-    res.status(200).json(orders);
-  } catch (error) {
+    res.json(await fetchUserOrders(req.user._id));
+  } catch {
     res.status(500).json({ mensaje: 'Error al obtener las órdenes' });
   }
 };
 
 const getOrderById = async (req, res) => {
+  const { id } = req.params;
+  const orderNumber = /^VOY-(?:\d{5}|[0-9A-F]{24})$/i.test(id);
+  if (!isObjectIdOrHexString(id) && !orderNumber) {
+    return res.status(404).json({ mensaje: 'Orden no encontrada' });
+  }
   try {
-    if (!isObjectIdOrHexString(req.params.id)) {
-      return res.status(404).json({ mensaje: 'Orden no encontrada' });
-    }
-    const order = await findOrderById(req.params.id, req.user._id);
-    if (!order) {
-      return res.status(404).json({ mensaje: 'Orden no encontrada' });
-    }
-    res.status(200).json(order);
-  } catch (error) {
+    const order = await findOrderById(id, req.user._id);
+    if (!order) return res.status(404).json({ mensaje: 'Orden no encontrada' });
+    res.json(order);
+  } catch {
     res.status(500).json({ mensaje: 'Error al obtener la orden' });
   }
 };
 
 const createOrder = async (req, res) => {
+  const body = req.body ?? {};
+  const { eventId, eventoId, cantidad, datosComprador, metodoPago = 'efectivo' } = body;
+  const id = eventId || eventoId;
   try {
-    const { eventId, cantidad, datosComprador, subtotal, total, metodoPago } = req.body;
+    const buyer = datosComprador ?? {
+      nombre: body.nombre || req.user.nombre, apellido: body.apellido,
+      email: body.email || req.user.email, dni: body.dni
+    };
+    const checkout = validateCheckout(id, cantidad, buyer);
+    const method = directMethods.get(metodoPago);
+    if (!method) return res.status(400).json({ mensaje: 'Seleccioná un método de reserva válido.' });
 
-    const id = eventId || req.body.eventoId;
-    const evento = await Event.findById(id);
-    if (!evento) return res.status(404).json({ mensaje: 'Evento no encontrado' });
-    if (!isUpcomingEvent(evento)) return res.status(409).json({ mensaje: 'La venta de entradas de este evento está cerrada.' });
-    if (evento.stock < cantidad) return res.status(400).json({ mensaje: 'Stock insuficiente' });
+    const orderId = new Types.ObjectId();
+    const result = await connection.transaction(async session => {
+      const event = await Event.findById(id).session(session);
+      if (!event) return { status: 404, mensaje: 'Evento no encontrado' };
+      if (!isUpcomingEvent(event)) return { status: 409, mensaje: 'La venta de entradas de este evento está cerrada.' };
 
-    // Mapeo seguro de método de pago si viene del frontend
-    let metodoNormalizado = metodoPago || 'efectivo';
-    if (metodoNormalizado === 'Pago en Puerta') metodoNormalizado = 'efectivo';
-    if (metodoNormalizado === 'Pago por QR') metodoNormalizado = 'transferencia';
-    if (metodoNormalizado === 'MercadoPago') metodoNormalizado = 'mercadopago';
+      const reserved = await Event.updateOne(
+        { _id: id, stock: { $gte: checkout.cantidad } },
+        { $inc: { stock: -checkout.cantidad } },
+        { session }
+      );
+      if (!reserved.matchedCount) return { status: 400, mensaje: 'Stock insuficiente' };
 
-    // 2. Generar número de orden simple y legible (ej. VOY-84920)
-    const random = Math.floor(10000 + Math.random() * 90000);
-    const numeroOrden = `VOY-${random}`;
-
-    // 3. Crear y guardar la orden recalculando total correctamente si viene 0
-    const precioEvento = evento.precio || 0;
-    const cant = Number(cantidad) || 1;
-    const calcTotal = (typeof total === 'number' && total > 0) ? total : (precioEvento * cant);
-    const calcSubtotal = (typeof subtotal === 'number' && subtotal > 0) ? subtotal : calcTotal;
-
-    const order = await Order.create({
-      userId: req.user._id,
-      eventId: id,
-      cantidad: cant,
-      datosComprador: {
-        nombre: datosComprador?.nombre || req.body.nombre || req.user.nombre || 'Usuario',
-        apellido: datosComprador?.apellido || req.body.apellido || 'VOY',
-        email: datosComprador?.email || req.body.email || req.user.email || 'usuario@voy.com',
-        dni: datosComprador?.dni || req.body.dni || '0',
-      },
-      subtotal: calcSubtotal,
-      total: calcTotal,
-      numeroOrden,
-      metodoPago: metodoNormalizado,
-      estadoPago: 'PENDIENTE' 
+      const { subtotal, total } = calculateOrderAmounts(event.precio, checkout.cantidad);
+      const order = await new Order({
+        _id: orderId,
+        userId: req.user._id,
+        eventId: id,
+        ...checkout,
+        subtotal,
+        total,
+        numeroOrden: 'VOY-' + orderId.toString().toUpperCase(),
+        metodoPago: method,
+        estadoPago: 'PENDIENTE'
+      }).save({ session });
+      return { order };
     });
 
-    // 4. Descontar stock para métodos directos (efectivo/transferencia en puerta/QR)
-    if (metodoNormalizado !== 'mercadopago') {
-      await Event.findByIdAndUpdate(id, {
-        $inc: { stock: -cant }
-      });
-    }
-
-    res.status(201).json(order);
+    if (!result.order) return res.status(result.status).json({ mensaje: result.mensaje });
+    res.status(201).json(result.order);
   } catch (error) {
-    console.error('[createOrder error]:', error);
-    res.status(500).json({ 
-      mensaje: 'Error al crear la orden', 
-      detalle: error.message || error.toString() 
-    });
+    if (error.status === 400) return res.status(400).json({ mensaje: error.message });
+    console.error('No se pudo crear la orden:', error.name);
+    res.status(500).json({ mensaje: 'Error al crear la orden' });
   }
 };
 

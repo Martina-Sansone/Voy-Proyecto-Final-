@@ -4,7 +4,7 @@ const upload = require('../middlewares/uploadMiddleware'); // Tu config de Cloud
 const { protect, authorizeRoles } = require('../middlewares/authMiddleware');
 const { 
   getEvents, getEventById,
-  getMyEvents, createEvent, updateEvent, 
+  getMyEvents, getMyEventMetrics, createEvent, updateEvent,
   pauseEvent, cancelEvent, deleteEvent,
   addComment, deleteComment
 } = require('../controllers/eventController');
@@ -23,6 +23,7 @@ router.delete('/:id/comments/:commentId', protect, deleteComment);
 router.use(protect, authorizeRoles('producer', 'admin'));
 
 router.get('/producer/my-events', getMyEvents);
+router.get('/producer/metrics', getMyEventMetrics);
 router.post('/', upload.single('imagen'), createEvent); // Intercepta archivo
 router.put('/:id', updateEvent);
 router.patch('/:id/pause', pauseEvent);

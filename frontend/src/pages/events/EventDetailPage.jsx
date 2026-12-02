@@ -132,6 +132,7 @@ export default function EventDetailPage() {
               onClick={toggleFavAction}
               disabled={isTogglingFav}
               aria-label="Guardar en favoritos"
+              aria-pressed={isFavorite}
             >
               <HeartIcon />
             </button>

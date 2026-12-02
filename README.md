@@ -18,6 +18,8 @@ Detener con Ctrl+C en la terminal donde se inició. No iniciar una segunda insta
 
 MongoDB 8.0.16 se descarga automáticamente la primera vez (aproximadamente 756 MB de descarga). Se ejecuta como proceso local, sin Docker ni servicio de Windows. Aunque la herramienta de arranque se llama `mongodb-memory-server`, se usa WiredTiger con almacenamiento **persistente** en `.runtime/mongodb`. No borrar esa carpeta si se quieren conservar los datos. No se inicia automáticamente al encender Windows.
 
+El primer arranque con estas correcciones configura la instancia local como un replica set de un nodo sobre la carpeta existente. Detené la instancia anterior de VOY antes de reiniciar con `npm run dev`. Las reservas requieren transacciones de MongoDB. Para instancias administradas por fuera del script, usá Atlas o un replica set y actualizá `MONGO_URI` si corresponde.
+
 La primera ejecución carga 8 eventos y 19 usuarios de demostración solo si la base está vacía. Cuentas de prueba:
 
 | Rol | Correo | Contraseña local |
@@ -60,4 +62,6 @@ npm run build
 npm test
 ```
 
-La compilación del frontend y las 7 pruebas unitarias originales del backend pasaron. Se comprobó también la respuesta HTTP del frontend, la consulta de eventos y el inicio de sesión de productor contra MongoDB local. Las pruebas Cypress originales se conservan en `frontend/cypress`; no se ejecutaron en esta preparación.
+Para ejecutar también los recorridos Cypress en un entorno aislado, corré `npm run test:all`. La [suite de pruebas](SUITE_PRUEBAS.md) detalla los casos por rol, los proveedores simulados, las regresiones conocidas y las verificaciones manuales.
+
+Los [tickets de QA](TICKETS_QA.md) registran las correcciones, el impacto operativo y la verificación.

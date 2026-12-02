@@ -43,7 +43,7 @@ export default function CheckoutFormPage() {
 
     // DNI: solo números
     if (name === 'dni') {
-      value = value.replace(/\D/g, '');
+      value = value.replaceAll('.', '');
     }
 
     setForm((prev) => ({
@@ -89,8 +89,8 @@ export default function CheckoutFormPage() {
 
     if (!form.dni.trim()) {
       nextErrors.dni = 'El DNI es requerido';
-    } else if (!/^\d+$/.test(form.dni)) {
-      nextErrors.dni = 'Solo se aceptan números';
+    } else if (!/^\d{7,8}$/.test(form.dni)) {
+      nextErrors.dni = 'Ingresá un DNI de 7 u 8 dígitos';
     }
 
     return nextErrors;
@@ -252,13 +252,15 @@ export default function CheckoutFormPage() {
               value={form.dni}
               onChange={handleChange}
               onBlur={handleBlur}
+              aria-invalid={Boolean(errors.dni)}
+              aria-describedby={errors.dni ? 'checkout-dni-error' : undefined}
               className={`${styles.input} ${
                 errors.dni ? styles.inputError : ''
               }`}
             />
 
             {errors.dni && (
-              <span className={styles.errorMsg}>{errors.dni}</span>
+              <span id="checkout-dni-error" className={styles.errorMsg}>{errors.dni}</span>
             )}
           </div>
 

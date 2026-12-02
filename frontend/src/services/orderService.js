@@ -51,7 +51,7 @@ export const createPaymentPreference = async (paymentData) => {
  */
 export const getOrderById = async (id) => {
   try {
-    const { data } = await api.get(`/orders/${id}`);
+    const { data } = await api.get(`/orders/${encodeURIComponent(id)}`);
     return data;
   } catch (error) {
     console.error("Error fetching order by id:", error);

@@ -38,6 +38,8 @@ const orderSchema = new mongoose.Schema({
     enum: ['mercadopago', 'transferencia', 'efectivo', 'Pago en Puerta', 'Pago por QR'],
     required: true
   },
+  pagadaEn: Date,
+  requiereRevision: { type: Boolean, default: false },
   mpPreferenceId: { type: String },
   mpPaymentId: { type: String }
   // ------------------------
@@ -45,5 +47,7 @@ const orderSchema = new mongoose.Schema({
 }, {
   timestamps: true
 });
+
+orderSchema.index({ eventId: 1, estadoPago: 1 });
 
 module.exports = mongoose.model('Order', orderSchema);

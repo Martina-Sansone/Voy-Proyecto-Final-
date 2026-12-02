@@ -10,6 +10,7 @@ const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
 const { isUpcomingEvent } = require('../services/eventService');
+const { validateCheckout, calculateOrderAmounts } = require('../services/checkoutService');
 
 const accessToken = process.env.MP_ACCESS_TOKEN?.trim();
 const client = accessToken ? new MercadoPagoConfig({ accessToken }) : null;
@@ -20,16 +21,16 @@ const createPreference = async (req, res) => {
   }
 
   try {
-    const { eventId, datosComprador } = req.body;
-    const cantidad = Number(req.body.cantidad);
-    if (!mongoose.isValidObjectId(eventId) || !Number.isSafeInteger(cantidad) || cantidad < 1) {
-      return res.status(400).json({ mensaje: 'Evento o cantidad inválidos.' });
-    }
+    const { eventId, datosComprador, cantidad: quantity } = req.body ?? {};
+    const checkout = validateCheckout(eventId, quantity, datosComprador);
+    const { cantidad } = checkout;
 
     const evento = await Event.findById(eventId);
     if (!evento) return res.status(404).json({ mensaje: 'Evento no encontrado' });
     if (!isUpcomingEvent(evento)) return res.status(409).json({ mensaje: 'La venta de entradas de este evento está cerrada.' });
     if (evento.stock < cantidad) return res.status(400).json({ mensaje: 'Stock insuficiente' });
+    if (evento.precio <= 0) return res.status(400).json({ mensaje: 'Reservá en puerta para un evento gratuito.' });
+    const { subtotal, cargoServicio, total } = calculateOrderAmounts(evento.precio, cantidad);
 
     const orderId = new mongoose.Types.ObjectId();
 
@@ -48,7 +49,8 @@ const createPreference = async (req, res) => {
             quantity: Number(cantidad),
             unit_price: Number(evento.precio),
             currency_id: 'ARS',
-          }
+          },
+          ...(cargoServicio ? [{ id: 'cargo-servicio', title: 'Cargo por servicio', quantity: 1, unit_price: cargoServicio, currency_id: 'ARS' }] : [])
         ],
         external_reference: orderId.toString(),
         ...(returnUrl && {
@@ -62,20 +64,27 @@ const createPreference = async (req, res) => {
     if (checkoutUrl?.protocol !== 'https:' || !/^sandbox\.mercadopago\.com(?:\.ar)?$/.test(checkoutUrl.hostname)) {
       return res.status(502).json({ mensaje: 'Mercado Pago no devolvió un enlace válido de prueba.' });
     }
-    const totalCalculado = evento.precio * cantidad;
-
-    await Order.create({
-      _id: orderId,
-      userId: req.user._id,
-      eventId,
-      cantidad,
-      datosComprador,
-      subtotal: totalCalculado,
-      total: totalCalculado,
-      numeroOrden: `VOY-${orderId.toString().toUpperCase()}`,
-      estadoPago: 'PENDIENTE',
-      metodoPago: 'mercadopago',
-      mpPreferenceId: result.id
+    await mongoose.connection.transaction(async session => {
+      // Serializa la creación de la orden con cambios de precio, inventario y borrado.
+      const current = await Event.findOneAndUpdate(
+        { _id: eventId, stock: { $gte: cantidad }, precio: evento.precio },
+        { $inc: { __v: 1 } }, { session }
+      );
+      if (!current || !isUpcomingEvent(current)) {
+        throw Object.assign(new Error('El evento cambió durante el checkout. Volvé a elegir tus entradas.'), { checkoutStatus: 409 });
+      }
+      await new Order({
+        _id: orderId,
+        userId: req.user._id,
+        eventId,
+        ...checkout,
+        subtotal,
+        total,
+        numeroOrden: `VOY-${orderId.toString().toUpperCase()}`,
+        estadoPago: 'PENDIENTE',
+        metodoPago: 'mercadopago',
+        mpPreferenceId: result.id
+      }).save({ session });
     });
 
     res.status(200).json({
@@ -84,6 +93,8 @@ const createPreference = async (req, res) => {
     });
 
   } catch (error) {
+    const checkoutStatus = error.checkoutStatus || (error.status === 400 ? 400 : null);
+    if (checkoutStatus) return res.status(checkoutStatus).json({ mensaje: error.message });
     console.error('Error al crear preferencia de Mercado Pago:', error.status, error.code);
     const credencialRechazada = error.status === 401 || error.status === 403;
     res.status(502).json({
@@ -96,53 +107,56 @@ const createPreference = async (req, res) => {
 
 const receiveWebhook = async (req, res) => {
   if (!client) return res.sendStatus(503);
-  res.status(200).send('OK');
-
   try {
-    const { type, data, action } = req.body;
+    const body = req.body ?? {};
+    const { type, data, action } = body;
 
-    if (type === 'payment' || action?.startsWith('payment') || req.query.topic === 'payment' || req.body.resource) {
-      let paymentId = data?.id || req.query.id || req.body.id;
+    if (type === 'payment' || action?.startsWith('payment') || req.query.topic === 'payment' || body.resource) {
+      let paymentId = data?.id || req.query.id || body.id;
 
-      if (!paymentId && req.body.resource) {
-        paymentId = req.body.resource.split('/').pop();
+      if (!paymentId && typeof body.resource === 'string') {
+        paymentId = body.resource.split('/').pop();
       }
 
-      if (!paymentId) return;
+      if (!paymentId) return res.sendStatus(200);
 
       const payment = new Payment(client);
       const paymentInfo = await payment.get({ id: paymentId });
-      if (paymentInfo.live_mode !== false) return;
+      if (paymentInfo.live_mode !== false) return res.sendStatus(200);
 
       const { status, external_reference } = paymentInfo;
 
-      if (!external_reference) return;
+      if (!mongoose.isObjectIdOrHexString(external_reference)) return res.sendStatus(200);
 
       let nuevoEstado = 'PENDIENTE';
       if (status === 'approved') nuevoEstado = 'PAGADA';
       else if (status === 'rejected') nuevoEstado = 'RECHAZADA';
       else if (status === 'in_process') nuevoEstado = 'EN_PROCESO';
 
-      const order = await Order.findById(external_reference);
-      if (!order) return;
+      await mongoose.connection.transaction(async session => {
+        const order = await Order.findOne({ _id: external_reference, metodoPago: 'mercadopago' }).session(session);
+        if (!order || order.estadoPago === 'PAGADA') return;
 
-      const estadoAnterior = order.estadoPago;
-
-      order.estadoPago = nuevoEstado;
-      if (data?.id) {
-        order.mpPaymentId = data.id.toString();
-      }
-
-      if (nuevoEstado === 'PAGADA' && estadoAnterior !== 'PAGADA') {
-        await Event.findByIdAndUpdate(order.eventId, {
-          $inc: { stock: -order.cantidad }
-        });
-      }
-
-      await order.save();
+        if (nuevoEstado === 'PAGADA') {
+          if (paymentInfo.currency_id !== 'ARS' || paymentInfo.transaction_amount !== order.total) return;
+          const reserved = await Event.updateOne(
+            { _id: order.eventId, stock: { $gte: order.cantidad }, estadoPublicacion: { $ne: 'CANCELADO' } },
+            { $inc: { stock: -order.cantidad } },
+            { session }
+          );
+          order.requiereRevision = !reserved.matchedCount;
+          const approvedAt = new Date(paymentInfo.date_approved ?? Date.now());
+          order.pagadaEn = Number.isNaN(approvedAt.getTime()) ? new Date() : approvedAt;
+        }
+        order.estadoPago = nuevoEstado;
+        order.mpPaymentId = String(paymentId);
+        await order.save({ session });
+      });
     }
+    res.sendStatus(200);
   } catch (error) {
     console.error('Error procesando webhook de MP:', error.message);
+    res.sendStatus(502);
   }
 };
 

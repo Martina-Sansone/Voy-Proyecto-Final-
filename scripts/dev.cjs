@@ -1,7 +1,7 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { startLocalMongo } = require('./localMongo.cjs');
 const root = path.resolve(__dirname, '..');
 const children = [];
 let mongo;
@@ -16,7 +16,7 @@ async function stop(code = 0) {
   if (stopping) return;
   stopping = true;
   for (const child of children) if (child.exitCode === null) child.kill();
-  if (mongo) await mongo.stop();
+  if (mongo) await mongo.stop({ doCleanup: false, force: false });
   process.exit(code);
 }
 process.on('SIGINT', () => stop());
@@ -24,14 +24,10 @@ process.on('SIGTERM', () => stop());
 (async () => {
   const dbPath = path.join(root, '.runtime', 'mongodb');
   fs.mkdirSync(dbPath, { recursive: true });
-  mongo = await MongoMemoryServer.create({
-    binary: { version: '8.0.16', downloadDir: path.join(root, '.runtime', 'bin') },
-    instance: { ip: '127.0.0.1', port: 27017, dbPath, storageEngine: 'wiredTiger' },
-    portGeneration: false
-  });
-  // Only populate this project's empty local database; never reset existing data.
+  mongo = await startLocalMongo({ dbPath, downloadDir: path.join(root, '.runtime', 'bin'), port: 27017 });
   const mongoose = require('../backend/node_modules/mongoose');
-  await mongoose.connect('mongodb://127.0.0.1:27017/voyproject_local');
+  // Only populate this project's empty local database; never reset existing data.
+  await mongoose.connect('mongodb://127.0.0.1:27017/voyproject_local?replicaSet=voyLocal');
   const collections = await mongoose.connection.db.listCollections().toArray();
   await mongoose.disconnect();
   if (collections.length === 0) {

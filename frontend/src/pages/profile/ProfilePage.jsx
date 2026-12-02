@@ -703,6 +703,11 @@ export default function ProfilePage() {
                           ${order.total || (order.montoTotal ? order.montoTotal : '0')}
                         </strong>
                       </div>
+                      {order._id && ev._id && (
+                        <Link to={`/compra/confirmacion?orderId=${encodeURIComponent(order.numeroOrden || order._id)}`}>
+                          Ver comprobante
+                        </Link>
+                      )}
                     </div>
                   );
                 })

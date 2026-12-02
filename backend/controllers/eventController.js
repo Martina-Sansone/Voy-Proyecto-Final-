@@ -1,5 +1,7 @@
-const { Types: { ObjectId } } = require('mongoose');
+const { connection, Types: { ObjectId } } = require('mongoose');
 const Event = require('../models/Event');
+const Order = require('../models/Order');
+const { getProducerOrderMetrics } = require('../services/orderService');
 const { saveEventImage } = require('../services/eventImageService');
 const { fetchEventsWithFilter, findEventById, validateArtistLinks, isUpcomingEvent } = require('../services/eventService');
 
@@ -100,6 +102,10 @@ const getMyEvents = async (req, res) => {
   }
 };
 
+const getMyEventMetrics = async (req, res) => {
+  res.json(await getProducerOrderMetrics(req.user._id));
+};
+
 const createEvent = async (req, res) => {
   try {
     const body = req.body;
@@ -146,8 +152,35 @@ const updateEvent = async (req, res) => {
       body.imagen = await saveEventImage(body.imagen);
     }
 
-    event = await Event.findByIdAndUpdate(req.params.id, body, { returnDocument: 'after', runValidators: true });
-    res.json(event);
+    delete body.creador;
+    const result = await connection.transaction(async session => {
+      const current = await Event.findOne({ _id: req.params.id, creador: req.user._id }).session(session);
+      if (!current) return { status: 404, mensaje: 'Evento no encontrado' };
+      if (current.estadoPublicacion === 'CANCELADO' && body.estadoPublicacion && body.estadoPublicacion !== 'CANCELADO') {
+        return { status: 409, mensaje: 'Un evento cancelado no puede reactivarse.' };
+      }
+      const updates = { ...body };
+      if (updates.capacidadTotal !== undefined) {
+        const capacity = Number(updates.capacidadTotal);
+        const committed = Math.max(0, current.capacidadTotal - current.stock);
+        if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity < committed) {
+          return { status: 400, mensaje: 'La capacidad debe cubrir todas las entradas comprometidas.' };
+        }
+        updates.stock = capacity - committed;
+      } else if (updates.stock !== undefined) {
+        const stock = Number(updates.stock);
+        if (!Number.isSafeInteger(stock) || stock < 0 || stock > current.capacidadTotal) {
+          return { status: 400, mensaje: 'Stock inválido para la capacidad del evento.' };
+        }
+        if (stock > current.stock && await Order.exists({ eventId: current._id }).session(session)) {
+          return { status: 409, mensaje: 'Para agregar entradas, aumentá la capacidad del evento.' };
+        }
+      }
+      current.set(updates);
+      return { event: await current.save({ session }) };
+    });
+    if (!result.event) return res.status(result.status).json({ mensaje: result.mensaje });
+    res.json(result.event);
   } catch (error) {
     console.error("Error en updateEvent:", error);
     res.status(400).json({ mensaje: error.message || 'Error al actualizar evento' });
@@ -163,8 +196,10 @@ const changeEventStatus = async (req, res, status) => {
       return res.status(403).json({ mensaje: 'No tienes permiso para modificar este evento' });
     }
 
-    event.estadoPublicacion = status;
-    await event.save();
+    const criteria = { _id: event._id, creador: req.user._id };
+    if (status === 'PAUSADO') criteria.estadoPublicacion = { $ne: 'CANCELADO' };
+    const result = await Event.updateOne(criteria, { $set: { estadoPublicacion: status } });
+    if (!result.matchedCount) return res.status(409).json({ mensaje: 'El evento ya no puede cambiar a ese estado.' });
     res.json({ mensaje: `Evento ${status.toLowerCase()}` });
   } catch (error) {
     res.status(400).json({ mensaje: 'Error al cambiar estado' });
@@ -183,7 +218,12 @@ const deleteEvent = async (req, res) => {
       return res.status(403).json({ mensaje: 'No tienes permiso para eliminar este evento' });
     }
 
-    await event.deleteOne();
+    const deleted = await connection.transaction(async session => {
+      if (await Order.exists({ eventId: event._id }).session(session)) return false;
+      const result = await Event.deleteOne({ _id: event._id, creador: req.user._id }, { session });
+      return result.deletedCount === 1;
+    });
+    if (!deleted) return res.status(409).json({ mensaje: 'El evento tiene órdenes asociadas o ya no está disponible. Usá Cancelar para mantener el historial.' });
     res.json({ mensaje: 'Evento eliminado' });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al eliminar evento' });
@@ -194,6 +234,7 @@ module.exports = {
   getEvents,
   getEventById,
   getMyEvents,
+  getMyEventMetrics,
   createEvent,
   updateEvent,
   pauseEvent,

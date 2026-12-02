@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SearchIcon, MapPinIcon, CalendarIcon, BanknoteIcon, ZapIcon } from "../../../components/icons";
 import styles from "./BookingSearchBar.module.css";
@@ -22,6 +23,7 @@ export default function BookingSearchBar({
   resultsCount,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const filterId = useId();
   const query = searchParams.get("q") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
 
@@ -54,9 +56,10 @@ export default function BookingSearchBar({
       <div className={styles.root}>
         {/* LUGAR */}
         <div className={styles.field}>
-          <span className={styles.microLabel}>📍 LUGAR</span>
+          <label className={styles.microLabel} htmlFor={filterId + '-venue'}><span aria-hidden="true">📍 </span>LUGAR</label>
           <div className={styles.inputGroup}>
             <select 
+              id={filterId + '-venue'}
               className={styles.select}
               value={activeLugar}
               onChange={(e) => setActiveLugar(e.target.value)}
@@ -73,9 +76,10 @@ export default function BookingSearchBar({
 
         {/* FECHA */}
         <div className={styles.field}>
-          <span className={styles.microLabel}>📅 FECHA</span>
+          <label className={styles.microLabel} htmlFor={filterId + '-date'}><span aria-hidden="true">📅 </span>FECHA</label>
           <div className={styles.inputGroup}>
             <select 
+              id={filterId + '-date'}
               className={styles.select}
               value={activeFecha}
               onChange={(e) => setActiveFecha(e.target.value)}
@@ -92,9 +96,10 @@ export default function BookingSearchBar({
 
         {/* GÉNERO */}
         <div className={styles.field}>
-          <span className={styles.microLabel}>🎧 GÉNERO</span>
+          <label className={styles.microLabel} htmlFor={filterId + '-genre'}><span aria-hidden="true">🎧 </span>GÉNERO</label>
           <div className={styles.inputGroup}>
             <select 
+              id={filterId + '-genre'}
               className={styles.select}
               value={activeGenre}
               onChange={(e) => {
@@ -115,9 +120,10 @@ export default function BookingSearchBar({
 
         {/* PRECIO */}
         <div className={styles.field}>
-          <span className={styles.microLabel}>💵 PRECIO MAX</span>
+          <label className={styles.microLabel} htmlFor={filterId + '-price'}><span aria-hidden="true">💵 </span>PRECIO MÁXIMO</label>
           <div className={styles.inputGroup}>
             <select 
+              id={filterId + '-price'}
               className={styles.select}
               value={maxPrice}
               onChange={handlePriceChange}
@@ -137,9 +143,10 @@ export default function BookingSearchBar({
         {/* ORDENAR POR */}
         {setSortBy && (
           <div className={styles.field}>
-            <span className={styles.microLabel}>⚡ ORDENAR POR</span>
+            <label className={styles.microLabel} htmlFor={filterId + '-sort'}><span aria-hidden="true">⚡ </span>ORDENAR POR</label>
             <div className={styles.inputGroup}>
               <select 
+                id={filterId + '-sort'}
                 className={styles.select}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}

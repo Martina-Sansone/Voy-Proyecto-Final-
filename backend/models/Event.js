@@ -60,7 +60,7 @@ eventSchema.virtual('estado').get(function() {
   if (this.estadoPublicacion === 'PAUSADO') return 'PAUSADO';
   if (this.estadoPublicacion === 'CANCELADO') return 'CANCELADO';
   
-  if (this.stock === 0) return 'AGOTADO';
+  if (this.stock <= 0) return 'AGOTADO';
   const pct = (this.stock / this.capacidadTotal) * 100;
   return pct <= 20 ? 'ÚLTIMAS ENTRADAS' : 'DISPONIBLE';
 });

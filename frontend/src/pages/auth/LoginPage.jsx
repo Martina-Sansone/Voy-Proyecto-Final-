@@ -5,6 +5,7 @@ import { loginUser, googleLogin } from "../../services/authService";
 import { GoogleLogin } from '@react-oauth/google';
 import LogoVoy from "../../components/LogoVoy/LogoVoy";
 import { EyeIcon } from "../../components/icons";
+import { getReturnPath } from "../../utils/helpers";
 import styles from "./RegisterPage.module.css"; // Reutiliza el mismo diseño
 
 /**
@@ -19,7 +20,7 @@ export default function LoginPage() {
 
   // Si venimos redirigidos desde una ruta protegida, volvemos ahí después del login
   const from = location.state?.from;
-  const redirectTo = from?.pathname ? from.pathname + (from.search || '') : '/';
+  const redirectTo = getReturnPath(from) || '/';
 
   const [form,       setForm]       = useState({ email: "", password: "" });
   const [errors,     setErrors]     = useState({});
@@ -66,7 +67,7 @@ export default function LoginPage() {
       }
 
       if (!data.onboardingCompleted) {
-        navigate("/register", { replace: true });
+        navigate("/register", { replace: true, state: { from } });
       } else {
         navigate(redirectTo, { replace: true });
       }
@@ -224,7 +225,7 @@ export default function LoginPage() {
 
             <p className={styles.altLink}>
               ¿No tenés cuenta?{" "}
-              <Link to="/register" className={styles.altLinkBtn}>
+              <Link to="/register" state={{ from }} className={styles.altLinkBtn}>
                 Registrate
               </Link>
             </p>

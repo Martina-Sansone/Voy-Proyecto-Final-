@@ -56,38 +56,20 @@ export default function CheckoutPaymentPage() {
 
   async function handleConfirmar(e) {
     e.preventDefault();
-    if (!paymentMethod) return;
+    if (!paymentMethod || isSubmitting) return;
 
     setIsSubmitting(true);
     setErrorMsg('');
 
-    const precioUnitario = Number(eventData?.rawPrice ?? eventData?.precio) || 0;
-    const calcSubtotal = precioUnitario * cantidad;
-    const calcTotal = calcSubtotal;
-
     const payload = {
-      eventId: eventData?.id || eventData?._id,
-      eventoId: eventData?.id || eventData?._id,
+      eventId: id,
       cantidad,
-      subtotal: calcSubtotal,
-      total: calcTotal,
-      datosComprador: {
-        nombre: compradorData?.nombre || 'Usuario',
-        apellido: compradorData?.apellido || 'VOY',
-        email: compradorData?.email || 'usuario@voy.com',
-        dni: compradorData?.dni || '0',
-      },
-      metodoPago: paymentMethod,
+      datosComprador: compradorData,
     };
 
     try {
       if (paymentMethod === 'MercadoPago') {
-        const mpPayload = {
-          eventId: eventData?.id || eventData?._id,
-          cantidad,
-          datosComprador: payload.datosComprador,
-        };
-        const mpResponse = await createPaymentPreference(mpPayload);
+        const mpResponse = await createPaymentPreference(payload);
         if (mpResponse && mpResponse.initPoint) {
           window.location.href = mpResponse.initPoint;
           return;
@@ -95,18 +77,8 @@ export default function CheckoutPaymentPage() {
         throw new Error('No se recibió un enlace de prueba de Mercado Pago.');
       }
 
-      const response = await createOrder(payload);
-      const orderId = response?.numeroOrden || response?.order?.numeroOrden || response?.orderId || response?._id;
-
-      navigate('/compra/confirmacion', {
-        state: {
-          eventData,
-          cantidad,
-          compradorData,
-          paymentMethod,
-          orderId,
-        },
-      });
+      const order = await createOrder({ ...payload, metodoPago: paymentMethod });
+      navigate('/compra/confirmacion?orderId=' + encodeURIComponent(order.numeroOrden), { replace: true });
     } catch (err) {
       console.error('[CheckoutPaymentPage] Error creando orden o preferencia:', err.response?.data || err.message || err);
       const data = err.response?.data;
@@ -139,36 +111,26 @@ export default function CheckoutPaymentPage() {
         <p className={styles.stepSubtitle}>Elegí cómo querés abonar tus entradas</p>
 
         {errorMsg && (
-          <div style={{ color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem', borderRadius: '4px', fontSize: '0.85rem' }}>
+          <div role="alert" style={{ color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem', borderRadius: '4px', fontSize: '0.85rem' }}>
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleConfirmar} className={styles.form}>
           <div className={styles.field}>
-            <label className={styles.label}>SELECCIONÁ TU MÉTODO DE PAGO</label>
-            <div className={styles.cardsGrid}>
-              <div 
-                className={`${styles.paymentCard} ${paymentMethod === 'MercadoPago' ? styles.paymentCardActive : ''}`}
-                onClick={() => setPaymentMethod('MercadoPago')}
-              >
-                <ShieldCheck size={28} />
-                <span className={styles.paymentCardTitle}>MercadoPago</span>
-              </div>
-              <div 
-                className={`${styles.paymentCard} ${paymentMethod === 'Pago por QR' ? styles.paymentCardActive : ''}`}
-                onClick={() => setPaymentMethod('Pago por QR')}
-              >
-                <QrCode size={28} />
-                <span className={styles.paymentCardTitle}>Pago por QR</span>
-              </div>
-              <div 
-                className={`${styles.paymentCard} ${paymentMethod === 'Pago en Puerta' ? styles.paymentCardActive : ''}`}
-                onClick={() => setPaymentMethod('Pago en Puerta')}
-              >
-                <Store size={28} />
-                <span className={styles.paymentCardTitle}>Pago en Puerta</span>
-              </div>
+            <span id="checkout-payment-method" className={styles.label}>SELECCIONÁ TU MÉTODO DE PAGO</span>
+            <div className={styles.cardsGrid} role="group" aria-labelledby="checkout-payment-method">
+              {[
+                ...(eventData?.rawPrice > 0 ? [{ id: 'MercadoPago', label: 'MercadoPago', Icon: ShieldCheck }] : []),
+                { id: 'transferencia', label: 'Transferencia en puerta', Icon: QrCode },
+                { id: 'efectivo', label: 'Pago en Puerta', Icon: Store }
+              ].map(({ id: method, label, Icon }) => (
+                <button key={method} type="button" className={`${styles.paymentCard} ${paymentMethod === method ? styles.paymentCardActive : ''}`}
+                  aria-pressed={paymentMethod === method} onClick={() => setPaymentMethod(method)} disabled={isSubmitting}>
+                  <Icon size={28} aria-hidden="true" />
+                  <span className={styles.paymentCardTitle}>{label}</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -193,7 +155,7 @@ export default function CheckoutPaymentPage() {
             </div>
           )}
 
-          {paymentMethod === 'Pago por QR' && (
+          {paymentMethod === 'transferencia' && (
             <div style={{
               backgroundColor: 'rgba(15, 17, 23, 0.8)',
               border: '1px solid rgba(0, 229, 255, 0.25)',
@@ -219,15 +181,15 @@ export default function CheckoutPaymentPage() {
                 alignItems: 'center',
                 gap: '6px',
               }}>
-                <QrCode size={14} /> PAGO CON CÓDIGO QR MP
+                <QrCode size={14} /> TRANSFERENCIA EN PUERTA
               </span>
               <p style={{ color: '#a0a5b5', fontSize: '0.84rem', margin: 0, lineHeight: '1.5', maxWidth: '420px' }}>
-                Al hacer clic en <strong>CONFIRMAR COMPRA</strong>, se generará el código QR dinámico de la orden para que lo escanees al instante desde la app de tu banco o Mercado Pago.
+                Reservás la entrada y abonás por transferencia al ingresar. El QR del comprobante abre los datos de la reserva.
               </p>
             </div>
           )}
 
-          {paymentMethod === 'Pago en Puerta' && (
+          {paymentMethod === 'efectivo' && (
             <div style={{
               backgroundColor: 'rgba(15, 17, 23, 0.8)',
               border: '1px solid rgba(245, 158, 11, 0.3)',
@@ -287,7 +249,10 @@ export default function CheckoutPaymentPage() {
               className={`${styles.ctaBtn} ${styles.confirmBtnViolet}`}
               disabled={!paymentMethod || isSubmitting}
             >
-              {isSubmitting ? 'PROCESANDO...' : <>CONFIRMAR COMPRA <CheckCircle2 size={16} style={{ marginLeft: 8 }} /></>}
+              {isSubmitting ? 'PROCESANDO...' : <>
+                {paymentMethod === 'MercadoPago' ? 'CONTINUAR A MERCADO PAGO' : 'CONFIRMAR RESERVA'}
+                <CheckCircle2 size={16} style={{ marginLeft: 8 }} />
+              </>}
             </button>
           </div>
         </form>

@@ -2,15 +2,14 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import EditorialHeader from "../../design-system/composites/EditorialHeader/EditorialHeader";
 import Container from "../../design-system/layout/Container/Container";
-import { useAuth } from "../../context/AuthContext";
-import { fetchMyEvents, deleteEvent } from "../../services/eventService";
+import { fetchMyEvents, updateEvent } from "../../services/eventService";
 import api from "../../services/api";
-import { CalendarIcon, MapPinIcon, TicketIcon, EditIcon, TrashIcon, ZapIcon, PeopleIcon, DollarIcon, ClockIcon } from "../../components/icons";
+import { CalendarIcon, MapPinIcon, TicketIcon, EditIcon, TrashIcon, PeopleIcon, DollarIcon, ClockIcon } from "../../components/icons";
 import styles from "./ProducerDashboard.module.css";
 
 export default function ProducerDashboard() {
-  const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null); // { message: string, error: boolean }
 
@@ -35,25 +34,21 @@ export default function ProducerDashboard() {
       }
     }
     loadEvents();
+    api.get('/events/producer/metrics')
+      .then(({ data }) => setMetrics(data))
+      .catch(() => showToastMsg("No se pudieron cargar las métricas de venta.", true));
   }, []);
 
   const handleTogglePause = async (eventId, currentStatus) => {
     try {
       const isCurrentlyPaused = currentStatus === "PAUSADO";
       if (isCurrentlyPaused) {
-        await api.put(`/events/${eventId}`, { estadoPublicacion: 'ACTIVO' });
+        const updated = await updateEvent(eventId, { estadoPublicacion: 'ACTIVO' });
+        setEvents(prev => prev.map(event => event.id === eventId ? updated : event));
       } else {
         await api.patch(`/events/${eventId}/pause`);
+        setEvents(prev => prev.map(event => event.id === eventId ? { ...event, status: "PAUSADO" } : event));
       }
-      setEvents((prev) =>
-        prev.map((e) => {
-          if (e.id === eventId) {
-            const nextStatus = isCurrentlyPaused ? "DISPONIBLE" : "PAUSADO";
-            return { ...e, status: nextStatus, estadoPublicacion: isCurrentlyPaused ? "ACTIVO" : "PAUSADO" };
-          }
-          return e;
-        })
-      );
       showToastMsg(isCurrentlyPaused ? "Evento reactivado correctamente." : "Evento pausado correctamente.");
     } catch (err) {
       console.error("Error al cambiar estado del evento:", err);
@@ -62,38 +57,30 @@ export default function ProducerDashboard() {
   };
 
   const handleCancelEvent = async (eventId) => {
-    if (!window.confirm("¿Estás seguro de cancelar/eliminar este evento? Esta acción no se puede deshacer.")) {
+    if (!window.confirm("¿Querés cancelar este evento y cerrar la venta? El historial y las órdenes se conservan.")) {
       return;
     }
     try {
-      await deleteEvent(eventId);
-      setEvents((prev) => prev.filter((e) => e.id !== eventId));
-      showToastMsg("Evento eliminado exitosamente.");
+      await api.patch(`/events/${eventId}/cancel`);
+      setEvents(prev => prev.map(event => event.id === eventId ? { ...event, status: "CANCELADO" } : event));
+      showToastMsg("Evento cancelado. Se conservaron sus órdenes.");
     } catch (err) {
-      console.error("Error al eliminar evento:", err);
-      showToastMsg("No se pudo eliminar el evento.", true);
+      console.error("Error al cancelar evento:", err);
+      showToastMsg("No se pudo cancelar el evento.", true);
     }
   };
 
   // Métricas calculadas dinámicamente
-  const totalShows = events.length;
-  const ticketsSold = events.reduce((sum, e) => {
-    const cap = e.capacity || 100;
+  const activeInventory = events.filter(event => event.status !== "CANCELADO");
+  const totalShows = activeInventory.length;
+  const committed = activeInventory.reduce((sum, e) => {
+    const cap = e.capacity ?? 0;
     const stk = e.stock !== undefined ? e.stock : cap;
     return sum + Math.max(0, cap - stk);
   }, 0);
-  const totalCapacitySum = events.reduce((sum, e) => sum + (e.capacity || 100), 0);
-  const fillRate = totalCapacitySum > 0 ? Math.round((ticketsSold / totalCapacitySum) * 100) : 0;
-  
-  const totalRevenue = events.reduce((sum, e) => {
-    const cap = e.capacity || 100;
-    const stk = e.stock !== undefined ? e.stock : cap;
-    const sold = Math.max(0, cap - stk);
-    const rawPrice = typeof e.price === 'number' ? e.price : parseFloat(String(e.price || 0).replace(/[^0-9.]/g, '')) || 0;
-    return sum + (sold * rawPrice);
-  }, 0);
-
-  const formattedRevenue = `$ ${totalRevenue.toLocaleString("es-AR")}`;
+  const totalCapacitySum = activeInventory.reduce((sum, event) => sum + (event.capacity ?? 0), 0);
+  const fillRate = totalCapacitySum > 0 ? Math.round((committed / totalCapacitySum) * 100) : 0;
+  const formattedRevenue = metrics ? `$ ${metrics.ingresosTotales.toLocaleString("es-AR")}` : "—";
 
   return (
     <div className={styles.root}>
@@ -126,11 +113,11 @@ export default function ProducerDashboard() {
                 <TicketIcon size={16} color="#FFFFFF" />
               </div>
             </div>
-            <div className={styles.metricValue} style={{ color: "var(--ds-color-text-primary)" }}>{ticketsSold}</div>
+            <div className={styles.metricValue} style={{ color: "var(--ds-color-text-primary)" }}>{metrics?.ticketsVendidosMes ?? "—"}</div>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricCardHeader}>
-              <span className={styles.metricLabel}>CAPACIDAD PROMEDIO</span>
+              <span className={styles.metricLabel}>OCUPACIÓN DEL INVENTARIO</span>
               <div className={styles.metricIconWrapper}>
                 <PeopleIcon size={16} color="#A855F7" />
               </div>
@@ -167,6 +154,7 @@ export default function ProducerDashboard() {
               const ticketsRemaining = evt.stock !== undefined ? evt.stock : capacity;
               const remainingPercentage = capacity > 0 ? Math.round((ticketsRemaining / capacity) * 100) : 0;
               const isPaused = evt.status === "PAUSADO";
+              const isCancelled = evt.status === "CANCELADO";
               const isAgotado = evt.status === "AGOTADO";
               
               const progressLabel = (ticketsRemaining < 20 && ticketsRemaining > 0) ? "Últimas entradas" : "Entradas";
@@ -182,7 +170,7 @@ export default function ProducerDashboard() {
                     <span className={`${styles.statusBadge} ${
                       isPaused 
                         ? styles.statusPaused 
-                        : isAgotado 
+                        : isAgotado || isCancelled
                           ? styles.statusCancelled 
                           : styles.statusActive
                     }`}>
@@ -247,13 +235,13 @@ export default function ProducerDashboard() {
                       <EditIcon size={12} style={{ verticalAlign: "middle", marginRight: "4px" }} />
                       Editar
                     </Link>
-                    <button 
+                    <button disabled={isCancelled}
                       className={styles.actionBtn}
                       onClick={() => handleTogglePause(evt.id, evt.status)}
                     >
                       {isPaused ? "Reactivar" : "Pausar"}
                     </button>
-                    <button 
+                    <button disabled={isCancelled}
                       className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                       onClick={() => handleCancelEvent(evt.id)}
                     >

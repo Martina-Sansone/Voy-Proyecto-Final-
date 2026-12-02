@@ -56,6 +56,9 @@ const fetchEventsWithFilter = async (queryParams) => {
     filter['artistas.nombre'] = new RegExp(artist, 'i');
   }
 
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+  const startOfToday = new Date(today + 'T00:00:00.000Z');
+  filter.fecha = { $gte: startOfToday };
   if (fecha) {
     const parsedDate = new Date(fecha);
     if (!isNaN(parsedDate.getTime())) {
@@ -63,7 +66,7 @@ const fetchEventsWithFilter = async (queryParams) => {
       startOfDay.setUTCHours(0, 0, 0, 0);
       const endOfDay = new Date(fecha);
       endOfDay.setUTCHours(23, 59, 59, 999);
-      filter.fecha = { $gte: startOfDay, $lte: endOfDay };
+      filter.fecha = { $gte: startOfDay > startOfToday ? startOfDay : startOfToday, $lte: endOfDay };
     }
   }
 
@@ -71,9 +74,6 @@ const fetchEventsWithFilter = async (queryParams) => {
     filter.precio = { $lte: Number(maxPrice) };
   }
 
-  const startOfToday = new Date();
-  startOfToday.setUTCHours(0, 0, 0, 0);
-  filter.fecha = { ...filter.fecha, $gte: startOfToday };
   filter.estadoPublicacion = { $nin: ['PAUSADO', 'CANCELADO'] };
 
   let query = Event.find(filter)

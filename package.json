@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "node scripts/dev.cjs",
     "build": "npm --prefix frontend run build",
-    "test": "npm --prefix backend test"
+    "test": "npm --prefix backend test",
+    "test:e2e": "npm --prefix frontend run cypress:run -- --config-file cypress.qa.config.js",
+    "test:all": "npm test && npm run test:e2e"
   },
   "devDependencies": { "mongodb-memory-server": "^10.0.0" }
 }

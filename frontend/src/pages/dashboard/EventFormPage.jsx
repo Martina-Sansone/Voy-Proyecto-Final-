@@ -89,7 +89,6 @@ export default function EventFormPage() {
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [mapAddress, setMapAddress] = useState("");
   const geocodeTimeout = useRef(null);
-  const originalCapacity = useRef(null);
 
   // Date and Time inputs ref
   const dateInputRef = useRef(null);
@@ -124,7 +123,6 @@ export default function EventFormPage() {
       const data = await fetchEventById(id);
       
       const formattedDate = data.rawDate?.toISOString().slice(0, 10) || "";
-      originalCapacity.current = data.capacity;
 
       setForm({
         nombre: data.title || "",
@@ -307,7 +305,7 @@ export default function EventFormPage() {
         descripcion: form.descripcion,
         artistas: cleanArtists,
         capacidadTotal: numCapacidad,
-        ...(!isEditMode || numCapacidad !== originalCapacity.current ? { stock: numCapacidad } : {}),
+        ...(!isEditMode ? { stock: numCapacidad } : {}),
       };
 
       if (isEditMode) {

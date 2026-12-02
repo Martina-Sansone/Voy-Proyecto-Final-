@@ -94,6 +94,11 @@
   transform: translateY(-2px);
 }
 
+.paymentCard:focus-visible {
+  outline: 2px solid var(--ds-color-accent-primary);
+  outline-offset: 3px;
+}
+
 .paymentCardActive {
   border-color: var(--ds-color-accent-primary) !important;
   color: var(--ds-color-text-primary);

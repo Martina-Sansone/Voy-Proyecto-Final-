@@ -66,7 +66,7 @@ export default function CheckoutLayout({ currentStep, eventData, cantidad = 1, c
 
   // Calcular precios — rawPrice se agrega en eventService (ver nota)
   const precioUnitario = eventData?.rawPrice ?? 0;
-  const subtotal       = precioUnitario * cantidad;
+  const subtotal       = Math.round(precioUnitario * cantidad * 100) / 100;
   const cargoServicio  = Math.round(subtotal * 0.10);
   const total          = subtotal + cargoServicio;
 
