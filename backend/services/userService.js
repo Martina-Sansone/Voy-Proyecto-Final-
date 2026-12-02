@@ -1,4 +1,4 @@
-const { withArtistAvatar } = require('./artistAvatar');
+const { artistAvatarProjection } = require('./artistAvatar');
 const User = require('../models/User');
 
 const POPULATE_FOLLOW_FIELDS = 'nombre nombreArtistico username avatar avatarUrl fotoPerfil avatarColor role rol lema bio';
@@ -49,7 +49,7 @@ const findArtistDirectory = async ({ q, genre, sort, page }, viewer) => {
       { $match: publicArtists },
       { $project: {
         displayName: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: ['$nombreArtistico', ''] } }, 0] }, '$nombreArtistico', '$nombre'] },
-        username: 1, avatar: 1, avatarUrl: 1, fotoPerfil: 1, generosMusicales: 1
+        username: 1, avatarUrl: artistAvatarProjection, generosMusicales: 1
       } },
       ...(filters.length ? [{ $match: { $and: filters } }] : []),
       { $lookup: { from: 'users', localField: '_id', foreignField: 'siguiendo', pipeline: [{ $count: 'total' }], as: 'followers' } },
@@ -63,7 +63,7 @@ const findArtistDirectory = async ({ q, genre, sort, page }, viewer) => {
   ]);
   const followed = new Set((viewer?.siguiendo || []).map(String));
   return {
-    artists: results.slice(0, pageSize).map(artist => ({ ...withArtistAvatar(artist), isFollowing: followed.has(String(artist._id)) })),
+    artists: results.slice(0, pageSize).map(artist => ({ ...artist, isFollowing: followed.has(String(artist._id)) })),
     genres: genres.sort((a, b) => a.localeCompare(b, 'es')),
     nextPage: results.length > pageSize ? pageNumber + 1 : null
   };

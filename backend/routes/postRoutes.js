@@ -1,5 +1,6 @@
-const { withArtistAvatar } = require('../services/artistAvatar');
+const { withArtistAvatar, artistAvatarProjection } = require('../services/artistAvatar');
 const express = require('express');
+const { performance } = require('node:perf_hooks');
 const multer = require('multer');
 const { Types: { ObjectId } } = require('mongoose');
 const User = require('../models/User');
@@ -45,14 +46,24 @@ function readPage(req, filter) {
 }
 
 async function sendPage(req, res, filter) {
+  const started = performance.now();
   const pageSize = 12;
   const posts = await Post.find(readPage(req, filter)).sort({ createdAt: -1, _id: -1 })
-    .limit(pageSize + 1).populate('author', authorFields).lean();
+    .limit(pageSize + 1).lean();
+  const authors = await User.aggregate([
+    { $match: { _id: { $in: posts.map(post => post.author) } } },
+    { $project: { nombre: 1, nombreArtistico: 1, username: 1, avatarUrl: artistAvatarProjection, perfilPublico: 1 } }
+  ]);
+  const authorsById = new Map(authors.map(author => [String(author._id), author]));
   const hasMore = posts.length > pageSize;
   const page = posts.slice(0, pageSize);
   const last = page.at(-1);
+  res.set('Server-Timing', 'posts-db;dur=' + (performance.now() - started).toFixed(1));
   res.json({
-    posts: page.filter(post => post.author).map(post => serialize(post, req.user?._id)),
+    posts: page.flatMap(post => {
+      const author = authorsById.get(String(post.author));
+      return author ? [serialize({ ...post, author }, req.user?._id)] : [];
+    }),
     next: hasMore ? `${last.createdAt.getTime()}-${last._id}` : null
   });
 }
@@ -152,8 +163,19 @@ async function react(req, res) {
   const emoji = req.method === 'PUT' ? req.body?.emoji : null;
   if (req.method === 'PUT' && !REACTIONS.includes(emoji)) return res.status(400).json({ mensaje: 'Reacción inválida.' });
   if (req.user.isSuspended) return res.status(403).json({ mensaje: 'Cuenta suspendida.' });
-  const post = ObjectId.isValid(id) && await Post.findById(id).select('author');
-  if (!post || !await User.exists({ ...publicArtists, _id: post.author })) return res.status(404).json(postNotFound);
+  if (!ObjectId.isValid(id)) return res.status(404).json(postNotFound);
+  const started = performance.now();
+  const [publicPost] = await Post.aggregate([
+    { $match: { _id: new ObjectId(id) } },
+    { $project: { author: 1 } },
+    { $lookup: {
+      from: User.collection.name, localField: 'author', foreignField: '_id',
+      pipeline: [{ $match: publicArtists }, { $project: { _id: 1 } }],
+      as: 'visibleAuthor'
+    } },
+    { $match: { 'visibleAuthor.0': { $exists: true } } }
+  ]);
+  if (!publicPost) return res.status(404).json(postNotFound);
 
   const withoutMine = { $filter: { input: '$reactions', as: 'reaction', cond: { $ne: ['$$reaction.user', req.user._id] } } };
   const reactions = emoji ? { $concatArrays: [withoutMine, [{ user: req.user._id, emoji }]] } : withoutMine;
@@ -162,6 +184,7 @@ async function react(req, res) {
   }).lean();
   if (!updated) return res.status(404).json(postNotFound);
   const { reactionCounts, myReaction } = serialize(updated, req.user._id);
+  res.set('Server-Timing', 'reaction-db;dur=' + (performance.now() - started).toFixed(1));
   res.json({ reactionCounts, myReaction });
 }
 
