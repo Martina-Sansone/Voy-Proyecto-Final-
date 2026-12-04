@@ -54,6 +54,18 @@ module.exports = qa => describe('Entradas, inventario y órdenes', () => {
     await qa.call('post', '/orders', 'other').send(orderData('paid')).expect(400);
   });
 
+  it('devuelve la misma reserva con reintentos simultáneos de un checkout', async () => {
+    const checkoutAttemptId = 'ecfed49e-4ebb-485e-a515-dd0864b2ce01';
+    const reserve = role => qa.call('post', '/orders', role)
+      .send({ ...orderData('paid'), checkoutAttemptId });
+    const responses = await Promise.all([reserve('fan'), reserve('fan')]);
+    assert.deepEqual(responses.map(response => response.status).sort(), [200, 201]);
+    assert.equal(responses[0].body.numeroOrden, responses[1].body.numeroOrden);
+    await reserve('other').expect(201);
+    const { body: event } = await qa.call('get', '/events/' + qa.events.paid._id).expect(200);
+    assert.equal(event.stock, 3);
+  });
+
   it('permite que productor y artista compren y consulten su propio historial', async () => {
     for (const role of ['producer', 'artist']) {
       const { body: order } = await qa.call('post', '/orders', role).send(orderData('paid')).expect(201);

@@ -10,19 +10,27 @@ const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Event = require('../models/Event');
 const { isUpcomingEvent } = require('../services/eventService');
-const { validateCheckout, calculateOrderAmounts } = require('../services/checkoutService');
+const { validateCheckout, calculateOrderAmounts, validateCheckoutAttempt } = require('../services/checkoutService');
 
 const accessToken = process.env.MP_ACCESS_TOKEN?.trim();
 const client = accessToken ? new MercadoPagoConfig({ accessToken }) : null;
+const sandboxOrigins = new Set(['https://sandbox.mercadopago.com', 'https://sandbox.mercadopago.com.ar']);
 
 const createPreference = async (req, res) => {
   if (!client) {
     return res.status(503).json({ mensaje: 'Falta configurar el Access Token de prueba de Mercado Pago en el servidor.' });
   }
 
+  let attempt;
   try {
-    const { eventId, datosComprador, cantidad: quantity } = req.body ?? {};
+    const { eventId, datosComprador, cantidad: quantity, checkoutAttemptId: rawAttemptId } = req.body ?? {};
     const checkout = validateCheckout(eventId, quantity, datosComprador);
+    const checkoutAttemptId = validateCheckoutAttempt(rawAttemptId);
+    if (checkoutAttemptId) {
+      attempt = { userId: req.user._id, eventId, checkoutAttemptId };
+      const existing = await Order.findOne(attempt).select('numeroOrden');
+      if (existing) return res.json({ orderId: existing.numeroOrden });
+    }
     const { cantidad } = checkout;
 
     const evento = await Event.findById(eventId);
@@ -60,11 +68,14 @@ const createPreference = async (req, res) => {
       }
     });
 
-    const checkoutUrl = result.sandbox_init_point ? new URL(result.sandbox_init_point) : null;
-    if (checkoutUrl?.protocol !== 'https:' || !/^sandbox\.mercadopago\.com(?:\.ar)?$/.test(checkoutUrl.hostname)) {
+    const checkoutUrl = typeof result.sandbox_init_point === 'string' && URL.canParse(result.sandbox_init_point)
+      ? new URL(result.sandbox_init_point) : null;
+    if (!checkoutUrl || !sandboxOrigins.has(checkoutUrl.origin) || checkoutUrl.username || checkoutUrl.password || !result.id) {
       return res.status(502).json({ mensaje: 'Mercado Pago no devolvió un enlace válido de prueba.' });
     }
-    await mongoose.connection.transaction(async session => {
+    const existingOrder = await mongoose.connection.transaction(async session => {
+      const existing = attempt && await Order.findOne(attempt).select('numeroOrden').session(session);
+      if (existing) return existing;
       // Serializa la creación de la orden con cambios de precio, inventario y borrado.
       const current = await Event.findOneAndUpdate(
         { _id: eventId, stock: { $gte: cantidad }, precio: evento.precio },
@@ -77,6 +88,7 @@ const createPreference = async (req, res) => {
         _id: orderId,
         userId: req.user._id,
         eventId,
+        checkoutAttemptId,
         ...checkout,
         subtotal,
         total,
@@ -85,7 +97,9 @@ const createPreference = async (req, res) => {
         metodoPago: 'mercadopago',
         mpPreferenceId: result.id
       }).save({ session });
+      return null;
     });
+    if (existingOrder) return res.json({ orderId: existingOrder.numeroOrden });
 
     res.status(200).json({
       preferenceId: result.id,
@@ -93,10 +107,15 @@ const createPreference = async (req, res) => {
     });
 
   } catch (error) {
+    if (error.code === 11000 && attempt) {
+      const existing = await Order.findOne(attempt).select('numeroOrden');
+      if (existing) return res.json({ orderId: existing.numeroOrden });
+    }
     const checkoutStatus = error.checkoutStatus || (error.status === 400 ? 400 : null);
     if (checkoutStatus) return res.status(checkoutStatus).json({ mensaje: error.message });
-    console.error('Error al crear preferencia de Mercado Pago:', error.status, error.code);
-    const credencialRechazada = error.status === 401 || error.status === 403;
+    const providerStatus = Number(error.status);
+    console.error('Error al crear preferencia de Mercado Pago:', error.name, providerStatus || 'sin estado');
+    const credencialRechazada = providerStatus === 401 || providerStatus === 403;
     res.status(502).json({
       mensaje: credencialRechazada
         ? 'Mercado Pago rechazó el Access Token. Revisá las credenciales de prueba de Checkout Pro.'

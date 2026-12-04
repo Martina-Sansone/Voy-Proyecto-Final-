@@ -23,6 +23,7 @@ export default function CheckoutPaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const checkoutAttemptId = location.state?.checkoutAttemptId;
 
   // Carga el evento si llegamos por navegación directa
   useEffect(() => {
@@ -36,13 +37,13 @@ export default function CheckoutPaymentPage() {
 
   // Si no existen los datos del comprador previos, redirige a Paso 2 para rellenarlos
   useEffect(() => {
-    if (!loading && !compradorData) {
+    if (!loading && (!compradorData || !checkoutAttemptId)) {
       navigate(`/events/${id}/checkout/datos`, {
-        state: { eventData, cantidad },
+        state: { eventData, cantidad, compradorData, checkoutAttemptId },
         replace: true,
       });
     }
-  }, [compradorData, loading, id, eventData, cantidad, navigate]);
+  }, [compradorData, checkoutAttemptId, loading, id, eventData, cantidad, navigate]);
 
   function handleVolver() {
     navigate(`/events/${id}/checkout/datos`, {
@@ -50,13 +51,14 @@ export default function CheckoutPaymentPage() {
         eventData,
         cantidad,
         compradorData,
+        checkoutAttemptId,
       },
     });
   }
 
   async function handleConfirmar(e) {
     e.preventDefault();
-    if (!paymentMethod || isSubmitting) return;
+    if (!paymentMethod || isSubmitting || !checkoutAttemptId) return;
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -65,13 +67,18 @@ export default function CheckoutPaymentPage() {
       eventId: id,
       cantidad,
       datosComprador: compradorData,
+      checkoutAttemptId,
     };
 
     try {
       if (paymentMethod === 'MercadoPago') {
         const mpResponse = await createPaymentPreference(payload);
+        if (mpResponse?.orderId) {
+          navigate('/compra/confirmacion?orderId=' + encodeURIComponent(mpResponse.orderId), { replace: true });
+          return;
+        }
         if (mpResponse && mpResponse.initPoint) {
-          window.location.href = mpResponse.initPoint;
+          window.location.replace(mpResponse.initPoint);
           return;
         }
         throw new Error('No se recibió un enlace de prueba de Mercado Pago.');
@@ -90,7 +97,7 @@ export default function CheckoutPaymentPage() {
     }
   }
 
-  if (loading || !compradorData) {
+  if (loading || !compradorData || !checkoutAttemptId) {
     return (
       <div className={styles.loadingRoot}>
         <div className={styles.loadingPulse} />

@@ -109,6 +109,22 @@ describe('Integraciones con proveedores simulados', function () {
     assert.equal(await stock(), 0);
   });
 
+  it('recupera el comprobante al reintentar un checkout de Mercado Pago sin abrir otro pago', async () => {
+    let sdkCalls = 0;
+    Preference.prototype.create = async () => {
+      sdkCalls++;
+      return { id: 'pref-qa', sandbox_init_point: sandboxUrl };
+    };
+    const checkoutAttemptId = 'ecfed49e-4ebb-485e-a515-dd0864b2ce01';
+    await preferenceFor({ checkoutAttemptId }).expect(200, { preferenceId: 'pref-qa', initPoint: sandboxUrl });
+    const { body: retry } = await preferenceFor({ checkoutAttemptId }).expect(200);
+    const { body: orders } = await call('get', '/orders/mis-ordenes', 'fan').expect(200);
+    assert.equal(sdkCalls, 1);
+    assert.equal(orders.length, 1);
+    assert.deepEqual(retry, { orderId: orders[0].numeroOrden });
+    assert.equal(orders[0].estadoPago, 'PENDIENTE');
+  });
+
   it('valida parámetros y stock y no crea una orden si el SDK rechaza o falta la URL sandbox', async () => {
     let sdkCalls = 0;
     Preference.prototype.create = async () => {
@@ -121,6 +137,10 @@ describe('Integraciones con proveedores simulados', function () {
     await preferenceFor({ eventId: qa.events.past._id }).expect(409);
     assert.equal(sdkCalls, 0);
     await preferenceFor().expect(502);
+    for (const sandbox_init_point of ['sin-url', 'https://www.mercadopago.com.ar/checkout/', 'https://usuario@sandbox.mercadopago.com.ar/checkout/']) {
+      Preference.prototype.create = async () => ({ id: 'pref-invalida', sandbox_init_point });
+      await preferenceFor().expect(502);
+    }
     Preference.prototype.create = async () => {
       throw Object.assign(new Error('Credencial de prueba rechazada'), { status: 401 });
     };

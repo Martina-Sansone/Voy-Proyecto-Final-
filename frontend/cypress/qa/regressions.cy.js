@@ -41,6 +41,57 @@ describe('Regresiones de VOY', () => {
     });
   });
 
+  it('separa las acciones del comprobante en móvil y escritorio y permite enfocarlas', function () {
+    const { users, events } = this.fixtures;
+    directOrder(events, users.fan).then(({ body }) => {
+      visitAs('/compra/confirmacion?orderId=' + body.numeroOrden, users.fan);
+      cy.viewport(360, 780);
+      const history = () => cy.contains('a', 'IR A MI HISTORIAL');
+      const catalogue = () => cy.contains('a', 'VER EVENTOS');
+      history().then(link => {
+        const first = link[0].getBoundingClientRect();
+        catalogue().should(next => expect(next[0].getBoundingClientRect().top - first.bottom).to.be.at.least(12));
+      });
+      history().focus().should('be.focused');
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      catalogue().should('be.focused');
+      cy.viewport(1280, 800);
+      history().then(link => {
+        const first = link[0].getBoundingClientRect();
+        catalogue().should(next => expect(next[0].getBoundingClientRect().left - first.right).to.be.at.least(12));
+      });
+    });
+  });
+
+  it('recupera la misma reserva al volver atrás y confirmar otra vez', function () {
+    const { users, events } = this.fixtures;
+    cy.intercept('POST', '**/api/orders').as('reserve');
+    buyerForm(events, users.fan);
+    fillBuyer();
+    cy.contains('button', 'CONTINUAR AL PAGO').click();
+    cy.contains('button', 'Pago en Puerta').click();
+    cy.contains('button', 'CONFIRMAR RESERVA').click();
+    cy.wait('@reserve').then(({ response }) => {
+      expect(response.statusCode).to.eq(201);
+      const order = response.body.numeroOrden;
+      cy.location('search').should('include', order);
+      cy.go('back');
+      cy.location('pathname').should('match', /\/checkout\/datos$/);
+      fillBuyer();
+      cy.contains('button', 'CONTINUAR AL PAGO').click();
+      cy.contains('button', 'Pago en Puerta').click();
+      cy.contains('button', 'CONFIRMAR RESERVA').click();
+      cy.wait('@reserve').then(retry => {
+        expect(retry.response.statusCode).to.eq(200);
+        expect(retry.response.body.numeroOrden).to.eq(order);
+      });
+      cy.reload();
+      cy.contains('h1', 'RESERVA CONFIRMADA').should('be.visible');
+      api('GET', '/orders/mis-ordenes', users.fan).its('body').should('have.length', 1);
+      api('GET', '/events/' + events.paid).its('body.stock').should('eq', 4);
+    });
+  });
+
   it('REG-03: cancelar desde el panel conserva el evento y su orden', function () {
     const { users, events } = this.fixtures;
     directOrder(events, users.fan).then(({ body }) => {

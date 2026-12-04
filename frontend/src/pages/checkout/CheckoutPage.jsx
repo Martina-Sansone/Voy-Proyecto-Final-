@@ -15,8 +15,15 @@ export default function CheckoutPage() {
   const location = useLocation();
 
   const [eventData, setEventData] = useState(location.state?.eventData ?? null);
-  const [cantidad,  setCantidad]  = useState(1);
+  const [cantidad,  setCantidad]  = useState(location.state?.cantidad ?? 1);
   const [loading,   setLoading]   = useState(!eventData);
+  const checkoutAttemptId = location.state?.checkoutAttemptId;
+
+  useEffect(() => {
+    if (!checkoutAttemptId) navigate(location.pathname, {
+      replace: true, state: { ...location.state, checkoutAttemptId: crypto.randomUUID() }
+    });
+  }, [checkoutAttemptId, location.pathname, location.state, navigate]);
 
   // Si llegamos sin state (navegación directa), cargamos el evento
   useEffect(() => {
@@ -36,8 +43,9 @@ export default function CheckoutPage() {
   function increment() { setCantidad(q => Math.min(maxStock, q + 1)); }
 
   function handleContinuar() {
+    if (!checkoutAttemptId) return;
     navigate(`/events/${id}/checkout/datos`, {
-      state: { eventData, cantidad },
+      state: { eventData, cantidad, compradorData: location.state?.compradorData, checkoutAttemptId },
     });
   }
 

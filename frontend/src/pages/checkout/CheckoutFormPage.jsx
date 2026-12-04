@@ -28,6 +28,13 @@ export default function CheckoutFormPage() {
   });
 
   const [errors, setErrors] = useState({});
+  const checkoutAttemptId = location.state?.checkoutAttemptId;
+
+  useEffect(() => {
+    if (!checkoutAttemptId) navigate(location.pathname, {
+      replace: true, state: { ...location.state, checkoutAttemptId: crypto.randomUUID() }
+    });
+  }, [checkoutAttemptId, location.pathname, location.state, navigate]);
 
   useEffect(() => {
     if (!eventData && id) {
@@ -98,6 +105,7 @@ export default function CheckoutFormPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (!checkoutAttemptId) return;
 
     const errs = validate();
 
@@ -112,6 +120,7 @@ export default function CheckoutFormPage() {
         eventData,
         cantidad,
         compradorData: form,
+        checkoutAttemptId,
       },
     });
   }
@@ -123,6 +132,7 @@ export default function CheckoutFormPage() {
         eventData,
         cantidad,
         compradorData: form,
+        checkoutAttemptId,
       },
     });
   }

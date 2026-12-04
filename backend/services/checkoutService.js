@@ -27,4 +27,12 @@ function calculateOrderAmounts(price, quantity) {
   return { subtotal, cargoServicio, total: subtotal + cargoServicio };
 }
 
-module.exports = { validateCheckout, calculateOrderAmounts };
+function validateCheckoutAttempt(id) {
+  if (id === undefined) return undefined;
+  if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) {
+    throw Object.assign(new Error('El identificador del checkout no es válido. Volvé al evento e intentá de nuevo.'), { status: 400 });
+  }
+  return id.toLowerCase();
+}
+
+module.exports = { validateCheckout, calculateOrderAmounts, validateCheckoutAttempt };

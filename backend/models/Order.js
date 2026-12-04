@@ -26,6 +26,7 @@ const orderSchema = new mongoose.Schema({
   subtotal: { type: Number, required: true },
   total: { type: Number, required: true },
   numeroOrden: { type: String, required: true, unique: true },
+  checkoutAttemptId: String,
   
   // ---CAMPOS MP---
   estadoPago: {
@@ -49,5 +50,9 @@ const orderSchema = new mongoose.Schema({
 });
 
 orderSchema.index({ eventId: 1, estadoPago: 1 });
+orderSchema.index({ userId: 1, eventId: 1, checkoutAttemptId: 1 }, {
+  unique: true,
+  partialFilterExpression: { checkoutAttemptId: { $type: 'string' } }
+});
 
 module.exports = mongoose.model('Order', orderSchema);
