@@ -3,6 +3,20 @@ import { api, reset, testImage, visitAs } from './helpers';
 describe('Directorio, actividad social y publicaciones', () => {
   beforeEach(reset);
 
+  it('reutiliza los destacados al volver del directorio', function () {
+    cy.intercept({ method: 'GET', pathname: '/api/users/artists', query: { sort: 'popular' } }).as('highlights');
+    cy.intercept({ method: 'GET', pathname: '/api/users/artists', query: { sort: 'name' } }).as('directory');
+    cy.intercept({ method: 'GET', pathname: '/api/events', query: { limit: '3' } }).as('highlightsEvents');
+    visitAs('/artists', this.fixtures.users.fan);
+    cy.wait(['@highlights', '@highlightsEvents']);
+    cy.contains('nav a', 'Directorio').click();
+    cy.wait('@directory');
+    cy.contains('nav a', 'Descubrir').click();
+    cy.get('[aria-label="Destacados de la escena"]').contains('Banda QA').should('be.visible');
+    cy.get('@highlights.all').should('have.length', 1);
+    cy.get('@highlightsEvents.all').should('have.length', 1);
+  });
+
   it('permite buscar artistas públicos y ofrece la acción correspondiente en el feed personal vacío', function () {
     cy.visit('/artists?tab=directory');
     cy.get('input[placeholder="Escribí un nombre"]').type('Banda QA');
@@ -18,7 +32,7 @@ describe('Directorio, actividad social y publicaciones', () => {
     cy.window().its('history.state.usr.from.search').should('eq', '?tab=following');
     visitAs('/artists?tab=following', this.fixtures.users.fan);
     cy.get('[aria-label="Tu feed todavía está vacío"]').contains('a', 'Descubrí artistas').click();
-    cy.location('search').should('eq', '?tab=directory');
+    cy.location('search').should('eq', '?tab=discover');
   });
 
   it('lista solo las próximas fechas vinculadas y retira un show al cancelarlo', function () {
@@ -130,6 +144,9 @@ describe('Directorio, actividad social y publicaciones', () => {
   it('sigue a un artista, ve su feed y quita su reacción y seguimiento', function () {
     const { fan, artist } = this.fixtures.users;
     api('POST', '/posts', artist, { text: 'Anuncio de la banda' });
+    cy.visit('/artists');
+    cy.contains('article', 'Anuncio de la banda').find('a[aria-label^="Corazón, 0 reacciones"]').click();
+    cy.location('pathname').should('eq', '/register');
     visitAs('/profile/artist', fan);
     cy.get('button[aria-label="Seguir usuario"]').click();
     cy.get('button[aria-label="Dejar de seguir"]').should('be.visible');
@@ -138,8 +155,12 @@ describe('Directorio, actividad social y publicaciones', () => {
     cy.visit('/profile/artist/followers');
     cy.contains('Fan QA').should('be.visible');
     cy.visit('/artists?tab=following');
+    cy.intercept('PUT', '**/api/posts/*/reaction', req => req.continue(res => res.setDelay(600))).as('react');
     cy.contains('article', 'Anuncio de la banda').within(() => {
       cy.get('button[aria-label="Corazón, 0 reacciones"]').click();
+      cy.contains('[role="status"]', 'Guardando reacción…').should('be.visible');
+      cy.get('button[aria-label="Corazón, 0 reacciones"]').should('be.disabled').and('have.attr', 'aria-pressed', 'false');
+      cy.wait('@react');
       cy.get('button[aria-label="Corazón, 1 reacciones"]').should('have.attr', 'aria-pressed', 'true');
     });
     cy.reload();

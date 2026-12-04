@@ -15,7 +15,7 @@ const tabs = [
   ['directory', 'Directorio']
 ];
 
-function ArtistDirectory() {
+function ArtistDirectory({ onFollow }) {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('');
   const [sort, setSort] = useState('name');
@@ -44,7 +44,7 @@ function ArtistDirectory() {
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
-    }, 180);
+    }, query ? 180 : 0);
     return () => {
       clearTimeout(timeout);
       controller.abort();
@@ -67,6 +67,7 @@ function ArtistDirectory() {
 
   function updateFollow(id, state) {
     setArtists(current => current.map(artist => artist._id === id ? { ...artist, ...state } : artist));
+    onFollow({ id, ...state });
     if (sort === 'popular') setRetry(value => value + 1);
   }
 
@@ -122,28 +123,45 @@ function ArtistDirectory() {
   );
 }
 
-function ExploreHighlights() {
+function ExploreHighlights({ visible, followChange }) {
   const { user, isAuthenticated } = useAuth();
   const [artists, setArtists] = useState(null);
   const [events, setEvents] = useState(null);
+  const [visited, setVisited] = useState(visible);
   const viewerId = user?._id || user?.id;
 
   useEffect(() => {
+    if (visible) setVisited(true);
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visited) return;
     const controller = new AbortController();
     fetchArtistDirectory({ sort: 'popular' }, controller.signal)
-      .then(data => setArtists(data.artists.filter(artist => artist._id !== viewerId && !artist.isFollowing).slice(0, 3)))
+      .then(data => {
+        if (!controller.signal.aborted) setArtists(data.artists);
+      })
       .catch(() => { if (!controller.signal.aborted) setArtists([]); });
     fetchEvents({ limit: 3 }, controller.signal)
       .then(setEvents)
       .catch(() => { if (!controller.signal.aborted) setEvents([]); });
     return () => controller.abort();
-  }, [viewerId, isAuthenticated]);
+  }, [viewerId, isAuthenticated, visited]);
+
+  useEffect(() => {
+    if (!followChange) return;
+    setArtists(current => current?.map(artist => artist._id === followChange.id
+      ? { ...artist, isFollowing: followChange.isFollowing } : artist) ?? null);
+  }, [followChange]);
+
+  if (!visible) return null;
+  const suggestions = artists?.filter(artist => artist._id !== viewerId && !artist.isFollowing).slice(0, 3);
 
   return (
     <aside className={styles.highlights} aria-label="Destacados de la escena">
       <section className={`${styles.card} ${styles.highlightPanel}`} aria-labelledby="explore-featured-artists">
         <h2 id="explore-featured-artists">Artistas para descubrir</h2>
-        {artists === null ? <p role="status">Cargando artistas…</p> : artists.map(artist => {
+        {artists === null ? <p role="status">Cargando artistas…</p> : suggestions.map(artist => {
           const avatar = artistAvatarSource(artist);
           return (
             <Link className={styles.highlightLink} key={artist._id} to={`/profile/id/${artist._id}`}>
@@ -180,6 +198,7 @@ export default function ExploreArtistsPage() {
   const [params] = useSearchParams();
   const requested = params.get('tab');
   const active = tabs.some(([key]) => key === requested) ? requested : 'discover';
+  const [followChange, setFollowChange] = useState(null);
 
   return (
     <>
@@ -195,12 +214,10 @@ export default function ExploreArtistsPage() {
             ))}
           </nav>
         </div>
-        {active === 'directory' ? <ArtistDirectory /> : (
-          <div className={styles.exploreLayout}>
-            <PostList key={active} scope={active} />
-            <ExploreHighlights />
-          </div>
-        )}
+        <div className={active === 'directory' ? undefined : styles.exploreLayout}>
+          {active === 'directory' ? <ArtistDirectory onFollow={setFollowChange} /> : <PostList key={active} scope={active} />}
+          <ExploreHighlights visible={active !== 'directory'} followChange={followChange} />
+        </div>
       </main>
     </>
   );

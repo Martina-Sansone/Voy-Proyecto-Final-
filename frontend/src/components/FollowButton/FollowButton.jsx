@@ -43,16 +43,20 @@ export default function FollowButton({ userId, isFollowing: following, compact =
 
   if (compact) {
     return (
+      <>
       <button
         className={`${styles.compactBtn} ${following ? styles.compactFollowing : styles.compactNotFollowing}`}
         onClick={handleToggle}
         disabled={loading}
+        aria-busy={loading}
         title={following ? "Siguiendo (Clic para dejar de seguir)" : "Seguir usuario"}
         aria-label={following ? "Dejar de seguir" : "Seguir usuario"}
         type="button"
       >
         {following ? <UserCheckIcon size={15} color="#00FF9F" /> : <UserPlusIcon size={15} color="#000" />}
       </button>
+      {error && <span role="alert">No se pudo actualizar el seguimiento.</span>}
+      </>
     );
   }
 
@@ -62,10 +66,11 @@ export default function FollowButton({ userId, isFollowing: following, compact =
         className={`${styles.btn} ${following ? styles.following : styles.notFollowing}`}
         onClick={handleToggle}
         disabled={loading}
+        aria-busy={loading}
         aria-label={following ? "Dejar de seguir" : "Seguir usuario"}
         type="button"
       >
-        {following ? "SIGUIENDO" : "SEGUIR"}
+        {loading ? "GUARDANDO…" : following ? "SIGUIENDO" : "SEGUIR"}
       </button>
       {error && <span role="alert">No se pudo actualizar el seguimiento.</span>}
     </div>

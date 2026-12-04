@@ -168,10 +168,9 @@ function PostEditor({ post, onSave, onCancel }) {
 
 function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false }) {
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
   const { author } = post;
-  const [pendingReaction, setPendingReaction] = useState(null);
-  const reacting = pendingReaction !== null;
-  const visibleReaction = reacting ? pendingReaction.emoji : post.myReaction;
+  const [reacting, setReacting] = useState(false);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const displayName = author.nombreArtistico || author.nombre || 'Tu perfil';
@@ -185,14 +184,14 @@ function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false
   async function react(emoji) {
     if (reacting) return;
     const nextReaction = post.myReaction === emoji ? null : emoji;
-    setPendingReaction({ emoji: nextReaction });
+    setReacting(true);
     setError('');
     try {
       onUpdate(post._id, await changeReaction(post._id, nextReaction));
     } catch (requestError) {
       setError(errorMessage(requestError, 'No se pudo guardar la reacción.'));
     } finally {
-      setPendingReaction(null);
+      setReacting(false);
     }
   }
 
@@ -226,15 +225,22 @@ function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false
       {post.poll && <PostPoll id={post._id} poll={post.poll} authorId={author._id} onUpdate={onUpdate} preview={preview} />}
       <div className={styles.reactions} aria-label="Reacciones">
         {REACTIONS.map(([emoji, label]) => {
-          const count = (post.reactionCounts[emoji] || 0)
-            + Number(visibleReaction === emoji) - Number(post.myReaction === emoji);
-          return isAuthenticated && !preview ? (
-            <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={visibleReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
+          const count = post.reactionCounts[emoji] || 0;
+          if (preview) return <span className={styles.reactionCount} key={emoji} aria-label={`${label}, ${count} reacciones`}>{emoji} {count}</span>;
+          if (!isAuthenticated) return (
+            <Link key={emoji} className={styles.button} to="/register" state={{ from: location }}
+              aria-label={`${label}, ${count} reacciones. Registrate para reaccionar`}>
+              {emoji} {count}
+            </Link>
+          );
+          return (
+            <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={post.myReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
               {emoji} {count}
             </button>
-          ) : <span className={styles.reactionCount} key={emoji} aria-label={`${label}, ${count} reacciones`}>{emoji} {count}</span>;
+          );
         })}
       </div>
+      {reacting && <p className={styles.feedback} role="status">Guardando reacción…</p>}
       {canManage && <div className={styles.actions}>
         <button className={styles.button} type="button" onClick={() => onEdit(post)} disabled={deleting}>Editar</button>
         <button className={styles.button} type="button" onClick={remove} disabled={deleting}>{deleting ? 'Eliminando…' : 'Eliminar'}</button>
@@ -332,7 +338,7 @@ export default function PostList({ scope, artistId, canPublish = false, createRe
         ) : scope === 'following' ? (
           <EmptyPanel icon={Radio} title="Tu feed todavía está vacío"
             text="Seguí a los artistas que te mueven para ver acá sus adelantos, fechas y encuestas."
-            action={{ label: 'Descubrí artistas', to: '/artists?tab=directory' }} />
+            action={{ label: 'Descubrí artistas', to: '/artists?tab=discover' }} />
         ) : <p>Todavía no hay publicaciones.</p>
       )}
       {!loading && posts.map(post => editor?._id === post._id
