@@ -16,6 +16,7 @@
   padding-bottom: 16px;
   margin-bottom: 24px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
@@ -129,6 +130,12 @@
   margin-top: 6px;
 }
 
+.metricDescription {
+  margin: 4px 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: 12px;
+}
+
 /* Event List */
 .sectionTitle {
   font-size: 16px;
@@ -136,45 +143,6 @@
   text-transform: uppercase;
   margin-bottom: 16px;
   letter-spacing: 0.05em;
-}
-
-.emptyStateCard {
-  text-align: center;
-  padding: 40px 24px;
-  border: 1px dashed rgba(0, 229, 255, 0.35);
-  background: rgba(18, 20, 28, 0.6);
-  backdrop-filter: blur(16px);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  transition: border-color 0.3s ease;
-}
-
-.emptyStateCard:hover {
-  border-color: rgba(0, 229, 255, 0.6);
-}
-
-.emptyStateIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(0, 255, 159, 0.1);
-  border: 1px solid rgba(0, 255, 159, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 20px rgba(0, 255, 159, 0.2);
-}
-
-.emptyStateText {
-  color: #888;
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
 }
 
 .eventsGrid {

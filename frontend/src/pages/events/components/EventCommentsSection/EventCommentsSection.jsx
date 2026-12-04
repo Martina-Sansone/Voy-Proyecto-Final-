@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
 import { addEventComment, deleteEventComment } from '../../../../services/eventService';
 import { TrashIcon, ChatBubbleIcon } from '../../../../components/icons';
+import { PreviewPanel } from '../../../../design-system';
 import styles from './EventCommentsSection.module.css';
 
 function formatDate(dateStr) {
@@ -15,6 +16,47 @@ function formatDate(dateStr) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function CommentCard({ text, author, date, onDelete, preview = false }) {
+  const name = author?.nombre || 'Usuario';
+  const username = author?.username || author?.id || author?._id;
+  const avatar = author?.avatar || author?.avatarUrl || author?.fotoPerfil;
+  const avatarColor = author?.avatarColor || 'transparent';
+  const avatarStyle = avatarColor !== 'transparent' ? { background: avatarColor, padding: '2px' } : { background: '#1a1d29' };
+  const role = author?.role || author?.rol;
+  const [roleLabel, roleBadge] = role === 'artist' ? ['ARTISTA', styles.roleBadgeArtist]
+    : role === 'producer' ? ['PRODUCTOR', styles.roleBadgeProducer] : ['FAN', styles.roleBadgeFan];
+  const identity = <>
+    <span className={styles.authorName}>{name}</span>
+    {author?.username && <span className={styles.authorUsername}>@{author.username}</span>}
+    <span className={`${styles.roleBadge} ${roleBadge}`}>{roleLabel}</span>
+  </>;
+
+  return (
+    <div className={styles.commentCard}>
+      <div className={styles.avatarSquare} style={avatarStyle}>
+        {avatar ? <img src={avatar} alt="" className={styles.avatarImg} /> : name.charAt(0).toUpperCase()}
+      </div>
+      <div className={styles.commentBody}>
+        <div className={styles.commentHeader}>
+          {preview || !username ? <div className={styles.authorLink}>{identity}</div>
+            : <Link to={`/profile/${username}`} className={styles.authorLink}>{identity}</Link>}
+          {!preview && (
+            <div className={styles.commentMeta}>
+              <span className={styles.timeAgo}>{formatDate(date)}</span>
+              {onDelete && (
+                <button type="button" className={styles.deleteBtn} onClick={onDelete} title="Eliminar comentario">
+                  <TrashIcon size={14} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+        <div className={styles.commentText}>{text}</div>
+      </div>
+    </div>
+  );
 }
 
 export default function EventCommentsSection({ eventId, initialComments = [], eventCreatorId }) {
@@ -97,6 +139,13 @@ export default function EventCommentsSection({ eventId, initialComments = [], ev
                 {isSubmitting ? 'PUBLICANDO...' : 'PUBLICAR COMENTARIO'}
               </button>
             </div>
+            {text.trim() && (
+              <div className={styles.commentPreview}>
+                <PreviewPanel title="Así se va a leer tu comentario">
+                  <CommentCard text={text.trim()} author={user} preview />
+                </PreviewPanel>
+              </div>
+            )}
           </form>
         ) : (
           <div className={styles.formFooter} style={{ justifyContent: 'center' }}>
@@ -114,69 +163,13 @@ export default function EventCommentsSection({ eventId, initialComments = [], ev
         </div>
       ) : (
         <div className={styles.commentsList}>
-          {comments.map((comment) => {
-            const author = comment.usuario;
-            const authorName = author?.nombre || 'Usuario';
-            const username = author?.username || author?.id;
-            const avatarColor = author?.avatarColor || 'transparent';
-            const avatarStyle = avatarColor !== 'transparent'
-              ? { background: avatarColor, padding: '2px' }
-              : { background: '#1a1d29' };
-            const profilePath = username ? `/profile/${username}` : '#';
-
-            const isAuthor = user && (user._id === author?.id || user.id === author?.id);
-            const isOwner = user && (user._id === eventCreatorId || user.id === eventCreatorId);
-
-            const role = author?.role || author?.rol;
-            const roleBadgeClass = role === 'artist'
-              ? styles.roleBadgeArtist
-              : role === 'producer'
-              ? styles.roleBadgeProducer
-              : styles.roleBadgeFan;
-
-            const roleLabel = role === 'artist' ? 'ARTISTA' : role === 'producer' ? 'PRODUCTOR' : 'FAN';
-
-            return (
-              <div key={comment.id || comment._id} className={styles.commentCard}>
-                <div className={styles.avatarSquare} style={avatarStyle}>
-                  {author?.avatar ? (
-                    <img src={author.avatar} alt={authorName} className={styles.avatarImg} />
-                  ) : (
-                    authorName.charAt(0).toUpperCase()
-                  )}
-                </div>
-
-                <div className={styles.commentBody}>
-                  <div className={styles.commentHeader}>
-                    <Link to={profilePath} className={styles.authorLink}>
-                      <span className={styles.authorName}>{authorName}</span>
-                      {author?.username && (
-                        <span className={styles.authorUsername}>@{author.username}</span>
-                      )}
-                      <span className={`${styles.roleBadge} ${roleBadgeClass}`}>
-                        {roleLabel}
-                      </span>
-                    </Link>
-
-                    <div className={styles.commentMeta}>
-                      <span className={styles.timeAgo}>{formatDate(comment.createdAt)}</span>
-                      {(isAuthor || isOwner) && (
-                        <button
-                          type="button"
-                          className={styles.deleteBtn}
-                          onClick={() => handleDelete(comment.id || comment._id)}
-                          title="Eliminar comentario"
-                        >
-                          <TrashIcon size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className={styles.commentText}>{comment.texto}</div>
-                </div>
-              </div>
-            );
+          {comments.map(comment => {
+            const authorId = comment.usuario?.id;
+            const userId = user?._id || user?.id;
+            const canDelete = userId && (userId === authorId || userId === eventCreatorId);
+            const id = comment.id || comment._id;
+            return <CommentCard key={id} text={comment.texto} author={comment.usuario}
+              date={comment.createdAt} onDelete={canDelete ? () => handleDelete(id) : undefined} />;
           })}
         </div>
       )}

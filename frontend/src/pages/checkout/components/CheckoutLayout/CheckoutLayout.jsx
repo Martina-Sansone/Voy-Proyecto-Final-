@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, Ticket } from 'lucide-react';
 import { formatPrice } from '../../../../utils/helpers';
 import styles from './CheckoutLayout.module.css';
 
@@ -136,7 +136,10 @@ export default function CheckoutLayout({ currentStep, eventData, cantidad = 1, c
 
         {/* Columna derecha — sidebar de resumen (pasos 1-3) */}
         {showSidebar && (
-          <aside className={styles.sidebar}>
+          <aside className={styles.sidebar} aria-labelledby="checkout-summary-title">
+            <h2 id="checkout-summary-title" className={styles.summaryHeading}>
+              <Ticket size={19} aria-hidden="true" /> Resumen de entradas
+            </h2>
 
             {/* Imagen full-width con gradiente y artistas superpuestos */}
             <div className={styles.sidebarHero}>
@@ -169,7 +172,7 @@ export default function CheckoutLayout({ currentStep, eventData, cantidad = 1, c
             )}
 
             {/* Nombre del evento */}
-            <h2 className={styles.sidebarEventName}>{eventData?.title}</h2>
+            <h3 className={styles.sidebarEventName}>{eventData?.title}</h3>
 
             {/* Fecha y venue */}
             <div className={styles.sidebarMeta}>
@@ -197,7 +200,7 @@ export default function CheckoutLayout({ currentStep, eventData, cantidad = 1, c
               </div>
               <div className={`${styles.priceRow} ${styles.priceRowTotal}`}>
                 <span>TOTAL</span>
-                <span className={styles.totalAmount}>{formatPrice(total)}</span>
+                <span className={styles.totalAmount} aria-live="polite">{formatPrice(total)}</span>
               </div>
             </div>
 

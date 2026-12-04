@@ -219,13 +219,28 @@
 
 /* ── SIDEBAR ───────────────────────────────────────────────────────────────── */
 .sidebar {
-  background: var(--ds-color-bg-surface);
-  border: 1px solid var(--ds-color-border-editorial);
+  background: linear-gradient(125deg, color-mix(in srgb, #a3e635 9%, transparent), transparent 65%),
+    var(--ds-color-bg-surface-muted);
+  border: 1px solid color-mix(in srgb, var(--ds-color-text-secondary) 40%, transparent);
+  border-radius: 14px;
   overflow: hidden;
   position: sticky;
   top: 1.5rem;
   align-self: start;
 }
+
+.summaryHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--ds-font-family-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.summaryHeading svg { color: var(--ds-color-text-primary); flex-shrink: 0; }
 
 /* Imagen full-width con gradiente */
 .sidebarHero {

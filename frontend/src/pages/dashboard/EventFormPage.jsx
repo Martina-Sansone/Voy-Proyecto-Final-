@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import EditorialHeader from "../../design-system/composites/EditorialHeader/EditorialHeader";
 import Container from "../../design-system/layout/Container/Container";
+import { ImageUpload } from "../../design-system";
 import { fetchEventById, createEvent, updateEvent } from "../../services/eventService";
 import { MapPinIcon, TrashIcon, PlusIcon, CalendarIcon, TicketIcon, DiscIcon, EyeIcon, PeopleIcon, DollarIcon } from "../../components/icons";
 import EventMapPreview from "../../components/EventMapPreview/EventMapPreview";
+import EventDraftPreview from "./EventDraftPreview";
 import styles from "./EventFormPage.module.css";
 
 import { fetchRegisteredArtists } from "../../services/userService";
@@ -211,10 +213,7 @@ export default function EventFormPage() {
   };
 
   // Photo Uploader & Compressed Base64 Converter
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
+  const handleFileChange = ([file]) => {
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
@@ -248,8 +247,7 @@ export default function EventFormPage() {
     reader.readAsDataURL(file);
   };
 
-  const handleRemoveFlyer = (e) => {
-    e.preventDefault();
+  const handleRemoveFlyer = () => {
     setForm(prev => ({ ...prev, imagen: "" }));
     setFlyerPreview("");
   };
@@ -624,6 +622,7 @@ export default function EventFormPage() {
 
             {/* Right Column: Photo & Genres */}
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+              <EventDraftPreview form={form} artists={artists} genres={selectedGenres} flyer={flyerPreview} />
               
               {/* Sección 5: Flyer / Foto */}
               <div id="sec-flyer" className={styles.card}>
@@ -636,33 +635,14 @@ export default function EventFormPage() {
                 </div>
 
                 <div className={styles.field}>
-                  {flyerPreview ? (
+                  {flyerPreview && (
                     <div className={styles.previewWrapper}>
-                      <img src={flyerPreview} alt="Flyer Preview" className={styles.previewImg} />
-                      <button 
-                        type="button" 
-                        className={styles.removePreviewBtn} 
-                        onClick={handleRemoveFlyer}
-                        title="Quitar flyer"
-                      >
-                        &times;
-                      </button>
+                      <img src={flyerPreview} alt="Vista previa del flyer" className={styles.previewImg} />
                     </div>
-                  ) : (
-                    <label className={styles.uploadContainer}>
-                      <EyeIcon size={28} color="var(--ds-color-cyan-400)" />
-                      <span style={{ fontSize: "12px", fontWeight: "700", textTransform: "uppercase", color: "var(--ds-color-text-secondary)" }}>
-                        Seleccionar Flyer del Show
-                      </span>
-                      <span style={{ fontSize: "10px", color: "var(--ds-color-text-muted)" }}>Formatos recomendados: JPG, PNG</span>
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        className={styles.fileInput} 
-                        onChange={handleFileChange} 
-                      />
-                    </label>
                   )}
+                  <ImageUpload label="Flyer del show" hint={flyerPreview ? "Cambiar imagen" : "JPG o PNG recomendado"}
+                    selected={Boolean(flyerPreview)} disabled={loading} onSelect={handleFileChange}
+                    onRemove={handleRemoveFlyer} removeLabel="Quitar flyer" />
 
                   <div style={{ marginTop: '12px' }}>
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--ds-color-text-secondary)', display: 'block', marginBottom: '4px' }}>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import EditorialHeader from "../../design-system/composites/EditorialHeader/EditorialHeader";
 import Container from "../../design-system/layout/Container/Container";
+import { EmptyPanel } from "../../design-system";
 import { fetchMyEvents, updateEvent } from "../../services/eventService";
 import api from "../../services/api";
 import { CalendarIcon, MapPinIcon, TicketIcon, EditIcon, TrashIcon, PeopleIcon, DollarIcon, ClockIcon } from "../../components/icons";
@@ -93,6 +94,9 @@ export default function ProducerDashboard() {
             <span className={styles.eyebrow}>PRODUCTOR DIGITAL</span>
             <h1 className={styles.title}>PANEL PRODUCTOR</h1>
           </div>
+          <Link to="/events/create" className={styles.createBtn}>
+            + Crear evento
+          </Link>
         </div>
 
         {/* Metrics Grid */}
@@ -108,7 +112,7 @@ export default function ProducerDashboard() {
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricCardHeader}>
-              <span className={styles.metricLabel}>TICKETS VENDIDOS (MES)</span>
+              <span className={styles.metricLabel}>ENTRADAS COBRADAS (ESTE MES)</span>
               <div className={styles.metricIconWrapper}>
                 <TicketIcon size={16} color="#FFFFFF" />
               </div>
@@ -117,16 +121,17 @@ export default function ProducerDashboard() {
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricCardHeader}>
-              <span className={styles.metricLabel}>OCUPACIÓN DEL INVENTARIO</span>
+              <span className={styles.metricLabel}>INVENTARIO COMPROMETIDO</span>
               <div className={styles.metricIconWrapper}>
                 <PeopleIcon size={16} color="#A855F7" />
               </div>
             </div>
             <div className={styles.metricValue} style={{ color: "#A855F7" }}>{fillRate}%</div>
+            <p className={styles.metricDescription}>Incluye reservas pendientes que ocupan cupo.</p>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricCardHeader}>
-              <span className={styles.metricLabel}>INGRESOS TOTALES</span>
+              <span className={styles.metricLabel}>INGRESOS COBRADOS (HISTÓRICO)</span>
               <div className={styles.metricIconWrapper}>
                 <DollarIcon size={16} color="#00FF9F" />
               </div>
@@ -141,12 +146,9 @@ export default function ProducerDashboard() {
         {loading ? (
           <div style={{ textAlign: "center", padding: "30px", color: "#666" }}>Cargando eventos de la base de datos...</div>
         ) : events.length === 0 ? (
-          <div className={styles.emptyStateCard}>
-            <p className={styles.emptyStateText}>No tenés ningún evento creado todavía en la plataforma.</p>
-            <Link to="/events/create" className={styles.createBtn} style={{ display: "inline-block" }}>
-              + Crear mi primer show
-            </Link>
-          </div>
+          <EmptyPanel icon={CalendarIcon} heading="h3" title="Tu primera fecha arranca acá"
+            text="Armá el lineup, subí el flyer y llevá tu show a la cartelera."
+            action={{ label: 'Crear evento', to: '/events/create' }} />
         ) : (
           <div className={styles.eventsGrid}>
             {events.map((evt) => {

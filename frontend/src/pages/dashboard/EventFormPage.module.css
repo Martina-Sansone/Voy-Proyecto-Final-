@@ -332,30 +332,6 @@
 }
 
 /* File Upload & Preview */
-.uploadContainer {
-  border: 2px dashed rgba(0, 229, 255, 0.35);
-  border-radius: 0px;
-  padding: 32px 24px;
-  text-align: center;
-  background: rgba(10, 12, 18, 0.6);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.uploadContainer:hover {
-  border-color: var(--ds-color-cyan-400);
-  background: rgba(0, 229, 255, 0.04);
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
-}
-
-.fileInput {
-  display: none;
-}
-
 .previewWrapper {
   position: relative;
   width: 100%;
@@ -371,27 +347,47 @@
   display: block;
 }
 
-.removePreviewBtn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: rgba(0,0,0,0.8);
-  color: var(--ds-color-text-primary);
-  border: 1px solid var(--ds-color-border-editorial-mid);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+.draftSwitcher {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.removePreviewBtn:hover {
-  background: var(--ds-color-state-danger);
-  border-color: var(--ds-color-state-danger);
+.draftSwitcher button {
+  padding: 8px 12px;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  border-radius: 6px;
+  background: var(--ds-color-bg-canvas);
+  color: var(--ds-color-text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
+
+.draftSwitcher button[aria-pressed="true"] {
+  border-color: #a3e635;
+  background: #a3e635;
+  color: #121610;
+  font-weight: 700;
+}
+
+.draftDetail {
+  overflow: hidden;
+  border: 1px solid var(--ds-color-border-editorial-mid);
+  border-radius: 10px;
+  background: var(--ds-color-bg-canvas);
+}
+
+.draftDetail > img { display: block; width: 100%; max-height: 200px; object-fit: contain; }
+.draftContent { display: grid; gap: 12px; padding: 14px; }
+.draftContent :is(h3, h4, p) { margin: 0; }
+.draftContent p { white-space: pre-wrap; }
+.draftContent h4 { margin-bottom: 4px; }
+.draftContent ul { margin: 0; padding-left: 1.25rem; }
+.draftContent .draftMeta { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 0; list-style: none; }
+.draftMeta li { display: flex; align-items: center; gap: 6px; }
+.draftMeta svg { flex-shrink: 0; }
 
 /* Genres tag list */
 .genresSection {

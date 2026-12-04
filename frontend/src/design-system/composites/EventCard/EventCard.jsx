@@ -42,6 +42,7 @@ export default function EventCard({
   artists = [],
   highlighted = false,
   isLoading = false,
+  preview = false,
 }) {
   const navigate = useNavigate();
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -127,7 +128,7 @@ export default function EventCard({
              <span className={styles.artistsCount}>+ {artists.length} Artis{artists.length === 1 ? 'ta' : 'tas'}</span>
           )}
           <div style={{ marginLeft: 'auto' }}>
-            <Button variant="ghost" size="sm" onClick={() => id && navigate(`/events/${id}`)}>
+            <Button variant="ghost" size="sm" type="button" disabled={preview} onClick={() => id && navigate(`/events/${id}`)}>
               VER MÁS →
             </Button>
           </div>
