@@ -112,6 +112,19 @@ function ProfileLoader() {
   );
 }
 
+function EmptyEventList({ icon: Icon, title, children }) {
+  return (
+    <div className={styles.emptyState}>
+      <div className={styles.emptyIconWrapper} aria-hidden="true">
+        <Icon size={36} className={styles.emptyIcon} />
+      </div>
+      <h2 className={styles.emptyTitle} style={{ margin: 0 }}>{title}</h2>
+      <span className={styles.emptyText}>{children}</span>
+      <Link to="/events" className={styles.emptyLinkButton}>EXPLORAR CARTELERA →</Link>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
@@ -127,7 +140,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState('MI INFO');
   const [allEvents, setAllEvents] = useState([]);
   const [savedEvents, setSavedEvents] = useState(null);
-  const [orders, setOrders] = useState([]);
+  const [orderHistory, setOrderHistory] = useState(null);
   const [followState, setFollowState] = useState(null);
   const [createRequest, setCreateRequest] = useState(false);
 
@@ -203,12 +216,15 @@ export default function ProfilePage() {
   }, [isMyProfile, activeTab, user?.favoritos]);
 
   useEffect(() => {
-    if (isMyProfile && activeTab === 'HISTORIAL' && orders.length === 0) {
-      import('../../services/orderService').then(({ getMyOrders }) => {
-        getMyOrders().then(setOrders).catch(console.error);
-      });
-    }
-  }, [isMyProfile, activeTab, orders.length]);
+    if (!isMyProfile || activeTab !== 'HISTORIAL') return;
+    let active = true;
+    setOrderHistory(null);
+    import('../../services/orderService')
+      .then(({ getMyOrders }) => active ? getMyOrders() : undefined)
+      .then(orders => { if (active) setOrderHistory({ orders }); })
+      .catch(() => { if (active) setOrderHistory({ error: true }); });
+    return () => { active = false; };
+  }, [isMyProfile, activeTab, user?._id, user?.id]);
 
   if (isLoadingProfile) {
     return <ProfileLoader />;
@@ -642,16 +658,9 @@ export default function ProfilePage() {
             ) : isMyProfile && savedEvents.error ? (
               <p role="alert">No se pudieron cargar tus eventos guardados.</p>
             ) : favoriteEvents.length === 0 ? (
-              <div className={styles.emptyState}>
-                <div className={styles.emptyIconWrapper}>
-                  <HeartIcon size={36} className={styles.emptyIcon} />
-                </div>
-                <span className={styles.emptyTitle}>TUS GUARDADOS ESTÁN VACÍOS</span>
-                <span className={styles.emptyText}>Explorá la cartelera y guardá tus recitales o fechas favoritas para no perderte nada.</span>
-                <Link to="/events" className={styles.emptyLinkButton}>
-                  EXPLORAR CARTELERA →
-                </Link>
-              </div>
+              <EmptyEventList icon={HeartIcon} title="TUS GUARDADOS ESTÁN VACÍOS">
+                Explorá la cartelera y guardá tus recitales o fechas favoritas para no perderte nada.
+              </EmptyEventList>
             ) : (
               <div className={styles.eventsGrid}>
                 {favoriteEvents.map(evt => (
@@ -667,14 +676,17 @@ export default function ProfilePage() {
 
         {currentTab === 'HISTORIAL' && (
           <div className={styles.sectionBlock}>
-            <div className={styles.historyList}>
-              {orders.length === 0 ? (
-                <div className={styles.emptyState}>
-                  <TicketIcon size={32} className={styles.emptyIcon} />
-                  <span className={styles.emptyText}>Aún no tienes compras realizadas.</span>
-                </div>
-              ) : (
-                orders.map((order, idx) => {
+            {isMyProfile && !orderHistory ? (
+              <p role="status">Cargando historial…</p>
+            ) : isMyProfile && orderHistory.error ? (
+              <p role="alert">No se pudo cargar tu historial.</p>
+            ) : !isMyProfile || !orderHistory.orders.length ? (
+              <EmptyEventList icon={TicketIcon} title="Tu historial está vacío">
+                Explorá la cartelera y reservá tu próxima fecha. Tus entradas y comprobantes aparecerán acá.
+              </EmptyEventList>
+            ) : (
+              <div className={styles.historyList}>
+                {orderHistory.orders.map((order, idx) => {
                   if (!order) return null;
                   const orderState = order.estadoPago || order.estado || order.status || 'PAGADA';
                   const isPagada = (orderState === 'PAGADA' || orderState === 'completado' || orderState === 'paid' || orderState === 'pagado');
@@ -734,9 +746,9 @@ export default function ProfilePage() {
                       )}
                     </div>
                   );
-                })
-              )}
-            </div>
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
