@@ -1,4 +1,4 @@
-import { api, fillBuyer, reset, visitAs } from './helpers';
+import { api, fillBuyer, reset, testImage, visitAs } from './helpers';
 
 describe('Eventos, entradas y panel de productor', () => {
   beforeEach(reset);
@@ -9,10 +9,12 @@ describe('Eventos, entradas y panel de productor', () => {
       cy.intercept('POST', '**/api/orders').as('order');
       visitAs('/events/' + events[key] + '/checkout', users.fan);
       cy.get('[aria-label="Reducir cantidad"]').should('be.disabled');
+      cy.get('aside[aria-labelledby="checkout-summary-title"]').should('contain.text', 'Entrada General × 1');
       if (key === 'paid') {
         for (let index = 0; index < 4; index++) cy.get('[aria-label="Aumentar cantidad"]').click();
         cy.get('[aria-label="Aumentar cantidad"]').should('be.disabled');
         cy.get('[aria-label="Reducir cantidad"]').click();
+        cy.get('aside[aria-labelledby="checkout-summary-title"]').should('contain.text', 'Entrada General × 4');
       }
       cy.contains('button', /^CONTINUAR\s*$/).click();
       cy.contains('button', 'CONTINUAR AL PAGO').should('be.disabled');
@@ -57,12 +59,42 @@ describe('Eventos, entradas y panel de productor', () => {
     cy.get('[aria-label="Guardar en favoritos"]').click();
     cy.wait('@favorite').its('response.body.favoritos').should('deep.equal', [events.paid]);
     cy.get('textarea[placeholder="Escribe un comentario..."]').type('Nos vemos en el festival');
+    cy.get('[aria-label="Así se va a leer tu comentario"]').should('contain.text', 'Nos vemos en el festival');
     cy.contains('button', 'PUBLICAR COMENTARIO').click();
+    cy.get('[aria-label="Así se va a leer tu comentario"]').should('not.exist');
     cy.contains('Nos vemos en el festival').should('be.visible');
     cy.reload();
     cy.contains('Nos vemos en el festival').should('be.visible');
     cy.get('[aria-label="Guardar en favoritos"]').click();
     cy.wait('@favorite').its('response.body.favoritos').should('deep.equal', []);
+  });
+
+  it('abre Guardados desde Inicio y conserva un evento fuera de cartelera al recargar', function () {
+    const { users, events } = this.fixtures;
+    cy.visit('/');
+    cy.get('#featured-event-fav').click();
+    cy.location('pathname').should('eq', '/login');
+
+    cy.intercept('PUT', '**/api/users/favorites/*', { statusCode: 500 }).as('favoriteFailure');
+    visitAs('/events/' + events.past, users.fan);
+    cy.get('[aria-label="Guardar en favoritos"]').click();
+    cy.wait('@favoriteFailure');
+    cy.contains('No se pudo actualizar el guardado.').should('be.visible');
+    cy.get('[aria-label="Guardar en favoritos"]').should('have.attr', 'aria-pressed', 'false');
+
+    cy.intercept('PUT', '**/api/users/favorites/*', req => req.continue()).as('save');
+    cy.get('[aria-label="Guardar en favoritos"]').click();
+    cy.wait('@save').its('response.statusCode').should('eq', 200);
+    cy.visit('/');
+    cy.contains('a', 'GUARDADOS').click();
+    cy.contains('Show Pasado QA').should('be.visible');
+    cy.reload();
+    cy.contains('Show Pasado QA').should('be.visible');
+    cy.contains('button', 'VER MÁS').click();
+    cy.get('[aria-label="Guardar en favoritos"]').should('have.attr', 'aria-pressed', 'true').click();
+    cy.wait('@save').its('response.body.favoritos').should('deep.equal', []);
+    cy.visit('/profile/me?tab=eventos%20guardados');
+    cy.contains('TUS GUARDADOS ESTÁN VACÍOS').should('be.visible');
   });
 
   it('filtra por lugar y precio, restablece los filtros e impide comprar con la venta cerrada', function () {
@@ -80,6 +112,28 @@ describe('Eventos, entradas y panel de productor', () => {
     cy.contains('button', 'AGOTADO').should('be.disabled');
     cy.visit('/events/' + this.fixtures.events.past);
     cy.contains('button', 'VENTA CERRADA').should('be.disabled');
+  });
+
+  it('filtra por los géneros del catálogo, los combina con lugar y permite quitarlos', () => {
+    cy.visit('/events', {
+      onBeforeLoad(window) {
+        cy.spy(window.console, 'error').as('genreConsoleErrors');
+      }
+    });
+    const genre = 'select[id$="-genre"]';
+    cy.get(genre).select('PUNK');
+    cy.contains('Show Gratis QA').should('be.visible');
+    cy.contains('Festival QA').should('not.exist');
+    cy.get(genre).select('ROCK');
+    cy.contains('Festival QA').should('be.visible');
+    cy.contains('Show Gratis QA').should('not.exist');
+    cy.get('select[id$="-venue"]').select('Sala Sur');
+    cy.contains('No encontramos eventos con esos filtros').should('be.visible');
+    cy.get(genre).select('Cualquier género');
+    cy.contains('Show Gratis QA').should('be.visible');
+    cy.contains('button', 'Limpiar').click();
+    cy.contains('Festival QA').should('be.visible');
+    cy.get('@genreConsoleErrors').should('not.have.been.called');
   });
 
   it('comparte la URL del evento mediante el portapapeles', function () {
@@ -113,6 +167,17 @@ describe('Eventos, entradas y panel de productor', () => {
     cy.get('input[placeholder="Nombre del artista / banda"]').first().type('Artista sin vincular');
     cy.contains('span', /^Punk$/i).click();
     cy.get('textarea[name="descripcion"]').type('Un festival para la suite de VOY.');
+    cy.get('[aria-label="Así se va a ver tu fecha"]').should('contain.text', 'Nuevo Festival QA');
+    cy.contains('button', 'Detalle del evento').click();
+    cy.get('[aria-label="Así se va a ver tu fecha"]').should('contain.text', 'Artista sin vincular')
+      .and('contain.text', 'Un festival para la suite de VOY.');
+    const flyer = 'input[type="file"][aria-label="Flyer del show"]';
+    cy.get(flyer).should('not.be.visible').selectFile(testImage(), { force: true });
+    cy.get('img[alt="Vista previa del flyer"]').should('be.visible');
+    cy.contains('button', 'Quitar flyer').click();
+    cy.get('img[alt="Vista previa del flyer"]').should('not.exist');
+    cy.get(flyer).selectFile(testImage(), { force: true });
+    cy.get('img[alt="Vista previa del flyer"]').should('be.visible');
     cy.contains('button', 'PUBLICAR EVENTO').click();
     cy.wait('@createEvent').its('response.body._id').then(id => {
       cy.location('pathname').should('eq', '/dashboard/producer');
@@ -127,6 +192,45 @@ describe('Eventos, entradas y panel de productor', () => {
       });
       cy.visit('/events/' + id);
       cy.contains('h1', 'Festival QA Actualizado').should('be.visible');
+    });
+  });
+
+  it('publica dos eventos desde el panel y abre cada edición por separado', function () {
+    const future = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    cy.intercept('POST', '**/api/events').as('publish');
+    visitAs('/dashboard/producer', this.fixtures.users.rival, window => {
+      cy.stub(window.HTMLInputElement.prototype, 'showPicker');
+    });
+    const published = [];
+    for (const title of ['Primer show QA', 'Segundo show QA']) {
+      cy.contains('a', 'Crear evento').click();
+      cy.get('input[name="nombre"]').type(title);
+      cy.get('input[name="fecha"]').type(future);
+      cy.get('input[name="hora"]').type('23:00');
+      cy.get('input[name="lugar"]').type('Sala QA');
+      cy.get('input[name="precio"]').clear().type('200');
+      cy.get('input[name="capacidadTotal"]').clear().type('20');
+      cy.get('input[placeholder="Nombre del artista / banda"]').first().type('Banda QA');
+      cy.contains('span', /^Punk$/i).click();
+      cy.get('textarea[name="descripcion"]').type('Dos eventos independientes.');
+      cy.get('input[type="file"][aria-label="Flyer del show"]').selectFile(testImage(), { force: true });
+      cy.contains('button', 'PUBLICAR EVENTO').click();
+      cy.wait('@publish').then(({ response }) => {
+        expect(response.statusCode).to.eq(201);
+        published.push({ id: response.body._id, title });
+      });
+      cy.location('pathname').should('eq', '/dashboard/producer');
+      cy.contains('h3', title).should('be.visible');
+    }
+    cy.reload();
+    cy.then(() => {
+      expect(published[0].id).not.to.eq(published[1].id);
+      for (const { id, title } of published) {
+        cy.contains('h3', title).closest('[class*="eventCard"]').find('a').click();
+        cy.location('pathname').should('eq', '/events/edit/' + id);
+        cy.get('input[name="nombre"]').should('have.value', title);
+        cy.go('back');
+      }
     });
   });
 });

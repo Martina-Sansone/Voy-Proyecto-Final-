@@ -126,15 +126,22 @@ describe('Regresiones de VOY', () => {
       });
   });
 
-  it('REG-10: reservar en puerta no aumenta los tickets vendidos', function () {
+  it('REG-10: reservar en puerta ocupa inventario y mantiene los cobros en cero', function () {
     const { users, events } = this.fixtures;
-    const sold = () => cy.contains('span', 'TICKETS VENDIDOS (MES)').parent().parent().find('[class*="metricValue"]');
+    const metric = label => cy.contains('span', label).parent().parent().find('[class*="metricValue"]');
+    const sold = 'ENTRADAS COBRADAS (ESTE MES)';
+    const inventory = 'INVENTARIO COMPROMETIDO';
+    const revenue = 'INGRESOS COBRADOS (HISTÓRICO)';
     visitAs('/dashboard/producer', users.producer);
-    sold().should('have.text', '0');
-    directOrder(events, users.fan);
+    metric(sold).should('have.text', '0');
+    metric(inventory).should('have.text', '20%');
+    directOrder(events, users.fan).its('body.estadoPago').should('eq', 'PENDIENTE');
     api('GET', '/events/producer/metrics', users.producer)
       .its('body').should('deep.equal', { ingresosTotales: 0, ticketsVendidosMes: 0 });
     cy.reload();
-    sold().should('have.text', '0');
+    cy.contains('Incluye reservas pendientes que ocupan cupo.').should('be.visible');
+    metric(inventory).should('have.text', '24%');
+    metric(sold).should('have.text', '0');
+    metric(revenue).should('have.text', '$ 0');
   });
 });

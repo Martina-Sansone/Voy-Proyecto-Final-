@@ -19,6 +19,11 @@ module.exports = qa => describe('Cuentas, sesión y perfil', () => {
       const { body: profile } = await qa.call('get', '/users/me').auth(logged.token, { type: 'bearer' }).expect(200);
       assert.equal(profile._id, created._id);
       assert.equal(profile.password, undefined);
+      if (role === 'artist') {
+        assert.equal(created.onboardingCompleted, false);
+        assert.equal(logged.onboardingCompleted, false);
+        assert.equal(profile.onboardingCompleted, false);
+      }
     });
   }
 
@@ -122,9 +127,15 @@ module.exports = qa => describe('Cuentas, sesión y perfil', () => {
       assert.equal(user.role, 'client');
       assert.equal(user.onboardingCompleted, false);
       const update = () => qa.call('put', '/users/me').auth(user.token, { type: 'bearer' });
-      const { body: updated } = await update().send({ role: 'artist', onboardingCompleted: true }).expect(200);
+      const { body: updated } = await update().send({ role: 'artist', onboardingCompleted: false }).expect(200);
       assert.equal(updated.role, 'artist');
+      assert.equal(updated.onboardingCompleted, false);
+      const { body: incomplete } = await google('fixture').expect(200);
+      assert.equal(incomplete.role, 'artist');
+      assert.equal(incomplete.onboardingCompleted, false);
       await update().send({ role: 'producer', onboardingCompleted: true }).expect(403);
+      await update().send({ onboardingCompleted: true, nombreArtistico: ' ' }).expect(400);
+      await update().send({ onboardingCompleted: true, nombreArtistico: 'Proyecto Google QA' }).expect(200);
       const { body: logged } = await google('fixture').expect(200);
       assert.equal(logged._id, user._id);
       assert.equal(logged.onboardingCompleted, true);

@@ -82,10 +82,22 @@ module.exports = qa => describe('Artistas, agenda, seguimiento y publicaciones',
     const id = String(qa.events.paid._id);
     const route = '/users/favorites/' + id;
     await qa.call('put', route).expect(401);
+    await qa.call('get', '/users/me/favorites').expect(401);
+    await qa.call('put', '/users/favorites/no-es-un-id', 'fan').expect(400);
     await qa.call('put', route, 'fan').expect(200, { favoritos: [id] });
     const { body } = await qa.call('get', '/users/me', 'fan').expect(200);
     assert.deepEqual(body.favoritos, [id]);
+    const { body: saved } = await qa.call('get', '/users/me/favorites', 'fan').expect(200);
+    assert.deepEqual(saved.map(event => event._id), [id]);
+    await qa.call('get', '/users/me/favorites', 'rival').expect(200, []);
     await qa.call('put', route, 'fan').expect(200, { favoritos: [] });
+  });
+
+  it('conserva ambos favoritos cuando se guardan eventos distintos en paralelo', async () => {
+    const ids = [qa.events.paid._id, qa.events.past._id].map(String);
+    await Promise.all(ids.map(id => qa.call('put', '/users/favorites/' + id, 'fan').expect(200)));
+    const { body } = await qa.call('get', '/users/me/favorites', 'fan').expect(200);
+    assert.deepEqual(body.map(event => event._id).sort(), ids.sort());
   });
 
   it('publica, edita y elimina como autor y aplica restricciones por rol y propiedad', async () => {
@@ -156,5 +168,42 @@ module.exports = qa => describe('Artistas, agenda, seguimiento y publicaciones',
     await qa.call('delete', route, 'fan').expect(200, { reactionCounts: { '❤️': 1 }, myReaction: null });
     await qa.call('put', '/users/me', 'artist').send({ perfilPublico: false }).expect(200);
     await qa.call('delete', route, 'fan').expect(404);
+  });
+
+  it('publica encuestas, conserva un voto por cuenta y expone solo el resultado agregado', async () => {
+    const publish = () => qa.call('post', '/posts', 'artist');
+    const poll = { question: '¿Qué quieren escuchar?', options: ['Tema nuevo', 'Un acústico'] };
+    await publish().field('poll', 'malformada').expect(400);
+    await publish().send({ poll: { ...poll, options: ['Sí', ' sí '] } }).expect(400);
+    await publish().send({ poll: { ...poll, options: ['Una sola'] } }).expect(400);
+    const { body: post } = await publish().field('poll', JSON.stringify(poll)).expect(201);
+    assert.deepEqual(post.poll, { ...poll, counts: [0, 0], myVote: null });
+    const route = '/posts/' + post._id;
+    const vote = (role, option) => qa.call('put', route + '/poll/vote', role).send({ option });
+    await vote(null, 0).expect(401);
+    await vote('artist', 0).expect(403);
+    await vote('suspended', 0).expect(403);
+    await vote('fan', '0').expect(400);
+    await vote('fan', 2).expect(404);
+    await Promise.all([
+      vote('fan', 0).expect(200),
+      vote('fan', 0).expect(200),
+      vote('other', 1).expect(200)
+    ]);
+    const { body: voted } = await vote('fan', 1).expect(200);
+    assert.deepEqual(voted.poll, { ...poll, counts: [0, 2], myVote: 1 });
+    await qa.call('put', route, 'artist').send({ poll: { ...poll, question: 'Otra pregunta' } }).expect(400);
+    await qa.call('put', route, 'artist').send({ text: 'Gracias por participar' }).expect(200);
+    const { body: publicFeed } = await qa.call('get', '/posts').expect(200);
+    assert.deepEqual(publicFeed.posts[0].poll, { ...poll, counts: [0, 2], myVote: null });
+    const { body: fanFeed } = await qa.call('get', '/posts', 'fan').expect(200);
+    assert.deepEqual(fanFeed.posts[0].poll, { ...poll, counts: [0, 2], myVote: 1 });
+    await qa.call('put', '/users/me', 'artist').send({ perfilPublico: false }).expect(200);
+    await vote('other', 0).expect(404);
+    await qa.call('delete', route, 'artist').expect(204);
+    const { body: plainPost } = await publish().send({ text: 'Anuncio' }).expect(201);
+    const { body: edited } = await qa.call('put', '/posts/' + plainPost._id, 'artist')
+      .field('poll', JSON.stringify(poll)).expect(200);
+    assert.deepEqual(edited.poll, { ...poll, counts: [0, 0], myVote: null });
   });
 });

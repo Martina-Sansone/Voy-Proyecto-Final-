@@ -2,6 +2,14 @@ export function reset() {
   cy.task('voy:reset').as('fixtures');
 }
 
+export function testImage(fileName = 'imagen.png') {
+  return {
+    contents: Cypress.Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZigAAAAASUVORK5CYII=', 'base64'),
+    fileName,
+    mimeType: 'image/png'
+  };
+}
+
 export function visitAs(path, user, prepare) {
   cy.visit(path, {
     onBeforeLoad(window) {
