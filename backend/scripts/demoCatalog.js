@@ -14,7 +14,7 @@ const organizerId = new mongoose.Types.ObjectId('00000000000000000000d001');
 const organizer = { _id: organizerId, nombre: 'VOY Demo Universitaria', username: 'voy.demo', role: 'producer' };
 const artistFields = 'nombre nombreArtistico username avatar avatarUrl fotoPerfil bio lema ubicacion generosMusicales avatarColor bannerGradiente bannerColor bannerImagen redesSociales.instagram redesSociales.spotify redesSociales.youtube redesSociales.web createdAt';
 const eventFields = 'nombre imagen generos fecha hora lugar location precio descripcion informacionAdicional artistas stock capacidadTotal destacado estadoPublicacion createdAt updatedAt';
-const postFields = 'author text images createdAt updatedAt';
+const postFields = 'author text images poll.question poll.options createdAt updatedAt';
 
 async function exportCatalog(filename) {
   await mongoose.connect(localUri, { serverSelectionTimeoutMS: 5000 });
@@ -100,7 +100,10 @@ async function importCatalog(filename) {
   }
   await insertMissing(User, missing);
   await insertMissing(Event, catalog.events.map(event => ({ ...event, creador: organizerId, comentarios: [] })));
-  await insertMissing(Post, catalog.posts.map(post => ({ ...post, reactions: [] })));
+  await insertMissing(Post, catalog.posts.map(post => ({
+    ...post, reactions: [],
+    ...(post.poll && { poll: { question: post.poll.question, options: post.poll.options, votes: [] } })
+  })));
   return catalog;
 }
 

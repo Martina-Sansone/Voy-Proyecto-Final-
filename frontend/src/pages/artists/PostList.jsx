@@ -1,8 +1,11 @@
 import { artistAvatarSource } from '../../services/api';
 import { useEffect, useRef, useState } from 'react';
+import { ChartNoAxesColumn, Megaphone, Plus, Radio } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { EmptyPanel, ImageUpload, PreviewPanel } from '../../design-system';
 import { fetchPosts, savePost, deletePost, changeReaction } from '../../services/postService';
+import PostPoll from './PostPoll';
 import styles from './Artists.module.css';
 
 const REACTIONS = [
@@ -14,9 +17,11 @@ const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', ti
 const errorMessage = (error, fallback) => error.response?.data?.mensaje || fallback;
 
 function PostEditor({ post, onSave, onCancel }) {
+  const { user } = useAuth();
   const [text, setText] = useState(post?.text || '');
   const [images, setImages] = useState(post?.images || []);
   const [files, setFiles] = useState([]);
+  const [poll, setPoll] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const objectUrls = useRef(new Set());
@@ -26,9 +31,7 @@ function PostEditor({ post, onSave, onCancel }) {
     return () => urls.forEach(url => URL.revokeObjectURL(url));
   }, []);
 
-  function selectFiles(event) {
-    const selected = [...event.target.files];
-    event.target.value = '';
+  function selectFiles(selected) {
     if (images.length + files.length + selected.length > 3) {
       setError('Podés adjuntar hasta 3 imágenes.');
       return;
@@ -55,14 +58,20 @@ function PostEditor({ post, onSave, onCancel }) {
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
-    if (!text.trim() && !images.length && !files.length) {
-      setError('Agregá texto o una imagen para publicar.');
+    const cleanPoll = poll && { question: poll.question.trim(), options: poll.options.map(option => option.trim()) };
+    if (cleanPoll && (!cleanPoll.question || cleanPoll.options.some(option => !option) ||
+        new Set(cleanPoll.options.map(option => option.toLocaleLowerCase('es-AR'))).size !== cleanPoll.options.length)) {
+      setError('Ingresá una pregunta y completá todas las opciones con respuestas diferentes.');
+      return;
+    }
+    if (!text.trim() && !images.length && !files.length && !cleanPoll && !post?.poll) {
+      setError('Agregá texto, una imagen o una encuesta para publicar.');
       return;
     }
     setBusy(true);
     setError('');
     try {
-      const saved = await savePost(post?._id, text, images.map(image => image._id), files.map(item => item.file));
+      const saved = await savePost(post?._id, text, images.map(image => image._id), files.map(item => item.file), cleanPoll);
       onSave(saved);
     } catch (requestError) {
       setError(errorMessage(requestError, 'No se pudo guardar la publicación. Intentá de nuevo.'));
@@ -70,40 +79,94 @@ function PostEditor({ post, onSave, onCancel }) {
     }
   }
 
+  const draft = {
+    author: post?.author || user || { nombre: 'Tu perfil' },
+    text: text.trim(),
+    images: [...images, ...files.map(({ url }) => ({ _id: url, url }))],
+    createdAt: post?.createdAt,
+    reactionCounts: post?.reactionCounts || {},
+    poll: poll ? {
+      question: poll.question.trim() || 'Tu pregunta',
+      options: poll.options.map((option, index) => option.trim() || `Opción ${index + 1}`),
+      counts: poll.options.map(() => 0)
+    } : post?.poll
+  };
+
   return (
-    <form className={styles.card} onSubmit={submit}>
-      <h2>{post ? 'Editar publicación' : 'Nueva publicación'}</h2>
-      <label className={styles.field}>
-        Texto <textarea autoFocus maxLength={1000} rows={4} value={text} onChange={event => setText(event.target.value)} disabled={busy} />
-      </label>
-      <label className={styles.field}>
-        Imágenes JPG, PNG o WebP · hasta 3 de 3 MB
-        <input type="file" multiple accept={acceptedTypes.join(',')} onChange={selectFiles} disabled={busy} />
-      </label>
-      {(images.length > 0 || files.length > 0) && <div className={styles.previews}>
-        {images.map((image, index) => (
-          <div key={image._id}>
-            <img src={image.url} alt={`Imagen guardada ${index + 1}`} />
-            <button type="button" disabled={busy} onClick={() => setImages(current => current.filter(item => item._id !== image._id))}>Quitar</button>
+    <div className={styles.postEditorLayout}>
+      <form className={styles.card} onSubmit={submit}>
+        <h2>{post ? 'Editar publicación' : 'Nueva publicación'}</h2>
+        <label className={styles.field}>
+          Texto <textarea autoFocus maxLength={1000} rows={4} value={text} onChange={event => setText(event.target.value)} disabled={busy} />
+        </label>
+        <ImageUpload label="Adjuntar imágenes" hint="JPG, PNG o WebP · hasta 3 imágenes de 3 MB cada una"
+          multiple accept={acceptedTypes.join(',')} onSelect={selectFiles} disabled={busy} />
+        {(images.length > 0 || files.length > 0) && <div className={styles.previews}>
+          {images.map((image, index) => (
+            <div key={image._id}>
+              <img src={image.url} alt={`Imagen guardada ${index + 1}`} />
+              <button type="button" disabled={busy} onClick={() => setImages(current => current.filter(item => item._id !== image._id))}>Quitar</button>
+            </div>
+          ))}
+          {files.map(({ file, url }) => (
+            <div key={url}>
+              <img src={url} alt={file.name} />
+              <button type="button" disabled={busy} onClick={() => removePreview(url)}>Quitar</button>
+            </div>
+          ))}
+        </div>}
+        {!post?.poll && !poll && (
+          <div className={styles.actions}>
+            <button className={`${styles.button} ${styles.pollAction}`} type="button" disabled={busy}
+              onClick={() => { setPoll({ question: '', options: ['', ''] }); setError(''); }}>
+              <ChartNoAxesColumn size={17} aria-hidden="true" /> Agregar encuesta
+            </button>
           </div>
-        ))}
-        {files.map(({ file, url }) => (
-          <div key={url}>
-            <img src={url} alt={file.name} />
-            <button type="button" disabled={busy} onClick={() => removePreview(url)}>Quitar</button>
-          </div>
-        ))}
-      </div>}
-      {error && <p className={styles.feedback} role="alert">{error}</p>}
-      <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={busy}>{busy ? 'Guardando…' : post ? 'Guardar cambios' : 'Publicar'}</button>
-        <button className={styles.button} type="button" onClick={onCancel} disabled={busy}>Cancelar</button>
-      </div>
-    </form>
+        )}
+        {poll && (
+          <fieldset className={styles.pollEditor} disabled={busy}>
+            <legend>Encuesta</legend>
+            <label className={styles.field}>
+              Pregunta <input autoFocus value={poll.question} maxLength={180}
+                onChange={event => setPoll({ ...poll, question: event.target.value })} />
+            </label>
+            {poll.options.map((option, index) => (
+              <label key={index} className={styles.field}>
+                Opción {index + 1}
+                <input value={option} maxLength={80}
+                  onChange={event => setPoll({ ...poll, options: poll.options.map((item, i) => i === index ? event.target.value : item) })} />
+              </label>
+            ))}
+            <div className={styles.actions}>
+              {poll.options.length < 4 && <button className={`${styles.button} ${styles.pollAction}`} type="button"
+                onClick={() => setPoll({ ...poll, options: [...poll.options, ''] })}>
+                <Plus size={16} aria-hidden="true" /> Agregar opción
+              </button>}
+              {poll.options.length > 2 && <button className={styles.button} type="button"
+                onClick={() => setPoll({ ...poll, options: poll.options.slice(0, -1) })}>Quitar última opción</button>}
+              <button className={styles.button} type="button"
+                onClick={() => { setPoll(null); setError(''); }}>Quitar encuesta</button>
+            </div>
+          </fieldset>
+        )}
+        {post?.poll && <div className={styles.poll}>
+          <p><strong>{post.poll.question}</strong></p>
+          <p className={styles.pollFooter}>La pregunta y las opciones se conservan para quienes ya votaron.</p>
+        </div>}
+        {error && <p className={styles.feedback} role="alert">{error}</p>}
+        <div className={styles.actions}>
+          <button className={styles.primary} type="submit" disabled={busy}>{busy ? 'Guardando…' : post ? 'Guardar cambios' : 'Publicar'}</button>
+          <button className={styles.button} type="button" onClick={onCancel} disabled={busy}>Cancelar</button>
+        </div>
+      </form>
+      <PreviewPanel title="Así se va a ver en el feed" collapsible>
+        <PostCard post={draft} preview />
+      </PreviewPanel>
+    </div>
   );
 }
 
-function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
+function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false }) {
   const { isAuthenticated } = useAuth();
   const { author } = post;
   const [pendingReaction, setPendingReaction] = useState(null);
@@ -111,8 +174,13 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
   const visibleReaction = reacting ? pendingReaction.emoji : post.myReaction;
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const displayName = author.nombreArtistico || author.nombre;
+  const displayName = author.nombreArtistico || author.nombre || 'Tu perfil';
   const avatar = artistAvatarSource(author);
+  const Container = preview ? 'div' : 'article';
+  const identity = <>
+    {avatar ? <img className={styles.avatar} src={avatar} alt="" /> : <span className={styles.avatar} aria-hidden="true">{displayName[0]}</span>}
+    <strong>{displayName}</strong>
+  </>;
 
   async function react(emoji) {
     if (reacting) return;
@@ -120,7 +188,7 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
     setPendingReaction({ emoji: nextReaction });
     setError('');
     try {
-      onReaction(post._id, await changeReaction(post._id, nextReaction));
+      onUpdate(post._id, await changeReaction(post._id, nextReaction));
     } catch (requestError) {
       setError(errorMessage(requestError, 'No se pudo guardar la reacción.'));
     } finally {
@@ -141,13 +209,11 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
   }
 
   return (
-    <article className={`${styles.card} ${styles.interactiveCard}`}>
+    <Container className={`${styles.card} ${preview ? '' : styles.interactiveCard}`}>
       <header className={styles.postHeader}>
-        <Link className={styles.identity} to={`/profile/id/${author._id}`}>
-          {avatar ? <img className={styles.avatar} src={avatar} alt="" /> : <span className={styles.avatar} aria-hidden="true">{displayName[0]}</span>}
-          <strong>{displayName}</strong>
-        </Link>
-        <time dateTime={post.createdAt}>{dateFormatter.format(new Date(post.createdAt))}</time>
+        {preview ? <div className={styles.identity}>{identity}</div>
+          : <Link className={styles.identity} to={`/profile/id/${author._id}`}>{identity}</Link>}
+        {post.createdAt && <time dateTime={post.createdAt}>{dateFormatter.format(new Date(post.createdAt))}</time>}
       </header>
       {post.text && <p className={styles.postText}>{post.text}</p>}
       {post.images.length > 0 && <div className={styles.images}>
@@ -157,11 +223,12 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
           </div>
         ))}
       </div>}
+      {post.poll && <PostPoll id={post._id} poll={post.poll} authorId={author._id} onUpdate={onUpdate} preview={preview} />}
       <div className={styles.reactions} aria-label="Reacciones">
         {REACTIONS.map(([emoji, label]) => {
           const count = (post.reactionCounts[emoji] || 0)
             + Number(visibleReaction === emoji) - Number(post.myReaction === emoji);
-          return isAuthenticated ? (
+          return isAuthenticated && !preview ? (
             <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={visibleReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
               {emoji} {count}
             </button>
@@ -173,7 +240,7 @@ function PostCard({ post, canManage, onEdit, onDelete, onReaction }) {
         <button className={styles.button} type="button" onClick={remove} disabled={deleting}>{deleting ? 'Eliminando…' : 'Eliminar'}</button>
       </div>}
       {error && <p className={styles.feedback} role="alert">{error}</p>}
-    </article>
+    </Container>
   );
 }
 
@@ -229,7 +296,9 @@ export default function PostList({ scope, artistId, canPublish = false, createRe
   }
 
   if (scope === 'following' && !isAuthenticated) return (
-    <p>Iniciá sesión para ver publicaciones de artistas que seguís. <Link to="/login" state={{ from: location }}>Iniciar sesión</Link></p>
+    <EmptyPanel icon={Radio} title="Seguí la movida"
+      text="Iniciá sesión para ver publicaciones de los artistas que seguís."
+      action={{ label: 'Iniciar sesión', to: '/login', state: { from: location } }} />
   );
 
   function onSave(saved) {
@@ -244,8 +313,8 @@ export default function PostList({ scope, artistId, canPublish = false, createRe
     setPosts(current => current.filter(post => post._id !== id));
   }
 
-  function onReaction(id, reaction) {
-    setPosts(current => current.map(post => post._id === id ? { ...post, ...reaction } : post));
+  function onUpdate(id, changes) {
+    setPosts(current => current.map(post => post._id === id ? { ...post, ...changes } : post));
   }
 
   return (
@@ -254,11 +323,21 @@ export default function PostList({ scope, artistId, canPublish = false, createRe
       {loading && <p role="status">Cargando publicaciones…</p>}
       {error && <p className={styles.feedback} role="alert">{error} <button className={styles.button} type="button" onClick={posts.length ? loadMore : () => setRetry(value => value + 1)}>Reintentar</button></p>}
       {!loading && !error && !posts.length && !editor && (
-        <p>{scope === 'following' ? <>Todavía no hay publicaciones de artistas que seguís. <Link to="/artists?tab=directory">Descubrí artistas</Link>.</> : 'Todavía no hay publicaciones.'}</p>
+        scope === 'artist' ? (
+          <EmptyPanel icon={Megaphone} title={canPublish ? 'Todavía no publicaste nada' : 'Este artista todavía no publicó'}
+            text={canPublish ? 'Soltá un adelanto, anunciá una fecha o tirá una encuesta. Que tu gente se entere por vos.'
+              : !isAuthenticated && 'Sumate a la escena y seguí a tus artistas para encontrar sus novedades en tu feed.'}
+            action={canPublish ? { label: 'Crear mi primera publicación', onClick: () => setEditor({}) }
+              : !isAuthenticated && { label: 'Registrarme', to: '/register', state: { from: location } }} />
+        ) : scope === 'following' ? (
+          <EmptyPanel icon={Radio} title="Tu feed todavía está vacío"
+            text="Seguí a los artistas que te mueven para ver acá sus adelantos, fechas y encuestas."
+            action={{ label: 'Descubrí artistas', to: '/artists?tab=directory' }} />
+        ) : <p>Todavía no hay publicaciones.</p>
       )}
       {!loading && posts.map(post => editor?._id === post._id
         ? <PostEditor key={post._id} post={post} onSave={onSave} onCancel={() => setEditor(null)} />
-        : <PostCard key={post._id} post={post} canManage={canPublish && !editor && post.author._id === (user?._id || user?.id)} onEdit={setEditor} onDelete={onDelete} onReaction={onReaction} />)}
+        : <PostCard key={post._id} post={post} canManage={canPublish && !editor && post.author._id === (user?._id || user?.id)} onEdit={setEditor} onDelete={onDelete} onUpdate={onUpdate} />)}
       {!loading && !error && next && <button className={styles.button} onClick={loadMore} type="button" disabled={loadingMore}>{loadingMore ? 'Cargando…' : 'Ver más publicaciones'}</button>}
     </div>
   );
