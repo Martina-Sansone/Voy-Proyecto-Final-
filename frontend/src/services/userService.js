@@ -1,7 +1,8 @@
 import api from './api';
 
-export const getMyProfile = async () => {
-  const { data } = await api.get('/users/me');
+export const getMyProfile = async (token) => {
+  const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+  const { data } = await api.get('/users/me', config);
   return data;
 };
 

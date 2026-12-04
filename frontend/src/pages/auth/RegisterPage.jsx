@@ -93,19 +93,22 @@ export default function RegisterPage() {
       const data = await registerUser(form.name, form.email, form.password, roleToRegister);
       
       // Log in immediately after registration
-      await login({ _id: data._id, nombre: data.nombre, username: data.username, email: data.email, role: data.role }, data.token);
+      const { token, ...account } = data;
+      login(account, token);
 
-      if (selectedRole === "producer" || selectedRole === "artist") {
+      if (roleToRegister === "artist") {
+        navigate("/onboarding/artista", { state: { from }, replace: true });
+      } else if (roleToRegister === "producer") {
         // Generate a unique username based on their name
         const uniqueUsername = await generateUniqueUsername(form.name);
         
         // Update user profile automatically
         const payload = {
           username: uniqueUsername,
-          bio: selectedRole === "producer" ? "Organizador de eventos underground y ciclos culturales." : "Artista emergente de la escena local.",
+          bio: "Organizador de eventos underground y ciclos culturales.",
           ubicacion: "San Miguel de Tucumán, Argentina",
-          avatarColor: selectedRole === "producer" ? "#00E5FF" : "#FF00E5", 
-          bannerGradiente: selectedRole === "producer" ? "g5" : "g4",
+          avatarColor: "#00E5FF",
+          bannerGradiente: "g5",
           vibeEnShows: ["Profesional"],
           redesSociales: { instagram: uniqueUsername }
         };
@@ -114,7 +117,7 @@ export default function RegisterPage() {
         await login({ ...updated, role: selectedRole }, data.token);
 
         localStorage.setItem("onboardingDone", "true");
-        navigate(returnPath || (selectedRole === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer"));
+        navigate(returnPath || "/dashboard/producer");
       } else {
         // Fans can do onboarding
         navigate("/onboarding", { state: { from } });
@@ -133,14 +136,18 @@ export default function RegisterPage() {
 
   async function handleRoleSelectForLoggedInUser(roleToRegister) {
     if (submitting) return;
+    if (user?.role === "artist") {
+      navigate(user.onboardingCompleted === false ? "/onboarding/artista" : "/profile/me",
+        { state: { from }, replace: true });
+      return;
+    }
     setSubmitting(true);
     setApiError("");
     try {
-      const uniqueUsername = await generateUniqueUsername(user?.nombre || "usuario");
       const payload = {
         role: roleToRegister,
-        username: user?.username || uniqueUsername,
-        onboardingCompleted: true,
+        username: user?.username || await generateUniqueUsername(user?.nombre || "usuario"),
+        onboardingCompleted: roleToRegister !== "artist",
       };
       if (roleToRegister === "producer") {
         payload.avatarColor = "#00E5FF";
@@ -153,11 +160,13 @@ export default function RegisterPage() {
       const updated = await updateMyProfile(payload);
       await authLogin(updated, token);
 
-      if (roleToRegister === "client") {
+      if (roleToRegister === "artist") {
+        navigate("/onboarding/artista", { state: { from }, replace: true });
+      } else if (roleToRegister === "client") {
         navigate("/onboarding", { state: { from } });
       } else {
         localStorage.setItem("onboardingDone", "true");
-        navigate(returnPath || (roleToRegister === "artist" ? "/profile/me?tab=publicaciones" : "/dashboard/producer"));
+        navigate(returnPath || "/dashboard/producer");
       }
     } catch (err) {
       setApiError(err.response?.data?.mensaje || "No se pudo actualizar el rol.");

@@ -1,5 +1,6 @@
 const { Types: { ObjectId } } = require('mongoose');
 const User = require('../models/User');
+const Event = require('../models/Event');
 const { getArtistEvents } = require('../services/eventService');
 const { findUserByIdWithSocial, findRegisteredArtists, findUserByUsernameOrId, findArtistDirectory } = require('../services/userService');
 
@@ -85,6 +86,7 @@ const updateUserProfile = async (req, res) => {
     ];
     const updates = {};
     let filter = { _id: req.user._id };
+    const startingArtistOnboarding = req.body.role === 'artist' && req.body.onboardingCompleted === false;
 
     for (const key of Object.keys(req.body)) {
       if (whitelist.includes(key)) {
@@ -155,16 +157,26 @@ const updateUserProfile = async (req, res) => {
             return res.status(400).json({ mensaje: 'El rol seleccionado no es válido.' });
           }
           if (req.body.role === req.user.role) continue;
-          if (req.user.role !== 'client' || req.user.isSuspended || req.body.onboardingCompleted !== true) {
+          if (req.user.role !== 'client' || req.user.isSuspended ||
+              (req.body.onboardingCompleted !== true && !startingArtistOnboarding)) {
             return res.status(403).json({ mensaje: 'El rol solo puede elegirse durante el registro.' });
           }
           filter = { ...filter, googleSub: { $type: 'string' }, onboardingCompleted: { $ne: true }, role: 'client' };
           updates[key] = req.body.role;
+          if (startingArtistOnboarding) updates.onboardingCompleted = false;
         } else if (key === 'onboardingCompleted') {
           if (req.body.onboardingCompleted === true) updates[key] = true;
         } else {
           updates[key] = req.body[key];
         }
+      }
+    }
+
+    if (req.user.role === 'artist' && req.user.onboardingCompleted === false && updates.onboardingCompleted) {
+      const name = updates.nombreArtistico ?? req.user.nombreArtistico;
+      const username = updates.username ?? req.user.username;
+      if (!name?.trim() || !username || ['me', 'edit', '.', '..'].includes(username)) {
+        return res.status(400).json({ mensaje: 'Ingresá un nombre artístico y un usuario público válido.' });
       }
     }
 
@@ -279,21 +291,40 @@ const changeFollow = async (req, res) => {
   res.json({ isFollowing, followersCount: await User.countDocuments({ siguiendo: targetId }) });
 };
 
+const listFavoriteEvents = async (req, res) => {
+  try {
+    const events = await Event.find({ _id: { $in: req.user.favoritos } })
+      .select('nombre imagen fecha hora lugar precio generos artistas estadoPublicacion stock capacidadTotal')
+      .sort({ fecha: 1, hora: 1, _id: 1 });
+    res.json(events);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al cargar tus eventos guardados' });
+  }
+};
+
 const toggleFavorite = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
-
     const eventId = req.params.eventId;
-    const index = user.favoritos.indexOf(eventId);
-    
-    if (index === -1) {
-      user.favoritos.push(eventId);
-    } else {
-      user.favoritos.splice(index, 1);
+    if (!ObjectId.isValid(eventId)) {
+      return res.status(400).json({ mensaje: 'ID de evento inválido' });
     }
-
-    await user.save();
+    const id = new ObjectId(eventId);
+    if (!req.user.favoritos.includes(id) && !await Event.exists({ _id: id })) {
+      return res.status(404).json({ mensaje: 'Evento no encontrado' });
+    }
+    const saved = { $ifNull: ['$favoritos', []] };
+    const user = await User.findByIdAndUpdate(req.user._id, [{
+      $set: {
+        favoritos: {
+          $cond: [
+            { $in: [id, saved] },
+            { $setDifference: [saved, [id]] },
+            { $concatArrays: [saved, [id]] }
+          ]
+        }
+      }
+    }], { updatePipeline: true, returnDocument: 'after', projection: 'favoritos' });
+    if (!user) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
     res.json({ favoritos: user.favoritos });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al actualizar favoritos' });
@@ -309,6 +340,7 @@ module.exports = {
   listArtistEvents,
   checkUsername,
   changeFollow,
+  listFavoriteEvents,
   toggleFavorite
 };
 

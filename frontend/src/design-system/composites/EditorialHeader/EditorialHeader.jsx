@@ -20,6 +20,8 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
   const [badgeVisible, setBadgeVisible] = useState(true);
+  const [failedAvatar, setFailedAvatar] = useState(null);
+  const avatar = user?.avatarUrl || user?.fotoPerfil || user?.avatar;
   const lastScrollY = useRef(0);
   const dropdownRef = useRef(null);
 
@@ -131,17 +133,12 @@ export default function EditorialHeader({ ctaLabel = "ACCEDER", ctaTo = "/login"
                     className={styles.userAvatar}
                     style={{ backgroundColor: user?.avatarColor || 'var(--ds-color-brand-lime)', color: '#000000', fontWeight: 900 }}
                   >
-                    {(user?.avatar || user?.avatarUrl || user?.fotoPerfil) ? (
+                    {avatar && avatar !== failedAvatar ? (
                       <img 
-                        src={user.avatar || user.avatarUrl || user.fotoPerfil} 
+                        src={avatar}
                         alt="Avatar" 
                         className={styles.userAvatarImg} 
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          if (e.currentTarget.parentNode) {
-                            e.currentTarget.parentNode.innerText = (user?.nombre || user?.username || 'U').charAt(0).toUpperCase();
-                          }
-                        }}
+                        onError={() => setFailedAvatar(avatar)}
                       />
                     ) : (
                       (user?.nombre || user?.username || 'U').charAt(0).toUpperCase()

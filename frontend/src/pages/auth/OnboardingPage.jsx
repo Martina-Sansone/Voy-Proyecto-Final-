@@ -1,21 +1,13 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { updateMyProfile, GRADIENTS, AVATAR_COLORS } from "../../services/userService";
-import { Button, Typography, Card } from "../../design-system";
+import { Button, ImageUpload, Typography } from "../../design-system";
 import LogoVoy from "../../components/LogoVoy/LogoVoy";
-import { MapPinIcon } from "../../components/icons";
+import LiveProfilePreview from "./LiveProfilePreview";
 import api from "../../services/api";
 import { getReturnPath } from "../../utils/helpers";
 import styles from "./OnboardingPage.module.css";
-
-const InstagramSVG = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-  </svg>
-);
 
 // ── Datos ────────────────────────────────────────────────────────────
 const GENEROS = [
@@ -64,98 +56,6 @@ function Stepper({ current }) {
         </div>
       ))}
     </div>
-  );
-}
-
-// ── Live Preview ────────────────────────────────────────────────────────
-function LivePreview({ data }) {
-  const { user } = useAuth();
-  const initials  = user?.nombre ? user.nombre.charAt(0).toUpperCase() : "U";
-  let userHandle = user?.nombre ? user.nombre.toLowerCase().replace(/\s+/g, "") : "usuario";
-  if (data?.instagram) {
-    userHandle = data.instagram.replace('@', '');
-  }
-  const userBio   = data.bio || user?.bio || "Sin bio todavía. Editá tu perfil para contarle algo a la comunidad.";
-  const avatarPhoto = user?.avatarUrl || user?.fotoPerfil || user?.avatar;
-  const avatarColor = (data.avatarColor && data.avatarColor !== 'transparent') ? data.avatarColor : '#00FF9F';
-
-  return (
-    <aside className={styles.previewSection}>
-      <div className={styles.previewSticky}>
-        <Typography variant="caption" className={styles.previewTitle}>VISTA PREVIA</Typography>
-        <Card className={styles.miniProfile}>
-          <div
-            className={styles.miniBanner}
-            style={{ background: data.bannerImagen ? `url("${data.bannerImagen}") center/cover no-repeat` : (GRADIENTS[data.gradientKey] || GRADIENTS.g1) }}
-          />
-          <div className={styles.miniContent}>
-            <div
-              className={styles.miniAvatar}
-              style={{ backgroundColor: avatarColor, padding: avatarPhoto ? 0 : '3px' }}
-            >
-              {avatarPhoto ? (
-                <img 
-                  src={avatarPhoto} 
-                  alt="Avatar" 
-                  className={styles.miniAvatarImg} 
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    if (e.currentTarget.parentNode) {
-                      const span = document.createElement('span');
-                      span.className = styles.miniAvatarText;
-                      span.innerText = initials;
-                      e.currentTarget.parentNode.appendChild(span);
-                    }
-                  }}
-                />
-              ) : (
-                <span className={styles.miniAvatarText}>{initials}</span>
-              )}
-            </div>
-            <div className={styles.miniDetails}>
-              <div className={styles.miniNameRow}>
-                <span className={styles.miniName}>{user?.nombre || "TU NOMBRE"}</span>
-                <span className={user?.role === 'producer' ? styles.miniBadgeProducer : user?.role === 'artist' ? styles.miniBadgeArtist : styles.miniBadgeFan}>
-                  {user?.role === 'producer' ? 'PRODUCTORA' : user?.role === 'artist' ? 'ARTISTA' : 'FAN'}
-                </span>
-              </div>
-              <div className={styles.instagramPreviewBtn}>
-                <InstagramSVG />
-                <span>{userHandle}</span>
-              </div>
-              <p className={styles.miniBio}>{userBio}</p>
-              <div className={styles.miniLocation}>
-                <MapPinIcon size={12} className={styles.locationPin} />
-                <span>San Miguel de Tucumán, Argentina</span>
-              </div>
-              {data.generos.length > 0 && (
-                <div style={{ marginTop: '16px' }}>
-                  <span className={styles.appearanceLabel} style={{ marginBottom: '8px', display: 'block', fontSize: '10px', fontWeight: 800, color: 'var(--ds-color-editorial-subtle)' }}>GUSTOS MUSICALES</span>
-                  <div className={styles.chipGrid}>
-                    {data.generos.map((g) => (
-                      <span key={g} className={`${styles.chip} ${styles.chipActiveGenre}`} style={{ cursor: 'default', fontSize: '0.65rem', padding: '3px 10px' }}>{g}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {data.vibes.length > 0 && (
-                <div style={{ marginTop: '12px' }}>
-                  <span className={styles.appearanceLabel} style={{ marginBottom: '8px', display: 'block', fontSize: '10px', fontWeight: 800, color: 'var(--ds-color-editorial-subtle)' }}>MI VIBRA</span>
-                  <div className={styles.chipGrid}>
-                    {data.vibes.map((v) => (
-                      <span key={v} className={`${styles.chip} ${styles.chipActiveVibe}`} style={{ cursor: 'default', fontSize: '0.65rem', padding: '3px 10px' }}>{v}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </Card>
-        <p className={styles.previewCaption}>
-          * Podrás volver a cambiar estos colores y la portada en cualquier momento desde los ajustes de tu perfil.
-        </p>
-      </div>
-    </aside>
   );
 }
 
@@ -214,7 +114,7 @@ function StepPerfil({ data, onChange, onNext, onSkip }) {
           </div>
         </div>
       </section>
-      <LivePreview data={data} />
+      <LiveProfilePreview data={data} />
     </div>
   );
 }
@@ -301,61 +201,36 @@ function StepMusica({ data, onChange, onNext, onBack, onSkip }) {
           </div>
         </div>
       </section>
-      <LivePreview data={data} />
+      <LiveProfilePreview data={data} />
     </div>
   );
 }
 
 // ── Paso 3: Tu Estilo ───────────────────────────────────────────────────
 function StepEstilo({ data, onChange, onConfirm, onBack, onSkip, submitting }) {
-  const bannerInputRef = useRef(null);
-  const avatarInputRef = useRef(null);
-  const { user, updateUser } = useAuth();
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const { user } = useAuth();
+  const [readingAvatar, setReadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const avatar = data.avatarUrl ?? (user?.avatarUrl || user?.fotoPerfil || user?.avatar);
 
-  const handleAvatarFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingAvatar(true);
+  const handleAvatarFile = ([file]) => {
+    setReadingAvatar(true);
+    setAvatarError("");
     const reader = new FileReader();
-    reader.onload = async (event) => {
-      const base64 = event.target.result;
-      try {
-        const res = await updateMyProfile({ avatarUrl: base64, fotoPerfil: base64, avatar: base64 });
-        updateUser(res.user || res);
-      } catch (err) {
-        console.error("Error al subir avatar en onboarding:", err);
-      } finally {
-        setUploadingAvatar(false);
-      }
+    reader.onload = () => onChange("avatarUrl", reader.result);
+    reader.onerror = () => {
+      setAvatarError("No se pudo leer la foto. Probá con otra imagen.");
     };
+    reader.onloadend = () => setReadingAvatar(false);
     reader.readAsDataURL(file);
   };
 
-  const handleBannerFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleBannerFile = ([file]) => {
     const reader = new FileReader();
     reader.onload = (event) => {
       onChange("bannerImagen", event.target.result);
     };
     reader.readAsDataURL(file);
-  };
-
-  const pinkBtnStyleSmall = {
-    background: 'rgba(255, 123, 238, 0.12)',
-    border: '1px solid #ff7bee',
-    color: '#ff7bee',
-    padding: '0.4rem 0.9rem',
-    borderRadius: '6px',
-    fontSize: '0.75rem',
-    fontWeight: 800,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    boxShadow: '0 2px 10px rgba(255, 123, 238, 0.12)',
-    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
   };
 
   return (
@@ -372,23 +247,13 @@ function StepEstilo({ data, onChange, onConfirm, onBack, onSkip, submitting }) {
 
           {/* FOTO DE PERFIL (AVATAR) */}
           <div className={styles.sectionField}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '8px' }}>
-              <Typography variant="label" className={styles.sectionLabel} style={{ margin: 0 }}>FOTO DE PERFIL (AVATAR)</Typography>
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                style={pinkBtnStyleSmall}
-              >
-                📷 {uploadingAvatar ? "SUBIENDO..." : "SUBIR FOTO DE PERFIL"}
-              </button>
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleAvatarFile}
-              />
-            </div>
+            <ImageUpload label="Foto de perfil" hint={readingAvatar ? "Leyendo imagen…" : undefined}
+              selected={Boolean(avatar)} disabled={submitting || readingAvatar} onSelect={handleAvatarFile}
+              onRemove={() => {
+                onChange("avatarUrl", "");
+                setAvatarError("");
+              }} removeLabel="Quitar foto de perfil" />
+            {avatarError && <p role="alert">{avatarError}</p>}
 
             {/* Lista unificada de colores de avatar */}
             <div className={styles.swatchesGrid} role="radiogroup" aria-label="Colores de avatar">
@@ -411,33 +276,8 @@ function StepEstilo({ data, onChange, onConfirm, onBack, onSkip, submitting }) {
 
           {/* PORTADA DEL PERFIL (BANNER) */}
           <div className={styles.sectionField}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '8px' }}>
-              <Typography variant="label" className={styles.sectionLabel} style={{ margin: 0 }}>PORTADA DEL PERFIL (BANNER)</Typography>
-              {data.bannerImagen ? (
-                <button
-                  type="button"
-                  onClick={() => onChange("bannerImagen", "")}
-                  style={{ ...pinkBtnStyleSmall, background: 'rgba(239, 68, 68, 0.12)', borderColor: '#ef4444', color: '#ef4444' }}
-                >
-                  🗑️ QUITAR FOTO DE PORTADA
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => bannerInputRef.current?.click()}
-                  style={pinkBtnStyleSmall}
-                >
-                  📷 SUBIR FOTO DE PORTADA
-                </button>
-              )}
-              <input
-                ref={bannerInputRef}
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleBannerFile}
-              />
-            </div>
+            <ImageUpload label="Portada" selected={Boolean(data.bannerImagen)} disabled={submitting}
+              onSelect={handleBannerFile} onRemove={() => onChange("bannerImagen", "")} removeLabel="Quitar portada" />
 
             {/* Lista unificada de gradientes de portada */}
             <div className={styles.gradientsGrid} role="radiogroup" aria-label="Portada del perfil">
@@ -465,24 +305,24 @@ function StepEstilo({ data, onChange, onConfirm, onBack, onSkip, submitting }) {
 
           <div className={styles.actionRow}>
             <div className={styles.btnRow}>
-              <button className={styles.btnBack} onClick={onBack}>VOLVER</button>
+              <button className={styles.btnBack} onClick={onBack} disabled={submitting || readingAvatar}>VOLVER</button>
               <Button
                 variant="primary"
                 onClick={onConfirm}
-                disabled={submitting}
+                disabled={submitting || readingAvatar}
                 fullWidth
               >
                 {submitting ? "GUARDANDO..." : "CONFIRMAR Y FINALIZAR →"}
               </Button>
             </div>
-            <button className={styles.btnSkip} onClick={onSkip}>
+            <button className={styles.btnSkip} onClick={onSkip} disabled={submitting || readingAvatar}>
               Saltar este paso
             </button>
           </div>
         </div>
       </section>
 
-      <LivePreview data={data} />
+      <LiveProfilePreview data={data} />
     </div>
   );
 }
@@ -522,6 +362,11 @@ export default function OnboardingPage() {
         avatarColor: data.avatarColor,
         bannerGradiente: data.gradientKey,
         bannerImagen: data.bannerImagen,
+        ...(data.avatarUrl !== undefined && {
+          avatarUrl: data.avatarUrl,
+          avatar: data.avatarUrl,
+          fotoPerfil: data.avatarUrl,
+        }),
       };
       const res = await updateMyProfile(payload);
       const updatedUser = res?.user || res || { ...user, ...payload };
@@ -559,14 +404,13 @@ export default function OnboardingPage() {
       else setShowWelcomeOverlay(true);
     } catch (err) {
       console.error("[Onboarding] Error al saltar:", err);
-      if (returnPath) navigate(returnPath, { replace: true });
-      else setShowWelcomeOverlay(true);
+      alert("No se pudieron guardar tus preferencias. Intentá de nuevo.");
     } finally {
       setSaving(false);
     }
   }
 
-  const avatarSrc = user?.avatarUrl || user?.fotoPerfil || user?.avatar;
+  const avatarSrc = form.avatarUrl ?? (user?.avatarUrl || user?.fotoPerfil || user?.avatar);
   const avatarColor = form.avatarColor || 'transparent';
   const hasAvatarColor = avatarColor !== 'transparent' && avatarColor !== 'none';
   const avatarStyle = hasAvatarColor

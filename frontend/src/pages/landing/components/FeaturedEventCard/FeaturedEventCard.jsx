@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Music } from "lucide-react";
 import styles from "../../LandingPage.module.css";
 import { CalendarIcon, ClockIcon, MapPinIcon } from "../../../../components/icons";
@@ -12,7 +12,10 @@ import { useAuth } from "../../../../context/AuthContext";
  * Sin precio ni botón comprar. Acciones: VER DETALLE (largo) + Share + Favoritos.
  */
 export default function FeaturedEventCard({ event, isLoading }) {
-  const { user, handleToggleFavorite } = useAuth();
+  const { user, isAuthenticated, handleToggleFavorite } = useAuth();
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   
   const handleShare = () => {
     shareEvent(event);
@@ -30,7 +33,24 @@ export default function FeaturedEventCard({ event, isLoading }) {
 
   const artists = event.artists || [];
   const genres  = event.genres  || [];
-  const fav = user?.favoritos?.includes(event.id || event._id);
+  const eventId = event.id || event._id;
+  const fav = user?.favoritos?.includes(eventId) ?? false;
+
+  const toggleFavorite = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: { pathname: '/' } } });
+      return;
+    }
+    setSaving(true);
+    setSaveError('');
+    try {
+      await handleToggleFavorite(eventId);
+    } catch {
+      setSaveError('No se pudo actualizar el guardado. Intentá de nuevo.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className={styles.featuredEventCard}>
@@ -128,8 +148,10 @@ export default function FeaturedEventCard({ event, isLoading }) {
           </button>
           <button
             className={`${styles.fecBtnIcon} ${fav ? styles.fecBtnIconActive : ''}`}
-            onClick={() => handleToggleFavorite(event.id || event._id)}
-            aria-label={fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+            onClick={toggleFavorite}
+            disabled={saving}
+            aria-label="Guardar en favoritos"
+            aria-pressed={fav}
             title="Favoritos"
             id="featured-event-fav"
           >
@@ -138,6 +160,7 @@ export default function FeaturedEventCard({ event, isLoading }) {
             </svg>
           </button>
         </div>
+        {saveError && <p role="status">{saveError}</p>}
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ const {
   listArtistEvents,
   checkUsername,
   changeFollow,
+  listFavoriteEvents,
   toggleFavorite
 } = require('../controllers/userController');
 const { protect, optionalAuth } = require('../middlewares/authMiddleware');
@@ -51,6 +52,7 @@ router.route('/me')
 
 router.get('/check-username/:username', protect, checkUsername);
 
+router.get('/me/favorites', protect, listFavoriteEvents);
 router.put('/favorites/:eventId', protect, toggleFavorite);
 
 router.route('/:id/follow')

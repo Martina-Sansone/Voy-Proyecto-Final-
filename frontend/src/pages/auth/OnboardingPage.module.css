@@ -308,6 +308,59 @@
 
 .input::placeholder { color: #444; }
 
+.artistForm {
+  width: min(100%, 580px);
+}
+
+.artistForm h1:focus {
+  outline: none;
+}
+
+.artistInput {
+  min-width: 0;
+  background: var(--ds-color-bg-surface);
+  border: 1px solid var(--ds-color-editorial-border-mid);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+
+.artistInput:focus {
+  border-color: var(--ds-color-brand-lime);
+}
+
+.artistFinalForm { width: min(100%, 920px); }
+
+.artistImageLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.artistFinalForm > .btnRow {
+  max-width: 580px;
+  margin-top: 24px;
+  margin-inline: auto;
+}
+
+@media (max-width: 700px) {
+  .artistImageLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.artistImages {
+  display: grid;
+  gap: 1rem;
+}
+
+.artistError {
+  color: var(--ds-color-text-primary);
+  border-left: 3px solid #f87171;
+  padding-left: 0.75rem;
+}
+
 /* ── CHIPS ────────────────────────────────────── */
 .section {
   width: 100%;
@@ -564,21 +617,6 @@
   flex-direction: column;
 }
 
-.previewSticky {
-  position: sticky;
-  top: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.previewTitle {
-  font-family: var(--ds-font-family-mono);
-  font-size: 0.75rem;
-  color: var(--ds-color-editorial-subtle);
-  letter-spacing: var(--ds-tracking-widest);
-}
-
 .miniProfile {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background-color: #080808 !important;
@@ -613,6 +651,7 @@
 .miniAvatar {
   width: 70px;
   height: 70px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -644,6 +683,8 @@
   flex-direction: column;
   margin-top: 36px;
   gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .miniNameRow {
@@ -719,6 +760,30 @@
   line-height: var(--ds-line-height-normal);
 }
 
+.miniTagline {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ds-color-neutral-700);
+  margin: 6px 0 0;
+}
+
+.previewChips { margin-top: 12px; }
+
+.previewChipLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--ds-color-editorial-subtle);
+  text-transform: uppercase;
+}
+
+.previewChips .chip {
+  cursor: default;
+  font-size: 0.65rem;
+  padding: 3px 10px;
+}
+
 .miniLocation {
   display: flex;
   align-items: center;
@@ -729,13 +794,6 @@
 }
 
 .locationPin { color: var(--ds-color-brand-lime); }
-
-.previewCaption {
-  font-size: 0.75rem;
-  color: var(--ds-color-neutral-500);
-  line-height: var(--ds-line-height-normal);
-  margin: 0;
-}
 
 /* ── OVERLAY DE BIENVENIDA ── */
 .overlay {
@@ -1014,17 +1072,11 @@
   color: #334155;
 }
 
-:global([data-theme="light"]) .previewTitle {
-  color: #475569;
-  font-weight: 800;
-}
-
 :global([data-theme="light"]) .miniName {
   color: #050811;
 }
 
 :global([data-theme="light"]) .miniBio,
-:global([data-theme="light"]) .previewCaption,
 :global([data-theme="light"]) .miniLocation {
   color: #334155;
   font-weight: 500;

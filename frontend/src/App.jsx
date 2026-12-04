@@ -25,6 +25,7 @@ const PurchaseSuccessPage  = lazy(() => import("./pages/checkout/PurchaseSuccess
 const RegisterPage         = lazy(() => import("./pages/auth/RegisterPage"));
 const LoginPage            = lazy(() => import("./pages/auth/LoginPage"));
 const OnboardingPage       = lazy(() => import("./pages/auth/OnboardingPage"));
+const ArtistOnboardingPage = lazy(() => import("./pages/auth/ArtistOnboardingPage"));
 const ProfilePage          = lazy(() => import("./pages/profile/ProfilePage"));
 const ExploreArtistsPage   = lazy(() => import("./pages/artists/ExploreArtistsPage"));
 const ProfileEditPage      = lazy(() => import("./pages/profile/ProfileEditPage"));
@@ -177,6 +178,9 @@ export default function App() {
               <Route path="/register"   element={<RegisterPage />} />
               <Route path="/login"      element={<ProtectedLoginRoute />} />
               <Route path="/onboarding" element={<OnboardingRoute />} />
+              <Route path="/onboarding/artista" element={
+                <ProtectedRoute allowedRoles={["artist"]}><ArtistOnboardingPage /></ProtectedRoute>
+              } />
 
               {/* ── Perfil ─────────────────────────────────────────── */}
               {/* profile/edit DEBE ir ANTES que profile/:username para evitar colisión de ruta */}

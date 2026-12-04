@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { loginUser, googleLogin } from "../../services/authService";
+import { getMyProfile } from "../../services/userService";
 import { GoogleLogin } from '@react-oauth/google';
 import LogoVoy from "../../components/LogoVoy/LogoVoy";
 import { EyeIcon } from "../../components/icons";
@@ -43,30 +44,21 @@ export default function LoginPage() {
     return next;
   }
 
+  async function startSession({ token, ...account }) {
+    const profile = await getMyProfile(token).catch(() => null);
+    login(profile || account, token);
+  }
+
   const handleGoogleSuccess = async (credentialResponse) => {
     setSubmitting(true);
     setApiError("");
     try {
       const data = await googleLogin(credentialResponse.credential);
-      login({ 
-        _id: data._id, 
-        nombre: data.nombre, 
-        email: data.email, 
-        role: data.role, 
-        avatar: data.avatar, 
-        avatarUrl: data.avatarUrl,
-        onboardingCompleted: data.onboardingCompleted 
-      }, data.token);
-      
-      try {
-        const { getMyProfile } = await import("../../services/userService");
-        const profile = await getMyProfile();
-        if (profile) login(profile, data.token);
-      } catch (profileErr) {
-        console.error("Error al obtener perfil tras Google Auth:", profileErr);
-      }
+      await startSession(data);
 
-      if (!data.onboardingCompleted) {
+      if (data.role === "artist" && data.onboardingCompleted === false) {
+        navigate("/onboarding/artista", { replace: true, state: { from } });
+      } else if (data.role !== "artist" && !data.onboardingCompleted) {
         navigate("/register", { replace: true, state: { from } });
       } else {
         navigate(redirectTo, { replace: true });
@@ -88,20 +80,12 @@ export default function LoginPage() {
 
     try {
       const data = await loginUser(form.email, form.password);
-      // data = { _id, nombre, email, token, role }
-      // The role will be extracted from JWT payload inside login()
-      login({ _id: data._id, nombre: data.nombre, email: data.email, role: data.role }, data.token);
+      await startSession(data);
+      if (data.role === "artist" && data.onboardingCompleted === false) {
+        navigate("/onboarding/artista", { replace: true, state: { from } });
+        return;
+      }
       
-      // Fetch full profile in the background to sync other metadata like username, avatar color, banner, etc.
-      import("../../services/userService")
-        .then(({ getMyProfile }) => getMyProfile())
-        .then((profile) => {
-          login(profile, data.token);
-        })
-        .catch((err) => {
-          console.error("Error fetching full profile on login:", err);
-        });
-
       navigate(redirectTo, { replace: true });
     } catch (err) {
       const msg = err.message.includes("suspendida")

@@ -43,7 +43,8 @@ const registerUser = async (req, res) => {
       email: normalizedEmail,
       password,
       role: assignedRole,
-      username: finalUsername
+      username: finalUsername,
+      ...(assignedRole === 'artist' && { onboardingCompleted: false })
     };
 
     const user = await User.create(userData);
@@ -54,6 +55,7 @@ const registerUser = async (req, res) => {
       email: user.email,
       username: user.username,
       role: user.role,
+      onboardingCompleted: user.onboardingCompleted,
       token: generateToken(user._id, user.role)
     });
   } catch (error) {
@@ -88,6 +90,10 @@ const loginUser = async (req, res) => {
         email: user.email,
         username: user.username,
         role: user.role,
+        favoritos: user.favoritos,
+        avatarUrl: user.avatarUrl || user.fotoPerfil || user.avatar || null,
+        avatarColor: user.avatarColor,
+        onboardingCompleted: user.onboardingCompleted,
         token: generateToken(user._id, user.role)
       });
     } else {
@@ -157,7 +163,7 @@ const googleLogin = async (req, res) => {
       avatar: user.avatar || user.fotoPerfil || user.avatarUrl || null,
       avatarUrl: user.avatarUrl || user.fotoPerfil || user.avatar || null,
       isPendingApproval: user.isPendingApproval,
-      onboardingCompleted: !!user.onboardingCompleted,
+      onboardingCompleted: user.role === 'artist' ? user.onboardingCompleted : !!user.onboardingCompleted,
       token: generateToken(user._id, user.role || 'client')
     });
 

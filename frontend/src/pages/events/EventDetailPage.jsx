@@ -47,17 +47,15 @@ export default function EventDetailPage() {
 
   const toggleFavAction = async () => {
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/login', { state: { from: { pathname: `/events/${id}` } } });
       return;
     }
     try {
       setIsTogglingFav(true);
-      if (handleToggleFavorite) {
-        await handleToggleFavorite(id);
-        showToast(isFavorite ? "Quitado de tus guardados" : "¡Guardado en tus favoritos! ❤️");
-      }
-    } catch (err) {
-      console.error(err);
+      const saved = await handleToggleFavorite(id);
+      showToast(saved ? "¡Guardado en tus favoritos! ❤️" : "Quitado de tus guardados");
+    } catch {
+      showToast("No se pudo actualizar el guardado. Intentá de nuevo.");
     } finally {
       setIsTogglingFav(false);
     }
@@ -285,7 +283,7 @@ export default function EventDetailPage() {
 
       {/* TOAST NOTICE */}
       {toastNotice && (
-        <div className={styles.toastNotice}>
+        <div className={styles.toastNotice} role="status">
           {toastNotice}
         </div>
       )}

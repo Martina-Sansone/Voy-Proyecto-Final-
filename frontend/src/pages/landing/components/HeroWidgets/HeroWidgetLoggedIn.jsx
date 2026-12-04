@@ -13,6 +13,7 @@ export default function HeroWidgetLoggedIn({ user, activeShowsCount = 0 }) {
   
   const [myOrders, setMyOrders] = useState([]);
   const [producerEvents, setProducerEvents] = useState([]);
+  const [failedAvatar, setFailedAvatar] = useState(null);
   
   useEffect(() => {
     if (userRole === "client") {
@@ -55,7 +56,8 @@ export default function HeroWidgetLoggedIn({ user, activeShowsCount = 0 }) {
   const avatarBg = userRole === "producer" ? "var(--ds-color-cyan-400)" : userRole === "artist" ? "var(--ds-color-accent-secondary)" : "var(--ds-color-accent-primary)";
   const avatarColor = userRole === "producer" ? "var(--ds-color-bg-canvas)" : "var(--ds-color-bg-editorial)";
 
-  const avatarPhoto = user?.avatar || user?.avatarUrl || user?.fotoPerfil;
+  const avatarPhoto = user?.avatarUrl || user?.fotoPerfil || user?.avatar;
+  const showAvatar = avatarPhoto && avatarPhoto !== failedAvatar;
 
   return (
     <div className={styles.heroWidget}>
@@ -67,16 +69,17 @@ export default function HeroWidgetLoggedIn({ user, activeShowsCount = 0 }) {
             <div 
               className={styles.hwUserLevel} 
               style={{ 
-                backgroundColor: avatarPhoto ? 'transparent' : avatarBg, 
+                backgroundColor: showAvatar ? 'transparent' : user?.avatarColor || avatarBg,
                 color: avatarColor, 
                 borderRadius: '6px',
                 overflow: 'hidden' 
               }}
             >
-              {avatarPhoto ? (
+              {showAvatar ? (
                 <img 
                   src={avatarPhoto} 
                   alt="Avatar" 
+                  onError={() => setFailedAvatar(avatarPhoto)}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} 
                 />
               ) : (
@@ -119,10 +122,10 @@ export default function HeroWidgetLoggedIn({ user, activeShowsCount = 0 }) {
               <span className={`${styles.hwStatValue} ${styles.fuchsia}`}>{recommendedShows}</span>
               <span className={styles.hwStatLabel}>PARA VOS</span>
             </div>
-            <div className={styles.hwStatBox}>
+            <Link to="/profile/me?tab=eventos%20guardados" className={styles.hwStatBox}>
               <span className={`${styles.hwStatValue} ${styles.cyan}`}>{savedShows}</span>
               <span className={styles.hwStatLabel}>GUARDADOS</span>
-            </div>
+            </Link>
           </div>
         )}
 

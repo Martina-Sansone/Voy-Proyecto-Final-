@@ -1,8 +1,18 @@
-import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 
 const TOKEN_KEY = "voy_token";
 const USER_KEY  = "voy_user";
+
+function cacheUser(user) {
+  try {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch (error) {
+    if (error.name !== 'QuotaExceededError') throw error;
+    // La sesión sigue activa. Al recargar, se recupera el perfil desde la API.
+    localStorage.removeItem(USER_KEY);
+  }
+}
 
 const normalizeRole = (r) => {
   if (!r) return null;
@@ -20,6 +30,7 @@ const AuthContext = createContext(null);
  * Lee el token de localStorage al montar para restaurar la sesión.
  */
 export function AuthProvider({ children }) {
+  const pendingFavorite = useRef(null);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || null);
   const [user,  setUser]  = useState(() => {
     try {
@@ -29,6 +40,7 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
+  const currentUser = useRef(user);
   const [role, setRole] = useState(() => {
     const savedToken = localStorage.getItem(TOKEN_KEY);
     if (savedToken) {
@@ -62,7 +74,8 @@ export function AuthProvider({ children }) {
   /** Llama después de un login/register exitoso */
   const login = useCallback((userData, jwt) => {
     localStorage.setItem(TOKEN_KEY, jwt);
-    localStorage.setItem(USER_KEY, JSON.stringify(userData));
+    cacheUser(userData);
+    currentUser.current = userData;
     setToken(jwt);
     setUser(userData);
     
@@ -85,6 +98,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    currentUser.current = null;
     setToken(null);
     setUser(null);
     setRole(null);
@@ -103,9 +117,10 @@ export function AuthProvider({ children }) {
   /**
    * Actualiza los datos del usuario logueado en el estado y localStorage.
    */
-  const updateUser = useCallback((newUserData) => {
-    if (!newUserData) return;
-    localStorage.setItem(USER_KEY, JSON.stringify(newUserData));
+  const updateUser = useCallback((newUserData, expectedToken) => {
+    if (!newUserData || (expectedToken && localStorage.getItem(TOKEN_KEY) !== expectedToken)) return;
+    cacheUser(newUserData);
+    currentUser.current = newUserData;
     setUser(newUserData);
     if (newUserData.role || newUserData.rol) {
       setRole(normalizeRole(newUserData.role || newUserData.rol));
@@ -117,10 +132,10 @@ export function AuthProvider({ children }) {
     if (token && !user) {
       import('../services/userService').then(({ getMyProfile }) => {
         getMyProfile().then(data => {
-          updateUser(data);
+          updateUser(data, token);
         }).catch(err => {
           console.error("Error recuperando usuario:", err);
-          logout();
+          if (localStorage.getItem(TOKEN_KEY) === token) logout();
         });
       });
     }
@@ -128,16 +143,20 @@ export function AuthProvider({ children }) {
 
   /** Toggle favorite event */
   const handleToggleFavorite = useCallback(async (eventId) => {
-    if (!user) return;
-    try {
-      // Import dynamically to avoid circular dependencies if any
-      const { toggleFavorite } = await import('../services/userService');
-      const data = await toggleFavorite(eventId);
-      updateUser({ ...user, favoritos: data.favoritos });
-    } catch (error) {
-      console.error("Error toggling favorite:", error);
+    if (!token || pendingFavorite.current === token) {
+      throw new Error('No se pudo actualizar el guardado.');
     }
-  }, [user, updateUser]);
+    pendingFavorite.current = token;
+    try {
+      const { toggleFavorite } = await import('../services/userService');
+      const { favoritos } = await toggleFavorite(eventId);
+      if (localStorage.getItem(TOKEN_KEY) !== token) throw new Error('La sesión cambió.');
+      updateUser({ ...currentUser.current, favoritos });
+      return favoritos.includes(eventId);
+    } finally {
+      if (pendingFavorite.current === token) pendingFavorite.current = null;
+    }
+  }, [token, updateUser]);
 
   const isAuthenticated = Boolean(token);
 

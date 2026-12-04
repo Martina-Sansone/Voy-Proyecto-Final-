@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { fetchEvents } from '../../services/eventService';
+import { fetchEvents, fetchFavoriteEvents } from '../../services/eventService';
 import { getProfileById, getProfileByUsername, getMyProfile, GRADIENTS } from '../../services/userService';
-import { EventCard } from '../../design-system';
+import { EmptyPanel, EventCard } from '../../design-system';
 import { TicketIcon, HeartIcon, StarIcon, EditIcon, MapPinIcon, ZapIcon, MusicIcon, PeopleIcon, ExternalLinkIcon } from '../../components/icons';
 import FollowButton from '../../components/FollowButton/FollowButton';
 import ArtistEvents from './ArtistEvents';
 import PostList from '../artists/PostList';
 import LogoVoy from '../../components/LogoVoy/LogoVoy';
 import ImageLightboxModal from '../../components/ImageLightboxModal/ImageLightboxModal';
+import { getSpotifyArtistLink } from './artistProfileFields';
 import styles from './ProfilePage.module.css';
 
 const InstagramSVG = () => (
@@ -71,11 +72,6 @@ const CalendarIcon = ({ size = 16, className = "" }) => (
   </svg>
 );
 
-function getSpotifyArtistLink(raw) {
-  const match = raw?.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?artist\/([a-zA-Z0-9]{22})\/?(?:[?#].*)?$/);
-  return match ? { id: match[1], href: `https://open.spotify.com/artist/${match[1]}` } : null;
-}
-
 // Componente de carga con porcentaje animado para el perfil
 function ProfileLoader() {
   const [pct, setPct] = useState(10);
@@ -130,7 +126,7 @@ export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState('MI INFO');
   const [allEvents, setAllEvents] = useState([]);
-  const [favoriteEvents, setFavoriteEvents] = useState([]);
+  const [savedEvents, setSavedEvents] = useState(null);
   const [orders, setOrders] = useState([]);
   const [followState, setFollowState] = useState(null);
   const [createRequest, setCreateRequest] = useState(false);
@@ -170,7 +166,9 @@ export default function ProfilePage() {
           : getPublic();
 
         const data = await profilePromise;
-        const events = data.role === 'artist' ? [] : await fetchEvents().catch(() => []);
+        const events = data.role === 'artist' || (isMyProfile && data.role === 'client')
+          ? []
+          : await fetchEvents().catch(() => []);
 
         if (!active) return;
         setFollowState(null);
@@ -191,10 +189,18 @@ export default function ProfilePage() {
   }, [username, id, isMyProfile]);
 
   useEffect(() => {
-    if (profile?.favoritos && allEvents.length > 0) {
-      setFavoriteEvents(allEvents.filter(e => profile.favoritos.includes(e.id)));
-    }
-  }, [profile, allEvents]);
+    if (!isMyProfile || activeTab !== 'EVENTOS GUARDADOS') return;
+    const controller = new AbortController();
+    setSavedEvents(null);
+    fetchFavoriteEvents(controller.signal)
+      .then(events => {
+        if (!controller.signal.aborted) setSavedEvents({ events });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSavedEvents({ error: true });
+      });
+    return () => controller.abort();
+  }, [isMyProfile, activeTab, user?.favoritos]);
 
   useEffect(() => {
     if (isMyProfile && activeTab === 'HISTORIAL' && orders.length === 0) {
@@ -230,6 +236,9 @@ export default function ProfilePage() {
   const genres = profile.generosMusicales?.length ? profile.generosMusicales : profile.generos;
   const vibes = profile.vibeEnShows?.length ? profile.vibeEnShows : profile.vibes;
   const hasProfileInfo = bio || genres?.length || vibes?.length || profile.artistasFavoritos || profile.recitalMemorable;
+  const favoriteEvents = isMyProfile
+    ? savedEvents?.events || []
+    : allEvents.filter(event => profile.favoritos?.includes(event.id));
 
   const hasCustomBorder = profile.avatarColor && profile.avatarColor !== 'transparent' && profile.avatarColor !== 'none';
   const avatarStyle = hasCustomBorder 
@@ -251,10 +260,15 @@ export default function ProfilePage() {
   const validTabs = isProducer 
     ? ['CARTELERA', 'INFO'] 
     : isArtist 
-    ? [...(spotifyArtist ? ['MÚSICA'] : []), 'PUBLICACIONES', 'PRÓXIMOS SHOWS', ...(hasProfileInfo ? ['MI INFO'] : [])]
+    ? [...(spotifyArtist ? ['MÚSICA'] : []), 'PUBLICACIONES', 'PRÓXIMOS SHOWS', ...(hasProfileInfo || isMyProfile ? ['MI INFO'] : [])]
     : ['MI INFO', 'EVENTOS GUARDADOS', 'HISTORIAL'];
   const isSocialTab = activeTab === 'SEGUIDORES' || activeTab === 'SIGUIENDO';
   const currentTab = isSocialTab ? activeTab : (validTabs.includes(activeTab) ? activeTab : validTabs[0]);
+
+  function openPostEditor() {
+    setActiveTab('PUBLICACIONES');
+    setCreateRequest(true);
+  }
 
   const isFollowing = followState?.isFollowing ?? Boolean(user && profile.seguidores?.some(
     follower => (follower?._id || follower) === (user._id || user.id)
@@ -373,10 +387,7 @@ export default function ProfilePage() {
                     <FollowButton userId={profile._id} isFollowing={isFollowing} onChange={setFollowState} />
                   )}
                   {isArtist && isMyProfile && (
-                    <button type="button" className={styles.publishBtn} onClick={() => {
-                      setActiveTab('PUBLICACIONES');
-                      setCreateRequest(true);
-                    }}>
+                    <button type="button" className={styles.publishBtn} onClick={openPostEditor}>
                       Crear publicación
                     </button>
                   )}
@@ -485,7 +496,8 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {isArtist && <ArtistEvents key={profile._id} artistId={profile._id} active={currentTab === 'PRÓXIMOS SHOWS'} />}
+        {isArtist && <ArtistEvents key={profile._id} artistId={profile._id} active={currentTab === 'PRÓXIMOS SHOWS'}
+          onCreatePost={isMyProfile ? openPostEditor : undefined} />}
 
         {currentTab === 'PUBLICACIONES' && (
           <section className={`${styles.sectionBlock} ${styles.artistTabPanel}`} aria-label="Publicaciones del artista">
@@ -503,10 +515,10 @@ export default function ProfilePage() {
         {currentTab === 'CARTELERA' && (
           <div className={styles.sectionBlock}>
             {producerEvents.length === 0 ? (
-                <div className={styles.emptyState}>
-                  <TicketIcon size={32} className={styles.emptyIcon} />
-                  <span className={styles.emptyText}>Esta productora aún no ha publicado eventos.</span>
-                </div>
+                <EmptyPanel icon={TicketIcon}
+                  title={isMyProfile ? 'Tu primera fecha arranca acá' : 'Esta productora todavía no publicó eventos'}
+                  action={isMyProfile ? { label: 'Crear evento', to: '/events/create' }
+                    : { label: 'Ver cartelera', to: '/events' }} />
             ) : (
                 <div className={styles.eventsGrid}>
                   {producerEvents.map(evt => (
@@ -523,6 +535,10 @@ export default function ProfilePage() {
               <p className={styles.bioText}>
                 {profile.bio}
               </p>
+            ) : isMyProfile ? (
+              <EmptyPanel icon={EditIcon} title="Contá qué mueve tu proyecto"
+                text="Sumá una bio para que la gente conozca quién está detrás de tus fechas."
+                action={{ label: 'Editar perfil', to: '/profile/edit' }} />
             ) : (
               <div className={styles.emptyState}>
                 <span className={styles.emptyText}>Esta productora aún no ha agregado una descripción.</span>
@@ -563,6 +579,10 @@ export default function ProfilePage() {
               <p className={styles.bioText} style={{ marginBottom: '1.5rem' }}>
                 {bio}
               </p>
+            ) : isMyProfile ? (
+              <EmptyPanel icon={EditIcon} title={isArtist ? 'Contá qué mueve tu proyecto' : 'Contá un poco de vos'}
+                text={isArtist ? 'Sumá una bio para que tu gente conozca tu historia y lo que estás armando.' : 'Sumá una bio para que la escena te conozca.'}
+                action={{ label: 'Editar perfil', to: '/profile/edit' }} />
             ) : !isArtist && (
               <div className={styles.emptyState} style={{ padding: '1.5rem 0' }}>
                 <span className={styles.emptyText}>Este usuario aún no ha agregado una biografía.</span>
@@ -617,7 +637,11 @@ export default function ProfilePage() {
 
         {currentTab === 'EVENTOS GUARDADOS' && (
           <div className={styles.sectionBlock}>
-            {favoriteEvents.length === 0 ? (
+            {isMyProfile && !savedEvents ? (
+              <p role="status">Cargando eventos guardados…</p>
+            ) : isMyProfile && savedEvents.error ? (
+              <p role="alert">No se pudieron cargar tus eventos guardados.</p>
+            ) : favoriteEvents.length === 0 ? (
               <div className={styles.emptyState}>
                 <div className={styles.emptyIconWrapper}>
                   <HeartIcon size={36} className={styles.emptyIcon} />

@@ -7,7 +7,7 @@ const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "
  * formatDate — convierte una fecha ISO a formato legible.
  * Ej: "14 AGO 2026"
  */
-const formatDate = (dateString) => {
+export const formatEventDate = (dateString) => {
   if (!dateString) return 'Fecha a confirmar';
   const date  = new Date(dateString);
   const day   = date.getUTCDate();
@@ -67,7 +67,7 @@ const mapEvent = (evt) => {
     title:        evt.nombre,
     imageUrl:     imageUrl,
     genres:       evt.generos  || [],
-    date:         evt.fecha    ? formatDate(evt.fecha) : 'Fecha a confirmar',
+    date:         formatEventDate(evt.fecha),
     rawDate:      evt.fecha    ? new Date(evt.fecha)   : null,
     time:         evt.hora     ? `${evt.hora} HS`      : '',
     venue:        evt.lugar    || 'Lugar a confirmar',
@@ -136,7 +136,12 @@ export const fetchEvents = async (params = {}, signal) => {
 
 export const fetchArtistEvents = async (id, signal) => {
   const { data } = await api.get(`/users/artists/${id}/events`, { signal });
-  return { upcoming: data.upcoming.map(mapEvent), other: data.other.map(mapEvent) };
+  return data.upcoming.map(mapEvent);
+};
+
+export const fetchFavoriteEvents = async (signal) => {
+  const { data } = await api.get('/users/me/favorites', { signal });
+  return data.map(mapEvent);
 };
 
 /**

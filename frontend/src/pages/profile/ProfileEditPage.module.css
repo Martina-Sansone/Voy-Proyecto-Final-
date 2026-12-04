@@ -19,6 +19,8 @@
 }
 
 .banner {
+  padding: 0;
+  border: 0;
   height: 220px;
   width: 100%;
   position: absolute;
@@ -51,7 +53,7 @@
   cursor: pointer;
 }
 
-.banner:hover .bannerOverlay {
+.banner:hover .bannerOverlay, .banner:focus-visible .bannerOverlay {
   opacity: 1;
 }
 
@@ -156,6 +158,7 @@
   border-radius: 20px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
   font-family: var(--ds-font-family-mono);
+  color: inherit;
   z-index: 10;
   position: relative;
   transition: transform 0.25s ease;
@@ -186,12 +189,8 @@
   z-index: 5;
 }
 
-.avatarSquare:hover .avatarOverlay {
+.avatarSquare:hover .avatarOverlay, .avatarSquare:focus-visible .avatarOverlay {
   opacity: 1;
-}
-
-.hiddenFileInput {
-  display: none;
 }
 
 .avatarImage {
@@ -345,6 +344,8 @@
   gap: 12px;
   margin-bottom: 20px;
 }
+
+.topGridRight > aside { margin-bottom: 22px; }
 
 .appearanceLabel {
   font-size: 0.72rem;
