@@ -3,11 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { SearchIcon, MapPinIcon, CalendarIcon, BanknoteIcon, ZapIcon } from "../../../components/icons";
 import styles from "./BookingSearchBar.module.css";
 
-const ALL_GENRES = [
-  "TODOS", "ROCK", "POST-ROCK", "HARDCORE", "GRUNGE", "POST-PUNK", 
-  "METAL", "STONER ROCK", "NOISE ROCK", "HEAVY ROCK", "INDIE ROCK", "ALTERNATICO"
-];
-
 export default function BookingSearchBar({ 
   availableLugares = [], 
   availableFechas = [],
@@ -15,8 +10,9 @@ export default function BookingSearchBar({
   setActiveLugar,
   activeFecha,
   setActiveFecha,
-  activeCategories = ["TODOS"],
-  toggleCategory,
+  availableGenres = [],
+  activeGenre = "",
+  setActiveGenre,
   sortBy = "fecha",
   setSortBy,
   resetFilters,
@@ -47,8 +43,7 @@ export default function BookingSearchBar({
     setSearchParams(searchParams, { replace: true });
   };
 
-  const activeGenre = activeCategories[0] || "TODOS";
-  const isFiltered = activeLugar !== "TODOS" || activeFecha !== "TODOS" || activeGenre !== "TODOS" || Boolean(maxPrice) || sortBy !== "fecha";
+  const isFiltered = activeLugar !== "TODOS" || activeFecha !== "TODOS" || Boolean(activeGenre || maxPrice) || sortBy !== "fecha";
 
   return (
     <div className={styles.wrapper}>
@@ -102,15 +97,11 @@ export default function BookingSearchBar({
               id={filterId + '-genre'}
               className={styles.select}
               value={activeGenre}
-              onChange={(e) => {
-                toggleCategory("TODOS"); 
-                if (e.target.value !== "TODOS") {
-                  setTimeout(() => toggleCategory(e.target.value), 0);
-                }
-              }}
+              onChange={(e) => setActiveGenre(e.currentTarget.value)}
             >
-              {ALL_GENRES.map(g => (
-                <option key={g} value={g}>{g === "TODOS" ? "Cualquier género" : g}</option>
+              <option value="">Cualquier género</option>
+              {availableGenres.map(g => (
+                <option key={g} value={g}>{g}</option>
               ))}
             </select>
           </div>

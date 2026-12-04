@@ -30,11 +30,11 @@ export default function EventsPage() {
   const navigate = useNavigate();
   const { events, isLoading, error } = useEvents({ artist: debouncedArtist });
   const {
-    activeCategories, toggleCategory,
+    activeGenre, setActiveGenre, availableGenres,
     activeLugar, setActiveLugar, availableLugares,
     activeFecha, setActiveFecha, availableFechas,
     sortBy, setSortBy, resetFilters,
-    filteredEvents
+    filteredEvents, hasActiveFilters
   } = useEventFilters(events);
 
   return (
@@ -56,8 +56,9 @@ export default function EventsPage() {
                 setActiveLugar={setActiveLugar}
                 activeFecha={activeFecha}
                 setActiveFecha={setActiveFecha}
-                activeCategories={activeCategories}
-                toggleCategory={toggleCategory}
+                availableGenres={availableGenres}
+                activeGenre={activeGenre}
+                setActiveGenre={setActiveGenre}
                 sortBy={sortBy}
                 setSortBy={setSortBy}
                 resetFilters={resetFilters}
@@ -80,10 +81,12 @@ export default function EventsPage() {
           ) : filteredEvents.length === 0 && !error ? (
             <div className={styles.emptyState}>
               <Typography variant="h3" style={{display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center'}}>
-                <WarningIcon /> No hay nada disponible
+                <WarningIcon /> {hasActiveFilters ? 'No encontramos eventos con esos filtros' : 'No hay nada disponible'}
               </Typography>
               <Typography variant="body" tone="muted" className={styles.emptyStateText}>
-                Parece que la movida está descansando temporalmente. ¡Volvé pronto!
+                {hasActiveFilters
+                  ? 'Probá con otro género, lugar o fecha, o limpiá los filtros.'
+                  : 'Volvé pronto para ver las próximas fechas.'}
               </Typography>
             </div>
           ) : (

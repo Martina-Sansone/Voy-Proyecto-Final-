@@ -1,41 +1,29 @@
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+const normalizeGenre = genre => typeof genre === 'string' ? genre.trim().normalize('NFC').toUpperCase() : '';
+
 /**
  * HOOK: useEventFilters
  * Encapsula la lógica de negocio para filtrar eventos dinámicamente.
  * 
  * @param {Array} events - Lista original de eventos desde la API.
- * @returns {Object} { activeCategories, toggleCategory, activeLugar, setActiveLugar, availableLugares, activeFecha, setActiveFecha, availableFechas, filteredEvents }
+ * @returns {Object} Filtros, opciones disponibles y resultados.
  */
 export function useEventFilters(events = []) {
-  const [activeCategories, setActiveCategories] = useState(["TODOS"]);
+  const [activeGenre,       setActiveGenre]       = useState("");
   const [activeLugar,       setActiveLugar]       = useState("TODOS");
   const [activeFecha,       setActiveFecha]       = useState("TODOS");
   const [sortBy,            setSortBy]            = useState("fecha");
 
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get("q") || "").toLowerCase();
-
-  const toggleCategory = (genre) => {
-    if (genre === "TODOS") {
-      setActiveCategories(["TODOS"]);
-      return;
-    }
-
-    setActiveCategories((prev) => {
-      const withoutTodos = prev.filter(c => c !== "TODOS");
-      if (withoutTodos.includes(genre)) {
-        const newSelection = withoutTodos.filter(c => c !== genre);
-        return newSelection.length === 0 ? ["TODOS"] : newSelection;
-      } else {
-        return [...withoutTodos, genre];
-      }
-    });
-  };
+  const maxPrice = searchParams.get("maxPrice");
+  const hasActiveFilters = Boolean(searchQuery || activeGenre || maxPrice) ||
+    activeLugar !== "TODOS" || activeFecha !== "TODOS";
 
   const resetFilters = () => {
-    setActiveCategories(["TODOS"]);
+    setActiveGenre("");
     setActiveLugar("TODOS");
     setActiveFecha("TODOS");
     setSortBy("fecha");
@@ -51,20 +39,14 @@ export function useEventFilters(events = []) {
         (evt.venue && evt.venue.toLowerCase().includes(searchQuery)) ||
         (evt.artists && evt.artists.some(a => a.nombre && a.nombre.toLowerCase().includes(searchQuery)));
 
-      const matchesCategories = activeCategories.includes("TODOS") ||
-        (evt.genres && evt.genres.some(g => activeCategories.includes(g.toUpperCase())));
+      const matchesGenre = !activeGenre || evt.genres?.some(genre => normalizeGenre(genre) === activeGenre);
 
       const matchesLugar = activeLugar === "TODOS" || evt.venue === activeLugar;
       const matchesFecha = activeFecha === "TODOS" || evt.date  === activeFecha;
       
-      const maxP = searchParams.get("maxPrice");
-      let matchesPrice = true;
-      if (maxP !== null && maxP !== undefined && maxP !== "") {
-        const numericMax = Number(maxP);
-        matchesPrice = (evt.rawPrice || 0) <= numericMax;
-      }
+      const matchesPrice = !maxPrice || (evt.rawPrice || 0) <= Number(maxPrice);
 
-      return matchesSearch && matchesCategories && matchesLugar && matchesFecha && matchesPrice;
+      return matchesSearch && matchesGenre && matchesLugar && matchesFecha && matchesPrice;
     });
 
     // Ordenamiento
@@ -80,7 +62,13 @@ export function useEventFilters(events = []) {
     }
 
     return sorted;
-  }, [events, searchQuery, activeCategories, activeLugar, activeFecha, searchParams, sortBy]);
+  }, [events, searchQuery, activeGenre, activeLugar, activeFecha, maxPrice, sortBy]);
+
+  const availableGenres = useMemo(
+    () => [...new Set(events.flatMap(event => event.genres || []).map(normalizeGenre).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'es')),
+    [events]
+  );
 
   const availableLugares = useMemo(
     () => [...new Set(events.map(e => e.venue).filter(Boolean))].sort(),
@@ -93,8 +81,9 @@ export function useEventFilters(events = []) {
   );
 
   return {
-    activeCategories,
-    toggleCategory,
+    activeGenre,
+    setActiveGenre,
+    availableGenres,
     activeLugar,
     setActiveLugar,
     availableLugares,
@@ -104,6 +93,7 @@ export function useEventFilters(events = []) {
     sortBy,
     setSortBy,
     resetFilters,
+    hasActiveFilters,
     filteredEvents
   };
 }
