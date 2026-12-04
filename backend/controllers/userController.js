@@ -129,7 +129,12 @@ const updateUserProfile = async (req, res) => {
           if (!Array.isArray(genres) || genres.some(genre => typeof genre !== 'string')) {
             return res.status(400).json({ mensaje: 'Seleccioná uno o varios géneros musicales válidos.' });
           }
-          updates[key] = [...new Set(genres.map(genre => genre.trim()).filter(Boolean))];
+          const normalized = [...new Set(genres.map(genre => genre.trim()).filter(Boolean))];
+          if (req.user.role === 'client' && normalized.length > 3 &&
+              normalized.some(genre => !req.user.generosMusicales.includes(genre))) {
+            return res.status(400).json({ mensaje: 'Podés seleccionar hasta 3 géneros musicales.' });
+          }
+          updates[key] = normalized;
         } else if (key === 'redesSociales') {
           const links = req.body.redesSociales;
           if (!links || typeof links !== 'object' || Array.isArray(links)) {

@@ -44,6 +44,7 @@ export default function ProfileEditPage() {
   const [saving,   setSaving]   = useState(false);
   const [readingAvatar, setReadingAvatar] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const isFan = user?.role === "client";
 
   const [usernameStatus, setUsernameStatus] = useState(null);
   const debounceRef      = useRef(null);
@@ -291,10 +292,11 @@ export default function ProfileEditPage() {
   );
   const genreField = (
     <div className={`${styles.fieldGroup} ${styles.fieldGroupMarginTop}`} role="group" aria-label="Géneros musicales">
-      <span className={styles.label}>Géneros musicales</span>
+      <span className={styles.label}>{isFan ? "Géneros musicales (hasta 3)" : "Géneros musicales"}</span>
       <div className={styles.chipGrid}>
         {genreOptions.current.map((genre) => (
           <button key={genre} type="button" aria-pressed={form.generosMusicales.includes(genre)}
+            disabled={isFan && form.generosMusicales.length >= 3 && !form.generosMusicales.includes(genre)}
             className={`${styles.chip} ${form.generosMusicales.includes(genre) ? styles.chipActiveGenre : ""}`}
             onClick={() => toggleGenero(genre)}>
             {genre}

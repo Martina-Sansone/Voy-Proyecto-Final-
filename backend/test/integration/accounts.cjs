@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
+const User = require('../../models/User');
 const { missingId, password } = require('../fixture.cjs');
 
 module.exports = qa => describe('Cuentas, sesión y perfil', () => {
@@ -103,6 +104,18 @@ module.exports = qa => describe('Cuentas, sesión y perfil', () => {
     }).expect(200);
     assert.equal(body.nombreArtistico, 'Banda Renombrada');
     assert.equal(body.redesSociales.spotify, spotify);
+  });
+
+  it('limita a tres géneros a un fan y permite reducir selecciones anteriores', async () => {
+    const genres = ['Rock', 'Punk', 'Jazz', 'Grunge'];
+    const update = role => qa.call('put', '/users/me', role);
+    await update('fan').send({ generosMusicales: genres }).expect(400);
+    await update('fan').send({ generosMusicales: genres.slice(0, 3) }).expect(200);
+    await update('artist').send({ generosMusicales: genres }).expect(200);
+    await User.updateOne({ _id: qa.users.fan._id }, { generosMusicales: [...genres, 'Metal'] });
+    const { body } = await update('fan').send({ generosMusicales: genres }).expect(200);
+    assert.deepEqual(body.generosMusicales, genres);
+    await update('fan').send({ generosMusicales: [...genres, 'Hardcore'] }).expect(400);
   });
 
   it('maneja Google deshabilitado, cuenta nueva, reingreso, rechazo y onboarding con SDK simulado', async () => {

@@ -3,6 +3,38 @@ import { api, reset, testImage, visitAs } from './helpers';
 describe('Navegación, cuentas y perfil', () => {
   beforeEach(reset);
 
+  if (Cypress.expose('googleLayout')) {
+    beforeEach(() => {
+      cy.intercept('GET', 'https://accounts.google.com/gsi/client', {
+        headers: { 'content-type': 'application/javascript' },
+        body: `
+          window.google = { accounts: { id: {
+            initialize() {},
+            renderButton(container, options) {
+              const button = document.createElement('button');
+              button.textContent = 'Iniciar sesión con Google';
+              button.style.width = options.width + 'px';
+              container.replaceChildren(button);
+            }
+          } } };
+        `
+      });
+    });
+    it('ajusta el ancho del botón de Google al contenedor real', () => {
+      cy.viewport(360, 800);
+      cy.visit('/login');
+      const button = () => cy.contains('button', 'Iniciar sesión con Google');
+      button().should(element => {
+        const control = element[0];
+        const box = control.parentElement.parentElement;
+        expect(control.offsetWidth).to.be.at.most(box.clientWidth);
+        expect(control.offsetWidth).to.be.lessThan(360);
+      });
+      cy.viewport(1280, 800);
+      button().should('have.css', 'width', '400px');
+    });
+  }
+
   it('busca un show, muestra catálogo vacío y abre el detalle en pantalla angosta', function () {
     cy.viewport(488, 800);
     cy.visit('/');

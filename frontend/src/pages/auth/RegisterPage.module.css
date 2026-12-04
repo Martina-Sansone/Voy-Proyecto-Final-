@@ -327,16 +327,8 @@
   justify-content: center;
   align-items: center;
   width: 100%;
+  min-height: 40px;
   margin: 0 0 0.85rem;
-}
-
-.googleBox > div,
-.googleBox iframe {
-  width: 100% !important;
-  max-width: 440px !important;
-  display: flex !important;
-  justify-content: center !important;
-  margin: 0 auto !important;
 }
 
 .altLink {

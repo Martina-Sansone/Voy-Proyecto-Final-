@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { loginUser, googleLogin } from "../../services/authService";
@@ -28,6 +28,18 @@ export default function LoginPage() {
   const [apiError,   setApiError]   = useState("");   // Error del backend
   const [submitting, setSubmitting] = useState(false);
   const [showPass,   setShowPass]   = useState(false);
+  const googleBox = useRef(null);
+  const [googleWidth, setGoogleWidth] = useState(0);
+
+  useEffect(() => {
+    const container = googleBox.current;
+    if (!container) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setGoogleWidth(Math.min(400, Math.floor(entry.contentRect.width)));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -194,15 +206,16 @@ export default function LoginPage() {
                   <span className={styles.dividerText}>O continuá con Google</span>
                   <div className={styles.dividerLine} />
                 </div>
-                <div className={styles.googleBox}>
-                  <GoogleLogin
+                <div ref={googleBox} className={styles.googleBox}>
+                  {googleWidth > 0 && <GoogleLogin
                     onSuccess={handleGoogleSuccess}
                     onError={() => setApiError("Falló la autenticación con Google")}
                     theme="filled_black"
                     text="signin_with"
                     shape="rectangular"
-                    width="440"
-                  />
+                    locale="es-419"
+                    width={String(googleWidth)}
+                  />}
                 </div>
               </>
             )}

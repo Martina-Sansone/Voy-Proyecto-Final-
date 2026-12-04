@@ -15,11 +15,12 @@ export default defineConfig({
       let vite;
       try {
         process.env.VITE_API_URL = fixture.url + '/api';
-        process.env.VITE_GOOGLE_CLIENT_ID = '';
+        const googleLayout = process.env.VOY_QA_GOOGLE_LAYOUT === '1';
+        process.env.VITE_GOOGLE_CLIENT_ID = googleLayout ? 'voy-qa-layout.apps.googleusercontent.com' : '';
         vite = await createServer({ server: { host: '127.0.0.1', port: 5190 } });
         await vite.listen();
         config.baseUrl = 'http://127.0.0.1:' + vite.httpServer.address().port;
-        config.expose = { apiUrl: process.env.VITE_API_URL };
+        config.expose = { apiUrl: process.env.VITE_API_URL, googleLayout };
         on('task', {
           async 'voy:reset'() {
             const { users, events } = await fixture.reset();
