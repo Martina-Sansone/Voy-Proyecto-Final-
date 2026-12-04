@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const REACTIONS = ['❤️', '🔥', '😍', '🎸', '😭', '💀'];
+const isEmoji = value => typeof value === 'string' && /^\p{RGI_Emoji}$/v.test(value);
 const MAX_POST_TEXT = 1000;
 const POLL_LIMITS = { minOptions: 2, maxOptions: 4, question: 180, option: 80 };
 
@@ -22,11 +22,11 @@ const postSchema = new mongoose.Schema({
   reactions: [{
     _id: false,
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    emoji: { type: String, enum: REACTIONS, required: true }
+    emoji: { type: String, required: true, validate: { validator: isEmoji, message: 'Reacción inválida.' } }
   }]
 }, { timestamps: true });
 
 postSchema.index({ author: 1, createdAt: -1, _id: -1 });
 postSchema.index({ createdAt: -1, _id: -1 });
 
-module.exports = { Post: mongoose.model('Post', postSchema), REACTIONS, MAX_POST_TEXT, POLL_LIMITS };
+module.exports = { Post: mongoose.model('Post', postSchema), isEmoji, MAX_POST_TEXT, POLL_LIMITS };

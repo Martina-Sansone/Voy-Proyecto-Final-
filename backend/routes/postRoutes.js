@@ -4,7 +4,7 @@ const { performance } = require('node:perf_hooks');
 const multer = require('multer');
 const { Types: { ObjectId } } = require('mongoose');
 const User = require('../models/User');
-const { Post, REACTIONS, MAX_POST_TEXT, POLL_LIMITS } = require('../models/Post');
+const { Post, isEmoji, MAX_POST_TEXT, POLL_LIMITS } = require('../models/Post');
 const { protect, authorizeRoles, optionalAuth } = require('../middlewares/authMiddleware');
 const { savePostImage, MAX_POST_IMAGES, MAX_POST_IMAGE_BYTES } = require('../services/eventImageService');
 
@@ -212,7 +212,7 @@ async function findVisiblePost(id) {
 async function react(req, res) {
   const { id } = req.params;
   const emoji = req.method === 'PUT' ? req.body?.emoji : null;
-  if (req.method === 'PUT' && !REACTIONS.includes(emoji)) return res.status(400).json({ mensaje: 'Reacción inválida.' });
+  if (req.method === 'PUT' && !isEmoji(emoji)) return res.status(400).json({ mensaje: 'Reacción inválida.' });
   if (req.user.isSuspended) return res.status(403).json({ mensaje: 'Cuenta suspendida.' });
   const started = performance.now();
   if (!await findVisiblePost(id)) return res.status(404).json(postNotFound);

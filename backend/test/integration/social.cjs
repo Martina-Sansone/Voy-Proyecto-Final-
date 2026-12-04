@@ -160,8 +160,10 @@ module.exports = qa => describe('Artistas, agenda, seguimiento y publicaciones',
     const route = '/posts/' + post._id + '/reaction';
     await qa.call('put', route).send({ emoji: '❤️' }).expect(401);
     await qa.call('put', route, 'suspended').send({ emoji: '❤️' }).expect(403);
-    await qa.call('put', route, 'fan').send({ emoji: '🎤' }).expect(400);
-    await qa.call('put', route, 'fan').send({ emoji: '❤️' }).expect(200, { reactionCounts: { '❤️': 1 }, myReaction: '❤️' });
+    for (const emoji of ['texto', '1́', '🎤🔥']) {
+      await qa.call('put', route, 'fan').send({ emoji }).expect(400);
+    }
+    await qa.call('put', route, 'fan').send({ emoji: '🎤' }).expect(200, { reactionCounts: { '🎤': 1 }, myReaction: '🎤' });
     await qa.call('put', route, 'producer').send({ emoji: '❤️' }).expect(200);
     await qa.call('put', route, 'fan').send({ emoji: '🔥' })
       .expect(200, { reactionCounts: { '❤️': 1, '🔥': 1 }, myReaction: '🔥' });

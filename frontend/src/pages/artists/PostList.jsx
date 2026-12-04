@@ -1,6 +1,7 @@
 import { artistAvatarSource } from '../../services/api';
 import { useEffect, useRef, useState } from 'react';
 import { ChartNoAxesColumn, Megaphone, Plus, Radio } from 'lucide-react';
+import EmojiPicker from 'emoji-picker-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyPanel, ImageUpload, PreviewPanel } from '../../design-system';
@@ -8,10 +9,10 @@ import { fetchPosts, savePost, deletePost, changeReaction } from '../../services
 import PostPoll from './PostPoll';
 import styles from './Artists.module.css';
 
-const REACTIONS = [
+const REACTION_LABELS = new Map([
   ['❤️', 'Corazón'], ['🔥', 'Fuego'], ['😍', 'Encantado'],
   ['🎸', 'Guitarra'], ['😭', 'Llanto'], ['💀', 'Calavera']
-];
+]);
 const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
 const errorMessage = (error, fallback) => error.response?.data?.mensaje || fallback;
@@ -171,9 +172,15 @@ function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false
   const location = useLocation();
   const { author } = post;
   const [reacting, setReacting] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const displayName = author.nombreArtistico || author.nombre || 'Tu perfil';
+  const reactionCounts = post.reactionCounts || {};
+  const activeReactions = Object.keys(reactionCounts).filter(emoji => reactionCounts[emoji] > 0);
+  const visibleReactions = preview || !isAuthenticated
+    ? [...new Set([...REACTION_LABELS.keys(), ...activeReactions])]
+    : activeReactions;
   const avatar = artistAvatarSource(author);
   const Container = preview ? 'div' : 'article';
   const identity = <>
@@ -224,8 +231,9 @@ function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false
       </div>}
       {post.poll && <PostPoll id={post._id} poll={post.poll} authorId={author._id} onUpdate={onUpdate} preview={preview} />}
       <div className={styles.reactions} aria-label="Reacciones">
-        {REACTIONS.map(([emoji, label]) => {
-          const count = post.reactionCounts[emoji] || 0;
+        {visibleReactions.map(emoji => {
+          const label = REACTION_LABELS.get(emoji) || emoji;
+          const count = reactionCounts[emoji] || 0;
           if (preview) return <span className={styles.reactionCount} key={emoji} aria-label={`${label}, ${count} reacciones`}>{emoji} {count}</span>;
           if (!isAuthenticated) return (
             <Link key={emoji} className={styles.button} to="/register" state={{ from: location }}
@@ -234,11 +242,17 @@ function PostCard({ post, canManage, onEdit, onDelete, onUpdate, preview = false
             </Link>
           );
           return (
-            <button key={emoji} className={styles.button} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={post.myReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
+            <button key={emoji} className={styles.reactionButton} type="button" aria-label={`${label}, ${count} reacciones`} aria-pressed={post.myReaction === emoji} disabled={reacting} onClick={() => react(emoji)}>
               {emoji} {count}
             </button>
           );
         })}
+        {!preview && isAuthenticated && <div className={styles.emojiPickerWrap}>
+          <button className={styles.addReaction} type="button" aria-label="Agregar reacción" aria-expanded={pickerOpen} disabled={reacting} onClick={() => setPickerOpen(open => !open)}>＋</button>
+          {pickerOpen && <div className={styles.emojiPicker}>
+            <EmojiPicker colorScheme="dark" emojiStyle="native" width={320} height={380} previewConfig={{ showPreview: false }} onEmojiClick={({ emoji }) => { setPickerOpen(false); react(emoji); }} />
+          </div>}
+        </div>}
       </div>
       {reacting && <p className={styles.feedback} role="status">Guardando reacción…</p>}
       {canManage && <div className={styles.actions}>

@@ -156,17 +156,20 @@ describe('Directorio, actividad social y publicaciones', () => {
     cy.contains('Fan QA').should('be.visible');
     cy.visit('/artists?tab=following');
     cy.intercept('PUT', '**/api/posts/*/reaction', req => req.continue(res => res.setDelay(600))).as('react');
-    cy.contains('article', 'Anuncio de la banda').within(() => {
-      cy.get('button[aria-label="Corazón, 0 reacciones"]').click();
+    const post = () => cy.contains('article', 'Anuncio de la banda');
+    post().within(() => {
+      cy.get('button[aria-label="Agregar reacción"]').click();
+      cy.get('input[data-epr-part="search-input"]').type('microphone');
+      cy.get('button[data-epr-unified="1f3a4"]').filter(':visible').first().click();
       cy.contains('[role="status"]', 'Guardando reacción…').should('be.visible');
-      cy.get('button[aria-label="Corazón, 0 reacciones"]').should('be.disabled').and('have.attr', 'aria-pressed', 'false');
-      cy.wait('@react');
-      cy.get('button[aria-label="Corazón, 1 reacciones"]').should('have.attr', 'aria-pressed', 'true');
+      cy.get('button[aria-label="Agregar reacción"]').should('be.disabled');
+      cy.wait('@react').its('request.body.emoji').should('eq', '🎤');
+      cy.get('button[aria-label="🎤, 1 reacciones"]').should('have.attr', 'aria-pressed', 'true');
     });
     cy.reload();
-    cy.contains('article', 'Anuncio de la banda').within(() => {
-      cy.get('button[aria-label="Corazón, 1 reacciones"]').should('have.attr', 'aria-pressed', 'true').click();
-      cy.get('button[aria-label="Corazón, 0 reacciones"]').should('have.attr', 'aria-pressed', 'false');
+    post().within(() => {
+      cy.get('button[aria-label="🎤, 1 reacciones"]').should('have.attr', 'aria-pressed', 'true').click();
+      cy.get('button[aria-label^="🎤,"]').should('not.exist');
     });
     cy.visit('/profile/artist');
     cy.get('button[aria-label="Dejar de seguir"]').click();
