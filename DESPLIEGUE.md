@@ -2,6 +2,12 @@
 
 La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la interfaz. El checkout de Mercado Pago solo admite enlaces de prueba. La demo está pensada para mostrar el sitio y la apertura del checkout, sin completar compras.
 
+## Verificar la versión en `dev`
+
+Desde la raíz del repositorio, con las dependencias instaladas, ejecutá `npm run test:all` y `npm run build`. Para incluir el caso de diseño del botón de Google en PowerShell, ejecutá `$env:VOY_QA_GOOGLE_LAYOUT = '1'` y después `npm run test:e2e`. Ese caso usa una respuesta simulada del SDK de Google.
+
+Compará `git log --oneline origin/main..dev` para revisar los commits candidatos al próximo deploy. Al validar una vista previa, usá una base de Atlas separada y configurá `VITE_API_URL`, `ALLOWED_ORIGINS` y `FRONTEND_URL` con las URL de ese entorno.
+
 ## 1. MongoDB Atlas
 
 1. Creá un clúster para la entrega, separado de tu base local.
@@ -25,7 +31,7 @@ La entrega usa MongoDB Atlas para los datos, Render para la API y Vercel para la
 1. Elegí **Add New → Project** e importá el mismo repositorio y rama. Seleccioná **Vite** y configurá **Root Directory** como `frontend`. El comando de compilación es `npm run build` y la salida es `dist`.
 2. Cargá `VITE_API_URL` con la URL de Render más `/api`, por ejemplo `https://voy-demo-api.onrender.com/api`. Usá el dominio que te asignó Render.
 3. Desplegá. En Render, agregá `ALLOWED_ORIGINS` y `FRONTEND_URL` con el origen HTTPS que te asignó Vercel, sin barra final. Volvé a desplegar el backend.
-4. Abrí el sitio desde otro dispositivo. Probá el registro con datos ficticios, la cartelera y la apertura del checkout de prueba. El webhook público está desactivado hasta incorporar validación de firma y actualización atómica de stock. La orden de prueba quedará pendiente.
+4. Abrí el sitio desde otro dispositivo. Probá el registro con datos ficticios, la cartelera y la apertura del checkout de prueba. La API de producción mantiene desactivado el webhook público, por lo que la orden de prueba quedará pendiente.
 
 [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Montar el checkout de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-preferences/integration-test/test-purchases)
 
