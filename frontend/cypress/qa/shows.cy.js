@@ -52,21 +52,42 @@ describe('Eventos, entradas y panel de productor', () => {
     cy.location('pathname').should('match', /\/checkout\/pago$/);
   });
 
-  it('guarda y quita un favorito y crea un comentario visible al recargar', function () {
+  it('guarda y quita un favorito al recargar', function () {
     const { users, events } = this.fixtures;
     cy.intercept('PUT', '**/api/users/favorites/*').as('favorite');
     visitAs('/events/' + events.paid, users.fan);
     cy.get('[aria-label="Guardar en favoritos"]').click();
     cy.wait('@favorite').its('response.body.favoritos').should('deep.equal', [events.paid]);
-    cy.get('textarea[placeholder="Escribe un comentario..."]').type('Nos vemos en el festival');
-    cy.get('[aria-label="Así se va a leer tu comentario"]').should('contain.text', 'Nos vemos en el festival');
-    cy.contains('button', 'PUBLICAR COMENTARIO').click();
-    cy.get('[aria-label="Así se va a leer tu comentario"]').should('not.exist');
-    cy.contains('Nos vemos en el festival').should('be.visible');
     cy.reload();
-    cy.contains('Nos vemos en el festival').should('be.visible');
     cy.get('[aria-label="Guardar en favoritos"]').click();
     cy.wait('@favorite').its('response.body.favoritos').should('deep.equal', []);
+  });
+
+  it('oculta comentarios históricos y enlaza solo tarjetas con perfil público', function () {
+    const { users, events } = this.fixtures;
+    const url = '/events/' + events.paid;
+    api('POST', url + '/comments', users.fan, { texto: 'Comentario histórico QA' });
+    api('PUT', url, users.producer, {
+      artistas: [
+        { nombre: 'Banda QA', usuario: users.artist._id },
+        { nombre: 'Artista privado QA', usuario: users.private._id },
+        { nombre: 'Artista independiente QA' }
+      ]
+    });
+    cy.visit(url);
+    cy.contains('h1', 'Festival QA').should('be.visible');
+    cy.contains('Comentario histórico QA').should('not.exist');
+    cy.contains('h2', /^COMENTARIOS$/).should('not.exist');
+    cy.contains('h3', 'Artista independiente QA').closest('a').should('not.exist');
+    cy.contains('h3', 'Artista privado QA').closest('a').should('not.exist');
+    cy.contains('h3', 'Banda QA').click();
+    cy.location('pathname').should('eq', '/profile/id/' + users.artist._id);
+
+    visitAs(url, users.fan);
+    cy.contains('h1', 'Festival QA').should('be.visible');
+    cy.contains('button', 'PUBLICAR COMENTARIO').should('not.exist');
+    cy.get('textarea[placeholder="Escribe un comentario..."]').should('not.exist');
+    api('GET', url).its('body.comentarios.0.texto').should('eq', 'Comentario histórico QA');
   });
 
   it('abre Guardados desde Inicio y conserva un evento fuera de cartelera al recargar', function () {
@@ -159,8 +180,12 @@ describe('Eventos, entradas y panel de productor', () => {
     cy.contains('button', 'PUBLICAR EVENTO').click();
     cy.contains(/nombre del evento es obligatorio/i).should('be.visible');
     cy.get('input[name="nombre"]').type('Nuevo Festival QA');
-    cy.get('input[name="fecha"]').type(future);
+    cy.get('input[name="fecha"]').type('2020-01-01');
     cy.get('input[name="hora"]').type('22:00');
+    cy.contains('button', 'PUBLICAR EVENTO').click();
+    cy.contains('Elegí la fecha de hoy o una posterior.').should('be.visible');
+    cy.get('@createEvent.all').should('have.length', 0);
+    cy.get('input[name="fecha"]').clear().type(future);
     cy.get('input[name="lugar"]').type('Sala de pruebas');
     cy.get('input[name="precio"]').clear().type('200');
     cy.get('input[name="capacidadTotal"]').clear().type('20');
@@ -183,6 +208,9 @@ describe('Eventos, entradas y panel de productor', () => {
       cy.location('pathname').should('eq', '/dashboard/producer');
       cy.get('a[href="/events/edit/' + id + '"]').click();
       cy.get('input[name="nombre"]').clear().type('Festival QA Actualizado');
+      cy.get('input[name="barConsumiciones"]').should('have.value', '').type('Agua y jugos');
+      cy.get('input[name="estructura"]').should('have.value', '').type('Terraza');
+      cy.get('select[name="reingreso"]').select('no_permitido');
       cy.contains('button', 'GUARDAR CAMBIOS').click();
       cy.contains('h3', 'Festival QA Actualizado').should('be.visible');
       cy.contains('h3', 'Festival QA Actualizado').closest('[class*="eventCard"]').within(() => {
@@ -192,6 +220,20 @@ describe('Eventos, entradas y panel de productor', () => {
       });
       cy.visit('/events/' + id);
       cy.contains('h1', 'Festival QA Actualizado').should('be.visible');
+      cy.contains('Agua y jugos').should('be.visible');
+      cy.contains('Terraza').should('be.visible');
+      cy.contains('No permitido').should('be.visible');
+      cy.visit('/events/edit/' + id);
+      cy.get('input[name="barConsumiciones"]').should('have.value', 'Agua y jugos').clear();
+      cy.get('input[name="estructura"]').should('have.value', 'Terraza').clear();
+      cy.get('select[name="reingreso"]').select('Sin especificar');
+      cy.contains('button', 'GUARDAR CAMBIOS').click();
+      cy.location('pathname').should('eq', '/dashboard/producer');
+      cy.visit('/events/' + id);
+      cy.contains('h2', 'INFO DEL EVENTO').should('be.visible');
+      cy.contains('BAR / CONSUMICIONES').should('not.exist');
+      cy.contains('PISOS / ESTRUCTURA').should('not.exist');
+      cy.contains('REINGRESO').should('not.exist');
     });
   });
 

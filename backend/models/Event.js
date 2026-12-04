@@ -21,6 +21,9 @@ const eventSchema = new mongoose.Schema({
   precio:   { type: Number, default: 0 },
   descripcion: { type: String, default: '' },
   informacionAdicional: { type: String, default: '' },
+  barConsumiciones: { type: String, trim: true, maxlength: 120 },
+  estructura: { type: String, trim: true, maxlength: 120 },
+  reingreso: { type: String, enum: ['', 'permitido', 'no_permitido'] },
   artistas: [{
     nombre: { type: String, required: true },
     headliner: { type: Boolean, default: false },

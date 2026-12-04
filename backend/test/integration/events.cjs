@@ -24,6 +24,18 @@ module.exports = qa => describe('Catálogo, eventos, permisos y comentarios', ()
     }
   });
 
+  it('rechaza publicar o reprogramar en el pasado y conserva la edición de eventos históricos', async () => {
+    const earlier = new Date(Date.now() - 60_000).toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+    const [fecha, hora] = earlier.split(' ');
+    const { body: rejected } = await qa.call('post', '/events', 'producer')
+      .send(eventData({ fecha, hora: hora.slice(0, 5) })).expect(400);
+    assert.match(rejected.mensaje, /pasado/);
+    await qa.call('put', '/events/' + qa.events.paid._id, 'producer').send({ fecha: day(-1) }).expect(400);
+    const { body: edited } = await qa.call('put', '/events/' + qa.events.past._id, 'producer')
+      .send({ nombre: 'Show histórico renombrado', fecha: day(-7), hora: '22:00' }).expect(200);
+    assert.equal(edited.nombre, 'Show histórico renombrado');
+  });
+
   it('distingue detalle inválido, ausente, pasado, pausado y agotado', async () => {
     await qa.call('get', '/events/invalido').expect(400);
     await qa.call('get', '/events/' + missingId).expect(404);

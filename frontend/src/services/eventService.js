@@ -16,6 +16,9 @@ export const formatEventDate = (dateString) => {
   return `${day} ${month} ${year}`;
 };
 
+export const localEventDateTime = (now = new Date()) =>
+  now.toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).slice(0, 16);
+
 const mapStatusTone = (status) => {
   switch (status) {
     case 'DISPONIBLE':       return 'success';
@@ -100,6 +103,9 @@ const mapEvent = (evt) => {
     salesClosed:  evt.ventasCerradas === true,
     statusTone:   mapStatusTone(evt.estado || 'DISPONIBLE'),
     capacity:     evt.capacidadTotal ?? null,
+    barConsumiciones: evt.barConsumiciones || '',
+    estructura: evt.estructura || '',
+    reingreso: evt.reingreso || '',
     stock:        evt.stock ?? null,
     creador:      evt.creador || null,
     comentarios:  (evt.comentarios || []).map(c => ({

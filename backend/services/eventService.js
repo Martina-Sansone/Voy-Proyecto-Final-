@@ -4,12 +4,27 @@ const User = require('../models/User');
 
 const ARTIST_POPULATE_FIELDS = 'nombre nombreArtistico username avatar avatarUrl fotoPerfil avatarColor bannerImagen bannerGradiente bannerColor lema bio role rol redesSociales perfilPublico isSuspended';
 
-const isUpcomingEvent = (event, now = new Date()) => {
-  if (['PAUSADO', 'CANCELADO'].includes(event.estadoPublicacion)) return false;
-  const local = now.toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
-  const [day, time] = local.split(' ');
-  const date = event.fecha.toISOString().slice(0, 10);
-  return date > day || (date === day && event.hora.padStart(5, '0') >= time.slice(0, 5));
+const localDateTime = (now = new Date()) =>
+  now.toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).slice(0, 16);
+
+const isPublished = event => !['PAUSADO', 'CANCELADO'].includes(event.estadoPublicacion);
+
+const eventDateTime = ({ fecha, hora }) => `${fecha.toISOString().slice(0, 10)} ${hora.padStart(5, '0')}`;
+
+const isUpcomingEvent = (event, now = new Date()) =>
+  isPublished(event) && eventDateTime(event) >= localDateTime(now);
+
+const validateEventSchedule = (rawDate, hora) => {
+  const fecha = rawDate instanceof Date || typeof rawDate === 'string' ? new Date(rawDate) : new Date(NaN);
+  if (Number.isNaN(fecha.getTime()) || (typeof rawDate === 'string' && rawDate.slice(0, 10) !== fecha.toISOString().slice(0, 10))) {
+    throw new Error('Ingresá una fecha válida para el evento.');
+  }
+  if (typeof hora !== 'string' || !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(hora)) {
+    throw new Error('Ingresá una hora válida para el evento.');
+  }
+  if (eventDateTime({ fecha, hora }) <= localDateTime()) {
+    throw new Error('La fecha y hora del evento deben ser futuras, no pueden estar en el pasado.');
+  }
 };
 
 const getArtistEvents = async (artistId) => {
@@ -102,5 +117,6 @@ module.exports = {
   findEventById,
   getArtistEvents,
   isUpcomingEvent,
+  validateEventSchedule,
   validateArtistLinks
 };

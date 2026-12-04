@@ -3,7 +3,10 @@ const Event = require('../models/Event');
 const Order = require('../models/Order');
 const { getProducerOrderMetrics } = require('../services/orderService');
 const { saveEventImage } = require('../services/eventImageService');
-const { fetchEventsWithFilter, findEventById, validateArtistLinks, isUpcomingEvent } = require('../services/eventService');
+const {
+  fetchEventsWithFilter, findEventById, validateArtistLinks,
+  validateEventSchedule, isUpcomingEvent
+} = require('../services/eventService');
 
 const getEvents = async (req, res) => {
   try {
@@ -107,8 +110,14 @@ const getMyEventMetrics = async (req, res) => {
 };
 
 const createEvent = async (req, res) => {
+  const body = req.body ?? {};
   try {
-    const body = req.body;
+    validateEventSchedule(body.fecha, body.hora);
+  } catch (error) {
+    return res.status(400).json({ mensaje: error.message });
+  }
+
+  try {
     
     // Parsear location y artistas que vienen como string desde el form (o ya como arrays si es JSON)
     const coordinates = typeof body.coordinates === 'string' ? JSON.parse(body.coordinates) : (body.coordinates || [0, 0]);
@@ -132,6 +141,16 @@ const createEvent = async (req, res) => {
   }
 };
 
+const validateScheduleUpdate = (event, updates) => {
+  const date = updates.fecha === undefined ? event.fecha : updates.fecha;
+  const hour = updates.hora === undefined ? event.hora : updates.hora;
+  const day = event.fecha.toISOString().slice(0, 10);
+  const changedDate = updates.fecha !== undefined && date !== day && date !== event.fecha.toISOString();
+  const changedHour = typeof hour !== 'string' || hour.padStart(5, '0') !== event.hora.padStart(5, '0');
+  const reactivating = updates.estadoPublicacion === 'ACTIVO' && event.estadoPublicacion === 'PAUSADO';
+  if (changedDate || changedHour || reactivating) validateEventSchedule(date, hour);
+};
+
 const updateEvent = async (req, res) => {
   try {
     let event = await Event.findById(req.params.id);
@@ -143,6 +162,7 @@ const updateEvent = async (req, res) => {
     }
 
     const body = { ...req.body };
+    validateScheduleUpdate(event, body);
     if (body.artistas !== undefined) await validateArtistLinks(body.artistas);
     if (body.coordinates) {
       body.location = { type: 'Point', coordinates: body.coordinates };
@@ -160,6 +180,7 @@ const updateEvent = async (req, res) => {
         return { status: 409, mensaje: 'Un evento cancelado no puede reactivarse.' };
       }
       const updates = { ...body };
+      validateScheduleUpdate(current, updates);
       if (updates.capacidadTotal !== undefined) {
         const capacity = Number(updates.capacidadTotal);
         const committed = Math.max(0, current.capacidadTotal - current.stock);

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import EditorialHeader from "../../design-system/composites/EditorialHeader/EditorialHeader";
 import Container from "../../design-system/layout/Container/Container";
 import { ImageUpload } from "../../design-system";
-import { fetchEventById, createEvent, updateEvent } from "../../services/eventService";
+import { fetchEventById, createEvent, updateEvent, localEventDateTime } from "../../services/eventService";
 import { MapPinIcon, TrashIcon, PlusIcon, CalendarIcon, TicketIcon, DiscIcon, EyeIcon, PeopleIcon, DollarIcon } from "../../components/icons";
 import EventMapPreview from "../../components/EventMapPreview/EventMapPreview";
 import EventDraftPreview from "./EventDraftPreview";
@@ -56,6 +56,7 @@ export default function EventFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = Boolean(id);
+  const originalSchedule = useRef(null);
 
   // Form State
   const [form, setForm] = useState({
@@ -65,6 +66,9 @@ export default function EventFormPage() {
     lugar: "",
     precio: "",
     capacidadTotal: "",
+    barConsumiciones: "",
+    estructura: "",
+    reingreso: "",
     descripcion: "",
     imagen: "",
   });
@@ -125,14 +129,19 @@ export default function EventFormPage() {
       const data = await fetchEventById(id);
       
       const formattedDate = data.rawDate?.toISOString().slice(0, 10) || "";
+      const formattedTime = data.time?.replace(" HS", "").padStart(5, "0") || "";
+      originalSchedule.current = { fecha: formattedDate, hora: formattedTime };
 
       setForm({
         nombre: data.title || "",
         fecha: formattedDate || "",
-        hora: data.time ? data.time.replace(" HS", "") : "",
+        hora: formattedTime,
         lugar: data.venue || "",
         precio: data.rawPrice ?? 0,
-        capacidadTotal: data.capacity ?? 100,
+        capacidadTotal: data.capacity ?? "",
+        barConsumiciones: data.barConsumiciones,
+        estructura: data.estructura,
+        reingreso: data.reingreso,
         descripcion: data.description || "",
         imagen: data.imageUrl || "",
       });
@@ -154,7 +163,7 @@ export default function EventFormPage() {
     const { name, value } = e.target;
     setForm(prev => ({
       ...prev,
-      [name]: name === "precio" || name === "capacidadTotal" ? parseInt(value) || 0 : value
+      [name]: ["precio", "capacidadTotal"].includes(name) && value !== "" ? Number(value) : value
     }));
 
     if (errors[name]) {
@@ -258,6 +267,13 @@ export default function EventFormPage() {
     if (!form.nombre.trim()) nextErrors.nombre = "El nombre del evento es obligatorio";
     if (!form.fecha) nextErrors.fecha = "La fecha del evento es obligatoria";
     if (!form.hora) nextErrors.hora = "La hora del evento es obligatoria";
+    const previous = originalSchedule.current;
+    const scheduleChanged = !previous || previous.fecha !== form.fecha || previous.hora !== form.hora;
+    if (scheduleChanged && form.fecha && form.hora) {
+      const [today, time] = localEventDateTime().split(" ");
+      if (form.fecha < today) nextErrors.fecha = "Elegí la fecha de hoy o una posterior.";
+      else if (form.fecha === today && form.hora <= time) nextErrors.hora = "Elegí una hora posterior a la actual.";
+    }
     if (!form.lugar.trim()) nextErrors.lugar = "El lugar del evento es obligatorio";
     
     // Check dynamic artists
@@ -303,6 +319,9 @@ export default function EventFormPage() {
         descripcion: form.descripcion,
         artistas: cleanArtists,
         capacidadTotal: numCapacidad,
+        barConsumiciones: form.barConsumiciones.trim(),
+        estructura: form.estructura.trim(),
+        reingreso: form.reingreso,
         ...(!isEditMode ? { stock: numCapacidad } : {}),
       };
 
@@ -398,6 +417,8 @@ export default function EventFormPage() {
                       type="date" 
                       name="fecha"
                       value={form.fecha}
+                      min={localEventDateTime().slice(0, 10)}
+                      aria-invalid={Boolean(errors.fecha)}
                       onChange={handleChange}
                       onClick={(e) => e.target.showPicker && e.target.showPicker()}
                       className={`${styles.input} ${styles.pickerInput} ${errors.fecha ? styles.inputError : ""}`}
@@ -414,6 +435,7 @@ export default function EventFormPage() {
                       id="hora"
                       type="time" 
                       name="hora"
+                      aria-invalid={Boolean(errors.hora)}
                       step="600"
                       value={form.hora}
                       onChange={handleChange}
@@ -517,7 +539,7 @@ export default function EventFormPage() {
                   </div>
 
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="capacidadTotal">Capacidad Total (Stock)</label>
+                    <label className={styles.label} htmlFor="capacidadTotal">Capacidad total (100 por defecto)</label>
                     <input 
                       id="capacidadTotal"
                       type="number" 
@@ -529,6 +551,29 @@ export default function EventFormPage() {
                       placeholder="100"
                     />
                   </div>
+                </div>
+              </div>
+
+              <div className={styles.card}>
+                <h2 className={styles.sectionTitle}>Información opcional del evento</h2>
+                <div className={styles.fieldGroup}>
+                  {[
+                    ['barConsumiciones', 'Bar / consumiciones'],
+                    ['estructura', 'Pisos / estructura']
+                  ].map(([name, label]) => (
+                    <label key={name} className={styles.field}>
+                      <span className={styles.label}>{label}</span>
+                      <input className={styles.input} name={name} maxLength={120} value={form[name]} onChange={handleChange} />
+                    </label>
+                  ))}
+                  <label className={styles.field}>
+                    <span className={styles.label}>Reingreso</span>
+                    <select className={styles.input} name="reingreso" value={form.reingreso} onChange={handleChange}>
+                      <option value="">Sin especificar</option>
+                      <option value="permitido">Permitido</option>
+                      <option value="no_permitido">No permitido</option>
+                    </select>
+                  </label>
                 </div>
               </div>
 

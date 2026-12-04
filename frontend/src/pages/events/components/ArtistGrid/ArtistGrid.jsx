@@ -25,9 +25,11 @@ export default function ArtistGrid({ artists, concertPhotos = [] }) {
         const bannerImagen = userObj.bannerImagen || concertPhotos[(idx + 1) % concertPhotos.length];
         const lema = userObj.lema || userObj.bio;
         const instagram = userObj.redesSociales?.instagram;
+        const Card = userObj.profilePath ? Link : 'div';
 
         return (
-          <div key={artist.id || artist._id || `artist-${idx}`} className={styles.artistCard}>
+          <Card key={artist.id || artist._id || `artist-${idx}`}
+            className={styles.artistCard} {...(userObj.profilePath && { to: userObj.profilePath, 'aria-label': `Ver perfil de ${artist.nombre}` })}>
             <div className={styles.artistCardBg}>
               {bannerImagen && <img src={bannerImagen} alt="" className={styles.artistCardImg} />}
               <div className={styles.artistCardGradient} />
@@ -63,12 +65,12 @@ export default function ArtistGrid({ artists, concertPhotos = [] }) {
                   <InstagramIcon />
                   <span>{instagram}</span>
                 </div>}
-                {userObj.profilePath && <Link className={styles.artistProfileBtn} to={userObj.profilePath}>
+                {userObj.profilePath && <span className={styles.artistProfileBtn}>
                   Ver perfil <ExternalLinkIcon />
-                </Link>}
+                </span>}
               </div>
             </div>
-          </div>
+          </Card>
         );
       })}
     </div>

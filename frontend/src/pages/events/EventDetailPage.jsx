@@ -19,7 +19,6 @@ import Timeline from "./components/Timeline/Timeline";
 import ArtistGrid from "./components/ArtistGrid/ArtistGrid";
 import TicketCard from "./components/TicketCard/TicketCard";
 import EventMapPreview from "../../components/EventMapPreview/EventMapPreview";
-import EventCommentsSection from "./components/EventCommentsSection/EventCommentsSection";
 import ImageLightboxModal from "../../components/ImageLightboxModal/ImageLightboxModal";
 
 const SET_DURATION   = 55;
@@ -103,6 +102,14 @@ export default function EventDetailPage() {
   const doorsOpenTime = eventData.time?.replace(/\s*HS\s*/i, "") || "22:00";
   const numArtists    = eventData.artists?.length || 1;
   const venueCloseTime = addMinutes(doorsOpenTime, PUERTAS_OFFSET + numArtists * SET_DURATION);
+  const eventInfo = [
+    { icon: <PeopleIcon />, label: "CAPACIDAD", value: eventData.capacity > 0 ? `${eventData.capacity} personas` : "" },
+    { icon: <UtensilsIcon />, label: "BAR / CONSUMICIONES", value: eventData.barConsumiciones },
+    { icon: <MapPinIcon />, label: "PISOS / ESTRUCTURA", value: eventData.estructura },
+    { icon: <RefreshIcon />, label: "REINGRESO",
+      value: { permitido: "Permitido", no_permitido: "No permitido" }[eventData.reingreso],
+      highlight: eventData.reingreso === "permitido" },
+  ].filter(item => item.value);
 
   return (
     <div className={styles.root}>
@@ -222,38 +229,15 @@ export default function EventDetailPage() {
             </div>
           )}
 
-          {/* INFO DEL EVENTO — Reworked (Solo 4 ítems esenciales) */}
-          <div className={styles.section}>
+          {eventInfo.length > 0 && <div className={styles.section}>
             <div className={styles.sectionHeader}>
               <span className={styles.iconMagenta}><ZapIcon /></span>
               <h2 className={styles.sectionTitle}>INFO DEL EVENTO</h2>
             </div>
 
             <div className={styles.infoGrid}>
-              {[
-                { 
-                  icon: <PeopleIcon />, 
-                  label: "CAPACIDAD", 
-                  value: eventData.capacity ? `${eventData.capacity} personas` : "Venue chico (40 personas)" 
-                },
-                { 
-                  icon: <UtensilsIcon />, 
-                  label: "BAR / CONSUMICIONES", 
-                  value: "Tragos y comida" 
-                },
-                { 
-                  icon: <MapPinIcon />, 
-                  label: "PISOS / ESTRUCTURA", 
-                  value: "Planta baja" 
-                },
-                { 
-                  icon: <RefreshIcon />, 
-                  label: "REINGRESO", 
-                  value: "Permitido", 
-                  highlight: true 
-                },
-              ].map((item, idx) => (
-                <div key={idx} className={styles.infoCell}>
+              {eventInfo.map(item => (
+                <div key={item.label} className={styles.infoCell}>
                   <div className={styles.infoCellIcon}>{item.icon}</div>
                   <div className={styles.infoCellText}>
                     <span className={styles.infoCellLabel}>{item.label}</span>
@@ -264,14 +248,7 @@ export default function EventDetailPage() {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* COMENTARIOS DE LA MOVIDA */}
-          <EventCommentsSection 
-            eventId={id} 
-            initialComments={eventData.comentarios || []} 
-            eventCreatorId={eventData.creador?._id || eventData.creador}
-          />
+          </div>}
 
         </div>
 
