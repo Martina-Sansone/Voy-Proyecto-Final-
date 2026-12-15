@@ -20,15 +20,7 @@ MongoDB 8.0.16 se descarga automáticamente la primera vez (aproximadamente 756 
 
 El primer arranque con estas correcciones configura la instancia local como un replica set de un nodo sobre la carpeta existente. Detené la instancia anterior de VOY antes de reiniciar con `npm run dev`. Las reservas requieren transacciones de MongoDB. Para instancias administradas por fuera del script, usá Atlas o un replica set y actualizá `MONGO_URI` si corresponde.
 
-La primera ejecución carga 8 eventos y 19 usuarios de demostración solo si la base está vacía. Cuentas de prueba:
 
-| Rol | Correo | Contraseña local |
-| --- | --- | --- |
-| Usuario | juan@test.com | password123 |
-| Productor | oskar@test.com | password123 |
-| Artista | lacrifagia@test.com | password123 |
-
-Estos datos son de demostración y no deben usarse como cuentas de producción. `backend/seed.js` es el script original y elimina usuarios y eventos si se ejecuta directamente; no ejecutarlo sobre una base con datos propios.
 
 ## Preparación desde cero
 
